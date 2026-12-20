@@ -2,10 +2,6 @@ name: Build APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '.github/**'
 
 jobs:
   build:
@@ -26,13 +22,30 @@ jobs:
         run: |
           mkdir www
           cp index.html www/
-          cp sw.js manifest.json *.png *.jpg *.svg www/ 2>/dev/null || true
 
       - name: Create Android project
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "123 Ludo" com.ludo123.app --web-dir=www
+          cat > capacitor.config.json << 'CFG'
+          {
+            "appId": "com.ludo123.app",
+            "appName": "123 Ludo",
+            "webDir": "www",
+            "server": {
+              "url": "https://123ludo-official.github.io/123-ludo/",
+              "allowNavigation": [
+                "123ludo-official.github.io",
+                "*.firebaseapp.com",
+                "*.firebasedatabase.app",
+                "*.google.com",
+                "*.googleapis.com",
+                "*.gstatic.com"
+              ]
+            }
+          }
+          CFG
           npx cap add android
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
