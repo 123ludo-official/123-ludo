@@ -7060,22 +7060,13 @@ function drState(){
   }
   const monKey=tk.slice(0,7);
   const monName=new Date(Date.now()+5*3600000).toLocaleString('en-US',{month:'long',timeZone:'UTC'});
-  const canMon=S.dr.mon!==monKey;
+  const canMon=false;
   return{can,curIdx,last:S.dr.last,tk,monKey,monName,canMon};
 }
 window.dailyClaimable=function(){try{const s=drState();return (s.can||s.canMon)?1:0}catch(e){return 0}};
 function openDailyRew(){
   const st=drState();
-  $('drMonth').innerHTML='<div class="drmon"><div class="drmon-ic">🖼</div><div class="drmon-tx"><b>'+esc(st.monName)+'</b><small>Limited profile frame (30 days)</small></div><button class="drmon-btn'+(st.canMon?'':' done')+'" id="drMonBtn" '+(st.canMon?'':'disabled')+'>'+(st.canMon?'Collect':'✓')+'</button></div>';
-  $('drMonBtn').onclick=()=>{
-    const s2=drState();if(!s2.canMon)return;
-    S.dr.mon=s2.monKey;
-    S.coins=(S.coins||0)+1000;
-    save();try{homeStats()}catch(e){}
-    try{fanfare()}catch(e){}
-    toast('🖼 '+s2.monName+' Frame + 1000 🪙 mil gaye!');
-    openDailyRew();
-  };
+  $('drMonth').innerHTML='';
   const svgU=(id,cls)=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 '+(id==='drChest'?'64 56':id==='drGem'?'48 48':'40 40')+'"><use href="#'+id+'"/></svg>';
   const stack=n=>{let o='<svg class="big" viewBox="0 0 60 64">';for(let i=0;i<n;i++){const y=48-i*9;o+='<path d="M8 '+y+'v7a22 8 0 0 0 44 0v-7z" fill="#d98a0b" stroke="#a45f00" stroke-width="2" stroke-linejoin="round"/><ellipse cx="30" cy="'+y+'" rx="22" ry="8" fill="url(#drgC)" stroke="#a45f00" stroke-width="2"/><ellipse cx="30" cy="'+y+'" rx="14.5" ry="4.8" fill="none" stroke="#fff3a6" stroke-width="1.5" opacity=".85"/>'}return o+'</svg>'};
   const gems='<svg class="big" viewBox="0 0 70 56"><use href="#drGem" x="2" y="12" width="34" height="34"/><use href="#drGem" x="34" y="14" width="32" height="32"/><use href="#drGem" x="18" y="2" width="38" height="38"/></svg>';
@@ -7665,6 +7656,7 @@ function trackJoin(id){
 }
 function toggleFol(id){let f=LS.get(lk('vrFol'));f=f.includes(id)?f.filter(x=>x!==id):f.concat(id);LS.set(lk('vrFol'),f);renderList()}
 function showList(){
+  try{g('agpsP').classList.remove('inRoom','th-city','th-stage','th-gift')}catch(e){}
   let lvn='1';try{lvn=(g('lvn')&&g('lvn').textContent)||'1'}catch(e){}
   const dot=(()=>{try{const n=g('nbS');return n&&n.textContent.trim()&&n.offsetParent}catch(e){return false}})();
   const nb=id=>{try{const n=g(id);return n&&n.textContent.trim()&&n.offsetParent?'<b class="mrBd">'+E(n.textContent.trim())+'</b>':''}catch(e){return ''}};
@@ -7730,28 +7722,21 @@ function sheet(html,onMount){
   bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()});
   root.appendChild(bg);if(onMount)onMount(bg.firstChild,()=>bg.remove());return bg;
 }
-function createSheet(){
+async function createSheet(){
   const me=ME();if(!me){tst('Pehle login karein');return}
   const mine=Object.keys(rooms).find(id=>rooms[id].o===me);
   if(mine){tst('Aapka room pehle se hai, usme ja rahe hain');joinRoom(mine);return}
-  let tag='Chat',seats=8;
-  sheet('<h3>🎙 Naya Room</h3><label>Room ka naam</label><input id="crN" maxlength="24" placeholder="Jaise: Ludo Masti 🎲"><label>Category</label><div class="vrRow" id="crT">'+TAGS.map(t=>'<button class="vrChip'+(t==='Chat'?' on':'')+'" data-v="'+t+'">'+t+'</button>').join('')+'</div><label>Mic seats</label><div class="vrRow" id="crS"><button class="vrChip" data-v="4">4</button><button class="vrChip" data-v="6">6</button><button class="vrChip on" data-v="8">8</button></div><label>Password (optional)</label><input id="crP" maxlength="12" placeholder="Khaali = sab ke liye open"><label>Welcome / announcement (optional)</label><input id="crA" maxlength="90" placeholder="Room rules ya welcome message"><button class="vrBtn y" id="crGo">✅ Room Banayein</button>',(sh,close)=>{
-    const pick=(id,cb)=>{sh.querySelectorAll('#'+id+' .vrChip').forEach(b=>b.onclick=()=>{sh.querySelectorAll('#'+id+' .vrChip').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(b.dataset.v)})};
-    pick('crT',v=>tag=v);pick('crS',v=>seats=+v);
-    sh.querySelector('#crGo').onclick=async()=>{
-      const n=sh.querySelector('#crN').value.trim(),pw=sh.querySelector('#crP').value.trim(),an=sh.querySelector('#crA').value.trim();
-      if(n.length<3){tst('Room ka naam kam az kam 3 harf');return}
-      if(BADW.test(n+' '+an)){tst('Naam/message theek rakhein');return}
-      const db=DBr();if(!db){tst('Internet/Firebase abhi load nahi hua');return}
-      const ref=db.ref('vr/rooms').push(),id=ref.key;
-      const ph=pw?await hash(id+pw):'';
-      ref.set({n:n.slice(0,24),o:me,on:myName(),oa:myAv(),t:tag,s:seats,pw:ph,an:an.slice(0,90),ts:TS(),la:TS()}).then(()=>{close();joinRoom(id,pw)}).catch(e=>tst('Room nahi bana ('+((e&&e.code)||'rules')+')'));
-    };
-  });
+  const db=DBr();if(!db){tst('Internet/Firebase abhi load nahi hua');return}
+  const btn=g('vrCr');if(btn){if(btn.dataset.busy)return;btn.dataset.busy='1';setTimeout(()=>{btn.dataset.busy=''},4000)}
+  const ref=db.ref('vr/rooms').push(),id=ref.key;
+  let nm='Player';try{nm=String(pubName()||S.name||'Player').slice(0,24)}catch(e){}
+  ref.set({n:nm,o:me,on:myName(),oa:myAv(),t:'Chat',s:5,pw:'',an:'',ts:TS(),la:TS()})
+    .then(()=>joinRoom(id,null,true))
+    .catch(e=>{if(btn)btn.dataset.busy='';tst('Room nahi bana ('+((e&&e.code)||'rules')+')')});
 }
 
 /* ---------- join / leave ---------- */
-async function joinRoom(id,pwGiven){
+async function joinRoom(id,pwGiven,isNew){
   const me=ME();if(!me){tst('Pehle login karein');return}
   if(R&&R.id===id){showRoom();return}
   if(R){await leaveRoom(true)}
@@ -7778,13 +7763,14 @@ async function joinRoom(id,pwGiven){
   const rm=(ref,ev,fn)=>{ref.on(ev,fn,()=>{});R.refs.push([ref,ev,fn])};
   rm(sig,'child_added',handleSig);
   rm(db.ref('vr/members/'+id),'value',onMembers);
-  rm(db.ref('vr/rooms/'+id),'value',s=>{const v=s.val();if(!v){if(R&&R.id===id)leaveRoom(false,'Room band ho gaya');return}R.meta=v;if(g('vrSeats'))renderSeats()});
+  rm(db.ref('vr/rooms/'+id),'value',s=>{const v=s.val();if(!v){if(R&&R.id===id)leaveRoom(false,'Room band ho gaya');return}R.meta=v;applyTheme();if(g('vrSeats'))renderSeats()});
   rm(db.ref('vr/kick/'+id+'/'+me),'value',s=>{if(s.exists()&&R&&R.id===id){db.ref('vr/kick/'+id+'/'+me).remove();leaveRoom(false,'Aapko room se hata diya gaya')}});
   const chat=db.ref('vr/chat/'+id).limitToLast(60);
   rm(chat,'child_added',s=>onChat(s.val()));
   chat.once('value').then(()=>{if(R)R.live=true});
-  sysMsg(myName()+' aa gaya 👋');
+  if(!isNew)sysMsg(myName()+' aa gaya 👋');
   showRoom();
+  if(isNew)setTimeout(congrats,350);
 }
 function askPw(){
   return new Promise(res=>{
@@ -7837,20 +7823,28 @@ const isAdmin=()=>R&&(isOwner()||(R.meta.adm&&R.meta.adm[ME()]));
 function seatMap(){const m={};Object.keys(R.members).forEach(u=>{const s=R.members[u].s;if(s>=0)m[s]=u});return m}
 function renderSeats(){
   const box=g('vrSeats');if(!box||!R)return;
-  const n=R.meta.s||8,sm=seatMap(),lk=R.meta.lk||{};let h='';
+  const n=R.meta.s||5,sm=seatMap(),lk=R.meta.lk||{};let h='';
   for(let i=0;i<n;i++){
     const u=sm[i],m=u&&R.members[u];
     if(m){
       const crown=R.meta.o===u?'<span class="cr">👑</span>':(R.meta.adm&&R.meta.adm[u]?'<span class="cr">🛡</span>':'');
       const muted=m.hm||(u===ME()&&(R.muted));
-      h+='<div class="vrSeat'+(m.sp&&!muted?' sp':'')+'" data-i="'+i+'" data-u="'+E(u)+'"><div class="vrSa">'+crown+E(m.a||'🙂')+(muted?'<span class="bd">🔇</span>':'')+'</div><div class="vrSn">'+E(m.n||'Player')+'</div></div>';
-    }else h+='<div class="vrSeat emp'+(lk[i]?' lk':'')+'" data-i="'+i+'"><div class="vrSa">'+(lk[i]?'🔒':'＋')+'</div><div class="vrSn" style="opacity:.7">'+(i+1)+'</div></div>';
+      h+='<div class="rSeat'+(m.sp&&!muted?' sp':'')+'" data-i="'+i+'" data-u="'+E(u)+'"><div class="rSa on">'+crown+'<span class="av">'+E(m.a||'🙂')+'</span>'+(muted?'<span class="bd">🔇</span>':'')+'</div><div class="rSn">'+E(m.n||'Player')+'</div></div>';
+    }else if(i===0&&!lk[0]){
+      h+='<div class="rSeat emp first" data-i="0"><div class="rSa">'+SILH+'<span class="hand">👆</span></div><div class="rTake">Take mic</div></div>';
+    }else{
+      h+='<div class="rSeat emp'+(lk[i]?' lk':'')+'" data-i="'+i+'"><div class="rSa">'+(lk[i]?'🔒':MICI)+'</div><div class="rSn">'+(i+1)+'</div></div>';
+    }
   }
   box.innerHTML=h;
-  box.querySelectorAll('.vrSeat').forEach(el=>el.onclick=()=>seatTap(+el.dataset.i,el.dataset.u));
-  const lis=Object.keys(R.members).filter(u=>R.members[u].s<0);
-  g('vrLis').innerHTML='<span class="p">👥 '+Object.keys(R.members).length+'/'+MAXM+'</span>'+lis.map(u=>'<span class="p" data-u="'+E(u)+'">'+E(R.members[u].a||'🙂')+' '+E(R.members[u].n||'')+'</span>').join('');
-  g('vrLis').querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>userSheet(el.dataset.u));
+  box.querySelectorAll('.rSeat').forEach(el=>el.onclick=()=>seatTap(+el.dataset.i,el.dataset.u));
+  const ids=Object.keys(R.members);
+  const c=g('rmCnt');if(c)c.textContent=ids.length;
+  const o=R.members[R.meta.o];
+  const idE=g('rmId');if(idE)idE.textContent='ID:'+((o&&o.p)||R.id.slice(-8));
+  const oa=g('rmOwnAv');if(oa)oa.textContent=(o&&o.a)||R.meta.oa||'🙂';
+  const lv=g('rmLv');if(lv)lv.textContent=(o&&o.lv!=null)?o.lv:0;
+  const nm=g('rmNm');if(nm)nm.textContent=R.meta.n||'';
 }
 function seatTap(i,u){
   if(!R)return;
@@ -8006,6 +8000,7 @@ function onChat(v){
   if(v.k==='r'){if(R.live)floatRx(v.e);return}
   (R.hist=R.hist||[]).push(v);if(R.hist.length>80)R.hist.shift();
   const box=g('vrChat');if(box)addMsg(box,v);
+  if(v.k==='m'&&v.u!==ME()&&R.live){R.unread=(R.unread||0)+1;const u=g('rmUnr');if(u){u.textContent=R.unread>99?'99+':R.unread;u.style.display=''}}
 }
 function addMsg(box,v){
   const d=document.createElement('div');
@@ -8032,33 +8027,137 @@ function react(e){
 }
 
 /* ---------- room UI ---------- */
+const SILH='<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="14" r="7" fill="#4b4b58"/><path d="M6 40c0-10 6-15 14-15s14 5 14 15z" fill="#4b4b58"/></svg>';
+const MICI='<svg viewBox="0 0 24 24" width="26" height="26"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const MICX='<svg viewBox="0 0 24 24" width="26" height="26"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPKI='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPKX='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const PADI='<svg viewBox="0 0 32 24" width="34" height="26"><path d="M8 3h16c4 0 7 6 7.5 14 .3 4-3 5-5 2.5L23 16H9l-3.5 3.5C3.5 22 .2 21 .5 17 1 9 4 3 8 3z" fill="#fff"/><path d="M9 7v6M6 10h6" stroke="#555" stroke-width="2"/><circle cx="21" cy="8" r="1.6" fill="#555"/><circle cx="25" cy="11" r="1.6" fill="#555"/></svg>';
+const SHAREI='<svg viewBox="0 0 24 24" width="30" height="30"><path d="M14 4l7 6.5-7 6.5v-4c-5 0-8 1.5-10 5.5.5-6 4-10 10-10.5V4z" fill="#b9b3d8"/></svg>';
+const POWI='<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3v8M6.5 6.5a8 8 0 1011 0" stroke="#d7d3ee" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const PERSI='<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="8" r="4" fill="#fff"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8z" fill="#fff"/></svg>';
+const CHATI='<svg viewBox="0 0 40 34" width="40" height="34"><path d="M6 3h28a4 4 0 014 4v14a4 4 0 01-4 4H18l-8 7v-7H6a4 4 0 01-4-4V7a4 4 0 014-4z" fill="#8fd0ff" stroke="#d9efff" stroke-width="2"/><circle cx="12" cy="14" r="2.2" fill="#fff"/><circle cx="20" cy="14" r="2.2" fill="#fff"/><circle cx="28" cy="14" r="2.2" fill="#fff"/></svg>';
+const DISCI='<svg viewBox="0 0 48 48" width="48" height="48"><circle cx="22" cy="26" r="19" fill="#1d1d28" stroke="#cfcfe0" stroke-width="2.5"/><circle cx="22" cy="26" r="12" fill="none" stroke="#555" stroke-width="1.5"/><circle cx="22" cy="26" r="6" fill="#9aa0b8"/><circle cx="22" cy="26" r="1.8" fill="#1d1d28"/><path d="M38 6l-8 12" stroke="#cfcfe0" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="6" r="3.5" fill="#aab"/></svg>';
+const THEMES=['city','stage','gift'];
+let _aid=0;
+function stars(n,seed,w,h){let s=seed,o='';for(let i=0;i<n;i++){s=(s*9301+49297)%233280;const x=s/233280*w;s=(s*9301+49297)%233280;const y=s/233280*h*.7;s=(s*9301+49297)%233280;const r=.4+s/233280*1.1;o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff" opacity="'+(.35+r/2.4).toFixed(2)+'"/>'}return o}
+function art(k){
+  const id='a'+(++_aid);
+  let o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">';
+  if(k==='stage'){
+    o+='<defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#150a3d"/><stop offset="1" stop-color="#4a23a8"/></linearGradient><linearGradient id="'+id+'b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#8fa8ff" stop-opacity=".04"/></linearGradient></defs>';
+    o+='<rect width="360" height="640" fill="url(#'+id+'g)"/>'+stars(40,3,360,640);
+    o+='<polygon points="250,-10 390,50 240,520 150,520" fill="url(#'+id+'b)"/>';
+    o+='<ellipse cx="195" cy="590" rx="125" ry="16" fill="#8a6aff" opacity=".3"/>';
+    o+='<path d="M195 475v100M195 575l-28 14M195 575l28 14" stroke="#9aa3c8" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="185" y="432" width="20" height="38" rx="10" fill="#d3d8ee"/><path d="M185 448h20M185 456h20" stroke="#8d94b8" stroke-width="1.5"/>';
+    for(let i=0;i<14;i++)o+='<circle cx="'+(20+i*24)+'" cy="'+(596+Math.sin(i)*6)+'" r="2.2" fill="#ffd98a" opacity=".8"/>';
+  }else if(k==='gift'){
+    o+='<defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a23d1c"/><stop offset=".6" stop-color="#c8562b"/><stop offset="1" stop-color="#e07a42"/></linearGradient></defs>';
+    o+='<rect width="360" height="640" fill="url(#'+id+'g)"/>';
+    for(let i=0;i<10;i++)o+='<circle cx="'+(30+i*37%330)+'" cy="'+(80+i*53%380)+'" r="'+(6+i%4*4)+'" fill="#fff" opacity=".07"/>';
+    o+='<rect x="236" y="540" width="70" height="80" fill="#d8332a"/><rect x="264" y="540" width="14" height="80" fill="#ffd45a"/><rect x="236" y="572" width="70" height="12" fill="#ffd45a"/>';
+    o+='<rect x="190" y="585" width="52" height="45" fill="#f4f4f4"/><rect x="212" y="585" width="9" height="45" fill="#e04a4a"/>';
+    o+='<rect x="296" y="575" width="54" height="55" fill="#3b82d8"/><rect x="319" y="575" width="9" height="55" fill="#ffd45a"/>';
+    o+='<path d="M262 540c-14-18-30-10-20 0zM278 540c14-18 30-10 20 0z" fill="#ffd45a"/>';
+  }else{
+    o+='<defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03072a"/><stop offset=".55" stop-color="#171d78"/><stop offset=".85" stop-color="#4a24a0"/><stop offset="1" stop-color="#7a3cc8"/></linearGradient><pattern id="'+id+'p" width="7" height="9" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="2.2" height="3" fill="#ffd98a"/></pattern><radialGradient id="'+id+'r" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#b07cff" stop-opacity=".6"/><stop offset="1" stop-color="#b07cff" stop-opacity="0"/></radialGradient></defs>';
+    o+='<rect width="360" height="640" fill="url(#'+id+'g)"/>'+stars(80,7,360,640)+'<rect y="380" width="360" height="260" fill="url(#'+id+'r)"/>';
+    [[0,38,70],[34,30,100],[60,40,80],[96,34,118],[126,30,92],[152,34,130],[168,26,205],[200,40,108],[236,30,84],[262,44,124],[300,30,76],[326,40,98]].forEach(b=>{
+      o+='<rect x="'+b[0]+'" y="'+(640-b[2])+'" width="'+b[1]+'" height="'+b[2]+'" fill="#150f45"/><rect x="'+b[0]+'" y="'+(640-b[2])+'" width="'+b[1]+'" height="'+b[2]+'" fill="url(#'+id+'p)" opacity=".75"/>';
+    });
+    o+='<polygon points="176,435 181,395 186,435" fill="#150f45"/><circle cx="181" cy="392" r="2.2" fill="#ff7ad9"/><rect y="618" width="360" height="22" fill="#ffb0e0" opacity=".16"/>';
+  }
+  return o+'</svg>';
+}
+function curTheme(){let t=R&&R.meta&&R.meta.th;if(!THEMES.includes(t)&&R){try{t=localStorage.getItem('vrTh:'+R.id)}catch(e){}}return THEMES.includes(t)?t:'city'}
+function applyTheme(t){
+  const p=g('agpsP');if(!p||!R)return;t=t||curTheme();
+  THEMES.forEach(x=>p.classList.toggle('th-'+x,x===t));
+  const bg=g('rvBg');if(bg&&bg.dataset.t!==t){bg.dataset.t=t;bg.innerHTML=art(t)}
+}
 function showRoom(){
   if(!R)return;
   root.querySelectorAll('.vrSheetBg').forEach(x=>x.remove());
-  root.innerHTML='<div class="vrRm">'+
-   '<div class="vrRmTop"><button class="vrIc" id="rmMin" aria-label="Minimize">⌄</button><div class="vrRmT"><b>'+(R.meta.pw?'🔒 ':'')+E(R.meta.n)+'</b><small>ID: '+E(R.id.slice(-8))+' · '+E(R.meta.t||'Chat')+' · 👑 '+E(R.meta.on||'')+'</small></div><button class="vrIc" id="rmShare">🔗</button><button class="vrIc" id="rmMenu">⋯</button></div>'+
-   (R.meta.an?'<div class="vrAnn">📢 '+E(R.meta.an)+'</div>':'')+
-   '<div class="vrSeats" id="vrSeats"></div><div class="vrLis" id="vrLis"></div>'+
-   '<div class="vrChat" id="vrChat"></div>'+
-   '<div class="vrBar"><button class="vrIc" id="rmEm">😊</button><input id="vrIn" maxlength="160" placeholder="Message likhein..."><button class="vrIc" id="rmDf" title="Speaker">🔊</button><button class="vrMic no" id="rmMic">🎤</button></div></div>';
-  g('rmMin').onclick=closePanel;
+  const p=g('agpsP');if(p)p.classList.add('inRoom');
+  if(!R.hs){R.hs=1;try{history.pushState({vr:1},'')}catch(e){}}
+  root.innerHTML='<div class="rv">'+
+   '<div class="rvBg" id="rvBg"></div>'+
+   '<div class="rvTop"><div class="rvHost"><div class="rvHa"><span id="rmOwnAv">'+E(R.meta.oa||'🙂')+'</span><i id="rmLv">0</i></div><div class="rvHn"><b id="rmNm">'+E(R.meta.n)+'</b><small id="rmId">ID:'+E(R.id.slice(-8))+'</small></div><button class="rvBadge" id="rmBadge" aria-label="Members">👥</button></div>'+
+   '<div class="rvAct"><button id="rmShare" aria-label="Share">'+SHAREI+'</button><button id="rmMenu" aria-label="Menu"><span class="rvDots">•••</span><i class="rdot"></i></button><button id="rmMin" aria-label="Exit">'+POWI+'</button></div></div>'+
+   '<div class="rvRow2"><button class="rvTrophy" id="rmTr"><span>🏆</span><b>0</b><em>›</em></button><span class="rvSp"></span><span class="rvOA" id="rmOA">'+E(R.meta.oa||'🙂')+'</span><button class="rvCnt" id="rmMem" aria-label="People">'+PERSI+'<b id="rmCnt">1</b></button></div>'+
+   '<div class="rvSeats" id="vrSeats"></div>'+
+   '<div class="rvWel">'+(R.meta.an?'📢 '+E(R.meta.an):'Welcome to 123 Ludo. Please respect each other and chat in a decent manner.')+'</div>'+
+   '<div class="rvChat" id="vrChat"></div>'+
+   '<div class="rvSide"><button id="rmClap" aria-label="Video">🎬</button><button id="rmInc" aria-label="Incentives"><span>⭐</span><b>Incentives</b></button><button id="rmChB" aria-label="Chat">'+CHATI+'<em id="rmUnr" style="display:none">0</em></button><button id="rmDisc" aria-label="Music">'+DISCI+'</button></div>'+
+   '<div class="rvBar"><button class="rvBtn" id="rmDf" aria-label="Speaker">'+SPKI+'</button><div class="rvIn"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 21l1-5L16 4l4 4L8 20z" fill="#fff"/></svg><input id="vrIn" maxlength="160" placeholder="Say something" autocomplete="off"><button class="rvSend" id="rmSend" aria-label="Send">➤</button></div><button class="rvBtn rvMic" id="rmMic" aria-label="Mic" style="display:none">'+MICI+'</button><button class="rvBtn" id="rmGame" aria-label="Game">'+PADI+'</button><button class="rvGift" id="rmEm" aria-label="Gift">🎁</button></div>'+
+   '</div>';
+  g('rmMin').onclick=powerSheet;
   g('rmMenu').onclick=roomMenu;
   g('rmShare').onclick=shareRoom;
   g('rmEm').onclick=emojiSheet;
   g('rmDf').onclick=toggleDeaf;
   g('rmMic').onclick=toggleMute;
-  g('vrIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}};
-  g('vrIn').onfocus=()=>{};
-  const send=document.createElement('button');send.className='vrIc';send.textContent='➤';send.onclick=sendChat;g('vrIn').after(send);
+  g('rmBadge').onclick=membersSheet;g('rmMem').onclick=membersSheet;
+  g('rmGame').onclick=()=>closePanel();
+  g('rmTr').onclick=()=>tst('🏆 Room rank jald aa raha hai');
+  g('rmClap').onclick=()=>tst('🎬 Jald aa raha hai');
+  g('rmInc').onclick=()=>tst('⭐ Incentives jald aa rahe hain');
+  g('rmDisc').onclick=()=>tst('🎵 Music jald aa raha hai');
+  g('rmChB').onclick=()=>{R.unread=0;const u=g('rmUnr');if(u)u.style.display='none';const c=g('vrChat');if(c)c.scrollTop=c.scrollHeight;g('vrIn').focus()};
+  const inp=g('vrIn'),snd=g('rmSend');
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}};
+  inp.oninput=()=>{snd.style.display=inp.value.trim()?'grid':'none'};
+  snd.onclick=sendChat;
   const box=g('vrChat');(R.hist||[]).forEach(v=>addMsg(box,v));
-  renderSeats();updBar();
+  applyTheme();renderSeats();updBar();
 }
 function updBar(){
-  const b=g('rmMic'),d=g('rmDf');if(!b||!R)return;
-  if(R.seat<0){b.className='vrMic no';b.textContent='🎤';b.title='Mic seat lein'}
-  else if(R.muted||R.hm){b.className='vrMic off';b.textContent='🔇'}
-  else{b.className='vrMic';b.textContent='🎤'}
-  if(d)d.textContent=R.deaf?'🔇':'🔊';
+  if(!R)return;const b=g('rmMic'),d=g('rmDf');
+  if(b){
+    if(R.seat<0)b.style.display='none';
+    else{const off=R.muted||R.hm;b.style.display='';b.className='rvBtn rvMic'+(off?' off':'');b.innerHTML=off?MICX:MICI}
+  }
+  if(d)d.innerHTML=R.deaf?SPKX:SPKI;
+}
+function powerSheet(){
+  if(!R||!root||root.querySelector('.kxBg'))return;
+  const bg=document.createElement('div');bg.className='kxBg';
+  bg.innerHTML='<button class="kxB" id="kxKeep"><span class="kxC"><svg viewBox="0 0 40 40" width="46" height="46"><path d="M20 30V10M11 19l9-9 9 9" stroke="#bff7e4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 35h22" stroke="#4fe3b4" stroke-width="4.5" stroke-linecap="round"/></svg></span><b>Keep</b></button><button class="kxB" id="kxExit"><span class="kxC"><svg viewBox="0 0 40 40" width="50" height="50"><path d="M20 6v13M11 11a14 14 0 1018 0" stroke="#4fe3b4" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg></span><b>Exit</b></button>';
+  bg.onclick=e=>{if(e.target===bg)bg.remove()};
+  root.appendChild(bg);
+  bg.querySelector('#kxKeep').onclick=()=>{bg.remove();closePanel()};
+  bg.querySelector('#kxExit').onclick=()=>{bg.remove();leaveRoom(false)};
+}
+function membersSheet(){
+  if(!R)return;const ids=Object.keys(R.members);
+  sheet('<h3>👥 Room members ('+ids.length+'/'+MAXM+')</h3>'+ids.map(u=>{const m=R.members[u];return '<button class="vrBtn rvMemB" data-u="'+E(u)+'"><span>'+E(m.a||'🙂')+'</span> '+E(m.n||'Player')+(R.meta.o===u?' 👑':'')+(m.s>=0?' 🎤':'')+'</button>'}).join(''),(sh,close)=>{
+    sh.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{close();userSheet(b.dataset.u)});
+  });
+}
+/* ---- room created: Congratulations popup ---- */
+function congrats(){
+  if(!R||!root)return;
+  let pick=curTheme();
+  const bg=document.createElement('div');bg.className='cgBg';
+  let conf='';const cols=['#ff5a5a','#ffd23a','#4fd1ff','#7dff8a','#ff7ad9','#fff'];
+  for(let i=0;i<34;i++)conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%cols.length]+';animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2.4+Math.random()*1.8).toFixed(2)+'s"></i>';
+  const cup='<svg viewBox="0 0 80 80" width="76" height="76"><defs><radialGradient id="cgc" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#8b4a22"/><stop offset="1" stop-color="#4a210c"/></radialGradient></defs><path d="M8 28h64l-6 34q-2 11-15 11H29q-13 0-15-11z" fill="#f8ead2" stroke="#d9b98a" stroke-width="2"/><ellipse cx="40" cy="28" rx="32" ry="9" fill="url(#cgc)" stroke="#e9d3a8" stroke-width="2"/><path d="M26 28q14-6 28 0" stroke="#c98a52" stroke-width="2" fill="none"/><path d="M16 45q8-6 16 0t16 0t16 0" stroke="#c9a66e" fill="none" stroke-width="3"/><path d="M20 57q8-6 16 0t16 0t12 0" stroke="#c9a66e" fill="none" stroke-width="3"/></svg>';
+  bg.innerHTML='<div class="cgConf">'+conf+'</div><div class="cgWrap">'+
+   '<span class="cgBal b1"></span><span class="cgBal b2"></span><span class="cgBal b3"></span><span class="cgBal b4"></span>'+
+   '<div class="cgRib">Congratulations!</div>'+
+   '<div class="cgCard"><p class="cgTx">Congratulations! You created your room successfully! Here are the rewards.</p>'+
+   '<div class="cgLb">Free gift</div><div class="cgGift">'+cup+'<b>x5</b></div>'+
+   '<div class="cgLb">3 free room themes</div><div class="cgThs">'+THEMES.map(t=>'<div class="cgTh'+(t===pick?' on':'')+'" data-t="'+t+'">'+art(t)+'</div>').join('')+'</div></div>'+
+   '<button class="cgOk" id="cgOk">OK</button></div>';
+  root.appendChild(bg);
+  bg.querySelectorAll('.cgTh').forEach(el=>el.onclick=()=>{
+    pick=el.dataset.t;bg.querySelectorAll('.cgTh').forEach(x=>x.classList.toggle('on',x===el));applyTheme(pick);
+  });
+  bg.querySelector('#cgOk').onclick=()=>{
+    try{localStorage.setItem('vrTh:'+R.id,pick)}catch(e){}
+    if(pick!=='city'||(R.meta.th&&R.meta.th!==pick)){try{DBr().ref('vr/rooms/'+R.id).update({th:pick}).catch(()=>{})}catch(e){}}
+    bg.classList.add('out');setTimeout(()=>bg.remove(),250);
+  };
 }
 function emojiSheet(){
   sheet('<h3>Reaction bhejein</h3><div class="vrRow" style="justify-content:center">'+['❤️','😂','👏','🔥','😮','🎉','👍','🎲'].map(e=>'<button class="vrChip" style="font-size:1.6rem;flex:none" data-e="'+e+'">'+e+'</button>').join('')+'</div>',(sh,close)=>{
@@ -8132,6 +8231,7 @@ function report(target,kind){
 
 /* ---------- wiring ---------- */
 function wire(){
+  window.addEventListener('popstate',()=>{const p=g('agpsP');if(R&&p&&p.style.display==='flex'&&p.classList.contains('inRoom')){try{history.pushState({vr:1},'')}catch(e){}powerSheet()}});
   const nb=g('navCh');if(nb){nb.onclick=openRooms;
     // nav icon + label
     try{nb.innerHTML='<i>🎙️</i>Rooms'}catch(e){}}
@@ -8483,33 +8583,161 @@ html #game .frame,html #game .frame.fire-idle,html #game .frame.fire-boost{will-
 </style>
 <style id="vrMy">
 #agpsP.vr{background:linear-gradient(#17463c,#1c7d5f 38%,#1f8a68 60%,#1a5b48)!important}
-.mrTop{display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0;border-bottom:2px solid #ffffff1a;background:linear-gradient(#14403a,#17594a)}
-.mrAv{position:relative;width:54px;height:54px;border-radius:50%;border:3px solid #5fe3b2;background:#dfe9f2;font-size:1.7rem;display:grid;place-items:center;flex:none;margin-bottom:8px;cursor:pointer;padding:0}
-.mrAv em{position:absolute;right:-8px;bottom:-4px;min-width:22px;height:24px;border-radius:6px;background:#1d6b2a;border:2px solid #f0c040;color:#fff;font:900 .8rem Arial;display:grid;place-items:center;font-style:normal}
-.mrDot{position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#f33;border:2px solid #fff}
-.mrTabs{flex:1;display:flex;justify-content:space-around}
-.mrTabs button{background:none;border:0;color:#4fbf90;font:900 1.35rem "Trebuchet MS",sans-serif;padding:14px 12px 16px;cursor:pointer;text-shadow:0 2px 0 #0a3a2c}
-.mrTabs button.on{color:#fff;background:linear-gradient(#1a7a5a00,#2bd08e55);border-bottom:3px solid #5fe3b2}
-.mrSrch{background:none;border:0;padding:4px;margin:0 2px 6px 0;cursor:pointer}
+.mrTop{display:flex;align-items:center;gap:0;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0 10px;border-bottom:1.5px solid #ffffff1f;background:linear-gradient(#14403a,#17594a)}
+.mrAv{position:relative;width:50px;height:50px;border-radius:50%;border:2.5px solid #5fe3b2;background:#dfe9f2;font-size:1.5rem;display:grid;place-items:center;flex:none;margin-bottom:6px;cursor:pointer;padding:0}
+.mrAv em{position:absolute;right:-7px;bottom:-3px;min-width:18px;height:19px;padding:0 3px;border-radius:5px;background:#1d6b2a;border:1.5px solid #f0c040;color:#fff;font:900 .68rem Arial;display:grid;place-items:center;font-style:normal}
+.mrDot{position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:#f33;border:1.5px solid #fff}
+.mrTabs{flex:1;display:flex;justify-content:space-around;align-items:flex-end;margin-left:6px}
+.mrTabs button{background:none;border:0;color:#4fbf90;font:900 1.1rem "Trebuchet MS",sans-serif;padding:12px 14px 14px;cursor:pointer;text-shadow:0 2px 0 #0a3a2c}
+.mrTabs button.on{color:#fff;background:linear-gradient(#1a7a5a00,#2bd08e55);border-bottom:2.5px solid #5fe3b2}
+.mrSrch{background:none;border:0;padding:4px 6px;margin:0 0 6px 0;cursor:pointer;flex:none}
+.mrSrch svg{width:26px!important;height:26px!important;display:block}
 .mrQ{display:none;padding:8px 14px 0}.mrQ.on{display:block}
-.mrQ input{width:100%;background:#0a4a38cc;border:2px solid #8dffd566;border-radius:16px;padding:10px 14px;color:#fff;font:inherit;outline:0}
-.mrScroll{flex:1;overflow:auto;padding-bottom:150px;-webkit-overflow-scrolling:touch}
-.mrCreate{position:relative;margin:46px 14px 0}
-.mrBan{height:78px;border-radius:6px;background:linear-gradient(#dbfff1,#c6f6e6);border:2px solid #effff9;box-shadow:0 4px 8px #0005;display:grid;place-items:center;color:#7fb8a2;font:900 1.35rem "Trebuchet MS",sans-serif;padding-top:14px}
-.mrPlus{position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:66px;height:66px;border-radius:16px;border:4px solid #7dffd0;background:linear-gradient(#1a8c64,#0f5b44);color:#fff;font:900 3rem/1 Arial;cursor:pointer;z-index:2;box-shadow:0 4px 0 #0a3a2c;display:grid;place-items:center;padding:0 0 6px}
-.mrSub{display:flex;margin:22px 10px 8px;border-radius:30px;background:#1b4a3e;border:2px solid #2a6a58;overflow:hidden}
-.mrSub button{flex:1;background:none;border:0;color:#4fbf90;font:900 1.1rem "Trebuchet MS",sans-serif;padding:14px 4px;cursor:pointer}
+.mrQ input{width:100%;background:#0a4a38cc;border:2px solid #8dffd566;border-radius:14px;padding:9px 12px;color:#fff;font:inherit;font-size:.9rem;outline:0}
+.mrScroll{flex:1;overflow:auto;padding-bottom:140px;-webkit-overflow-scrolling:touch}
+.mrCreate{position:relative;margin:44px 45px 0}
+.mrBan{height:90px;border-radius:5px;background:linear-gradient(#dbfff1,#c6f6e6);border:2px solid #effff9;box-shadow:0 3px 6px #0005;display:grid;place-items:center;color:#7fb8a2;font:900 .98rem "Trebuchet MS",sans-serif;padding-top:20px}
+.mrPlus{position:absolute;left:50%;top:-29px;transform:translateX(-50%);width:53px;height:53px;border-radius:14px;border:3px solid #7dffd0;background:linear-gradient(#1a8c64,#0f5b44);color:#fff;font:900 2.4rem/1 Arial;cursor:pointer;z-index:2;box-shadow:0 3px 0 #0a3a2c;display:grid;place-items:center;padding:0 0 4px}
+.mrSub{display:flex;margin:19px 24px 6px;height:40px;border-radius:24px;background:#1b4a3e;border:1.5px solid #2a6a58;overflow:hidden}
+.mrSub button{flex:1;background:none;border:0;color:#4fbf90;font:900 .86rem "Trebuchet MS",sans-serif;padding:0 2px;cursor:pointer}
 .mrSub button.on{background:linear-gradient(#41e3b4,#1fb68e);color:#fff;text-shadow:0 2px 0 #0a5a44}
-#vrList{padding:4px 14px 20px;overflow:visible}
-.mrEmpty{text-align:center;padding:90px 10px 0}.mrEmpty svg{width:170px!important;height:113px!important;display:inline-block}
-.mrEmpty p{color:#fff;font:900 1.3rem "Trebuchet MS",sans-serif;margin:14px 0 26px}
-.mrGo{border:0;border-radius:18px;padding:16px 56px;font:900 1.4rem "Trebuchet MS",sans-serif;color:#8a5a00;background:linear-gradient(#fff08a,#ffc61a);box-shadow:0 5px 0 #b97f08,0 9px 14px #0005;cursor:pointer}
-.mrFol{margin-top:2px;border:1.5px solid #fff;border-radius:999px;background:#0a4a38;color:#fff;font:800 .68rem Arial;padding:3px 8px;cursor:pointer}.mrFol.on{background:#ffc61a;color:#6b4300}
-.mrNav{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(#1a5b4800,#14483a 35%)}
-.mrNav button{position:relative;background:none;border:0;color:#fff;font:900 1.05rem "Trebuchet MS",sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-shadow:0 2px 0 #0a3a2c;padding:0}
-.mrIc{width:62px;height:62px;border-radius:50%;background:radial-gradient(#2d7a62,#144a3a);border:3px solid #3f8a72;display:grid;place-items:center;font-size:1.9rem;box-shadow:0 3px 6px #0006}
-.mrNav button.on .mrIc{border-color:#a5e84a;box-shadow:0 0 14px #a5e84a99}
-.mrBd{position:absolute;top:-4px;right:2px;min-width:26px;height:26px;border-radius:50%;background:#e8241c;border:2px solid #fff;font:900 .85rem Arial;display:grid;place-items:center}
+#vrList{padding:8px 16px 20px;overflow:visible}
+.mrEmpty{text-align:center;padding:140px 10px 0}
+.mrEmpty svg{width:130px!important;height:87px!important;display:inline-block}
+.mrEmpty p{color:#fff;font:900 1rem "Trebuchet MS",sans-serif;margin:22px 0 22px}
+.mrGo{border:0;border-radius:14px;padding:0;width:177px;height:51px;font:900 1.08rem "Trebuchet MS",sans-serif;color:#8a5a00;background:linear-gradient(#fff08a,#ffc61a);box-shadow:0 4px 0 #b97f08,0 7px 10px #0005;cursor:pointer}
+#vrList .vrCard{padding:9px 10px;margin-bottom:8px;border-radius:16px;gap:10px;border-width:1.5px}
+#vrList .vrAv{width:44px;height:44px;border-radius:13px;font-size:1.5rem;border-width:1.5px}
+#vrList .vrNm{font-size:.92rem}
+#vrList .vrSub{font-size:.68rem;margin-top:2px}
+#vrList .vrTag{font-size:.62rem;padding:1px 7px}
+#vrList .vrCnt b{font-size:.7rem;padding:2px 9px}
+.mrFol{margin-top:2px;border:1.5px solid #fff;border-radius:999px;background:#0a4a38;color:#fff;font:800 .66rem Arial;padding:3px 9px;cursor:pointer}.mrFol.on{background:#ffc61a;color:#6b4300}
+</style>
+<style id="drCompact">
+#drM .drw{width:min(92vw,372px)!important;padding:40px 9px 12px!important;border-radius:24px 24px 30px 30px!important}
+#drM .drtop{height:84px!important}
+#drM .drmoon{width:60px!important;height:60px!important;top:-28px!important;left:-6px!important}
+#drM .drx{width:34px!important;height:34px!important;font-size:.95rem!important}
+#drM .drh b{font-size:1.6rem!important}
+#drM .drh small{font-size:.68rem!important}
+#drM .drpile{height:20px!important;margin:0 0 -10px!important}
+#drM .drpile svg{width:28px!important;height:28px!important}
+#drM .drbox{padding:7px!important;border-radius:14px!important}
+#drM .drgrid{gap:6px!important;margin-bottom:6px!important}
+#drM .drd{font-size:.86rem!important;padding:5px 0 0!important}
+#drM .dric{min-height:60px!important;padding:2px 0!important}
+#drM .dric>svg.big{width:54px!important;height:54px!important}
+#drM .drck{width:36px!important;height:36px!important}
+#drM .drval{font-size:.88rem!important;padding:4px 0!important}
+#drM .dr7 .dric{min-height:56px!important}
+#drM .dr7 .dric>svg.big{width:64px!important;height:56px!important}
+#drM .dr7 .dric>svg.side{width:30px!important;height:30px!important}
+#drM .dr7 .drval{font-size:.88rem!important}
+#drM .drbtn{width:52%!important;margin:10px auto 0!important;padding:9px 12px!important;font-size:1.1rem!important}
+</style>
+<style id="vrRoomView">
+/* ===== Voice room view (night room) + Congratulations popup ===== */
+#agpsP.vr.inRoom{background:#0b0a33!important}
+#agpsP.vr.inRoom.th-city{background:linear-gradient(#03072a,#171d78 50%,#4a24a0 82%,#7a3cc8)!important}
+#agpsP.vr.inRoom.th-stage{background:linear-gradient(135deg,#150a3d,#4a23a8)!important}
+#agpsP.vr.inRoom.th-gift{background:linear-gradient(#a23d1c,#c8562b 60%,#e07a42)!important}
+.rv{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;color:#fff;font-family:"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif}
+.rv>*:not(.rvBg){position:relative;z-index:1}
+.rvBg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.rvBg svg{display:block;width:100%;height:100%}
+.rvTop{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 10px 0 0}
+.rvHost{display:flex;align-items:center;gap:8px;max-width:66%;height:48px;padding:0 6px 0 0;background:#0a0a2599;border:1px solid #ffffff1a;border-left:0;border-radius:0 26px 26px 0}
+.rvHa{position:relative;flex:none;width:42px;height:42px;border-radius:8px;background:#d9dde6;display:grid;place-items:center;font-size:1.5rem}
+.rvHa i{position:absolute;left:12px;bottom:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:5px 5px 9px 9px;background:#1d6b2a;border:1.5px solid #8ad06a;font:900 .62rem/15px Arial;font-style:normal;text-align:center;color:#fff}
+.rvHn{min-width:0;flex:1;line-height:1.25}
+.rvHn b{display:block;font-size:.95rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvHn small{font-size:.8rem;color:#d4d0ee}
+.rvBadge{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #f6c453;background:radial-gradient(#ffb23a,#c9620a);display:grid;place-items:center;font-size:.9rem;padding:0;cursor:pointer;color:#fff}
+.rvAct{display:flex;align-items:center;gap:6px}
+.rvAct button{position:relative;width:40px;height:40px;background:none;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:#d7d3ee}
+.rvDots{font-size:1.2rem;letter-spacing:-2px;font-weight:900;color:#d7d3ee}
+.rvAct .rdot{position:absolute;right:4px;top:-1px;width:9px;height:9px;border-radius:50%;background:#ff3b4a}
+.rvRow2{display:flex;align-items:center;gap:8px;padding:12px 12px 0}
+.rvTrophy{display:flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border-radius:14px;border:1px solid #5b8cff;background:linear-gradient(#2a6be0,#1747b0);color:#fff;font:900 .78rem "Trebuchet MS",sans-serif;cursor:pointer}
+.rvTrophy span{font-size:.9rem}.rvTrophy em{font-style:normal;color:#8fc0ff}
+.rvSp{flex:1}
+.rvOA{width:30px;height:30px;border-radius:50%;background:#e4e6ee;display:grid;place-items:center;font-size:1rem}
+.rvCnt{width:32px;height:32px;border-radius:50%;border:0;background:#2c2a55cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;cursor:pointer;color:#fff}
+.rvCnt b{font-size:.62rem;line-height:1}
+.rvSeats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 0;padding:16px 6px 0}
+.rSeat{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-width:0}
+.rSa{position:relative;width:min(14.2vw,58px);height:min(14.2vw,58px);border-radius:50%;background:#ffffff33;display:grid;place-items:center;overflow:visible}
+.rSeat.emp.first .rSa{background:#6c6c7c;overflow:hidden}
+.rSeat.emp.first .rSa .hand{position:absolute;right:-2px;bottom:-4px;font-size:1.5rem;animation:rvTap 1.1s ease-in-out infinite}
+@keyframes rvTap{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,-5px)}}
+.rSa.on{background:radial-gradient(circle at 50% 35%,#4b49a6,#1c1a5e 80%);border:2px solid #8f8cff}
+.rSa .av{font-size:1.8rem}
+.rSa .cr{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:1.05rem}
+.rSa .bd{position:absolute;right:-4px;bottom:-2px;font-size:.8rem;background:#1c1a5e;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;border:1.5px solid #fff}
+.rSeat.sp .rSa{box-shadow:0 0 0 2px #ffe17a;animation:vrSpk 1s ease-out infinite}
+.rSeat.lk .rSa{font-size:1.2rem}
+.rSn{font-size:.85rem;font-weight:900;max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #0008}
+.rTake{padding:2px 14px;border:2px solid #ffc82a;border-radius:18px;color:#ffd23a;font-weight:900;font-size:.8rem;white-space:nowrap;margin-left:-4px;background:#0a0a2544}
+.rvWel{margin:14px 12px 0;padding:8px 12px;width:fit-content;max-width:80%;background:#0a0a2899;border:1px solid #ffffff14;border-radius:10px;color:#34e0b0;font-weight:900;font-size:.8rem;line-height:1.3}
+.rv .rvChat{flex:1;min-height:0;overflow:auto;margin:8px 70px 6px 12px;padding:0;background:none;border:0;border-radius:0;display:flex;flex-direction:column;gap:5px;scrollbar-width:none}
+.rv .rvChat::-webkit-scrollbar{display:none}
+.rv .vrMsg{align-self:flex-start;max-width:94%;padding:5px 10px;border-radius:12px;background:#0a0a2899;font-size:.82rem}
+.rv .vrMsg.s{background:none;padding:2px 0;color:#ffe9a8}
+.rv>.rvSide{position:absolute;right:6px;bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}
+.rvSide button{position:relative;background:none;border:0;padding:0;cursor:pointer;display:grid;place-items:center;width:56px;color:#fff}
+#rmClap{font-size:2.3rem;filter:drop-shadow(0 2px 4px #0008)}
+#rmInc span{font-size:2.3rem;line-height:1;filter:drop-shadow(0 0 6px #ffb3f5)}
+#rmInc b{font:900 .62rem Georgia,serif;color:#ffd75a;margin-top:-6px;text-shadow:0 1px 2px #000}
+.rvSide em{position:absolute;right:2px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#e0243a;border:1.5px solid #fff;font:900 .72rem/17px Arial;font-style:normal;text-align:center;color:#fff;padding:0 4px}
+.rvBar{display:flex;align-items:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.rvBtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff38;display:grid;place-items:center;padding:0;cursor:pointer}
+.rvBtn.rvMic{background:linear-gradient(#4be3ae,#17a57e)}
+.rvBtn.rvMic.off{background:linear-gradient(#ff7a6b,#d33a28)}
+.rvIn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 12px;border-radius:12px;background:#0a0a2588;border:1px solid #ffffff22}
+.rvIn svg{flex:none}
+.rvIn input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:900 1rem "Trebuchet MS",sans-serif;padding:0}
+.rvIn input::placeholder{color:#fff;opacity:.95}
+.rvSend{display:none;flex:none;width:32px;height:32px;border-radius:50%;border:0;background:linear-gradient(#4be3ae,#17a57e);color:#fff;font-size:.9rem;place-items:center;padding:0;cursor:pointer}
+.rvGift{flex:none;width:48px;height:48px;background:none;border:0;font-size:2.5rem;line-height:1;padding:0;cursor:pointer;filter:drop-shadow(0 2px 4px #0008)}
+#agpsP.inRoom .vrSheet{background:linear-gradient(#ffffff14,#00000026),#241d6b;border-color:#8f8cffcc}
+#agpsP.inRoom .vrSheet input{background:#120e45;border-color:#8f8cff66}
+.rvMemB{display:flex;align-items:center;gap:8px;text-align:left}
+/* congratulations popup */
+.cgBg{position:absolute;inset:0;z-index:30;background:#000000a6;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:lgFade .25s both}
+.cgBg.out{opacity:0;transition:opacity .25s}
+.cgConf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cgConf i{position:absolute;top:-14px;width:7px;height:13px;border-radius:1px;opacity:.9;animation:cgFall linear infinite}
+@keyframes cgFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
+.cgWrap{position:relative;width:min(90vw,350px);display:flex;flex-direction:column;align-items:center;animation:cgPop .45s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes cgPop{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
+.cgRib{position:relative;z-index:3;width:92%;margin-bottom:-26px;padding:9px 0 11px;text-align:center;font:900 1.55rem "Trebuchet MS",sans-serif;color:#ffe45a;text-shadow:0 2px 0 #9a2a10,0 0 8px #ffb02e88;background:linear-gradient(#ff8460,#e24a2a);border:3px solid #ffd45a;border-radius:8px;box-shadow:0 6px 0 #a8321a,0 10px 16px #0007}
+.cgCard{position:relative;z-index:2;width:100%;padding:38px 14px 18px;border-radius:6px;background:linear-gradient(#fbf0d8,#f2dfb8);border:3px solid #e4c88e;box-shadow:0 8px 20px #000a;text-align:center;color:#8a4a1c}
+.cgTx{margin:6px 6px 12px;font:900 .98rem/1.3 "Trebuchet MS",sans-serif;color:#9a3a14}
+.cgLb{display:inline-block;margin:4px 0 6px;padding:5px 34px;border-radius:6px;background:linear-gradient(90deg,#f1dfc3,#e8cfa8 50%,#f1dfc3);color:#b8601e;font:900 1.05rem "Trebuchet MS",sans-serif}
+.cgGift{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px}
+.cgGift b{font:900 1.5rem "Trebuchet MS",sans-serif;color:#c24a1a}
+.cgThs{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.cgTh{width:27%;aspect-ratio:9/15;border-radius:3px;overflow:hidden;border:2px solid #d9c9a8;box-shadow:0 2px 5px #0005;cursor:pointer}
+.cgTh.on{outline:3px solid #ffb400;outline-offset:1px}
+.cgOk{position:relative;z-index:3;margin-top:-6px;width:78%;padding:11px 0;border:0;border-radius:16px;font:900 1.7rem "Trebuchet MS",sans-serif;color:#b9751a;background:linear-gradient(#ffeb55,#ffc928 55%,#f5a800);box-shadow:0 5px 0 #c4880a,0 10px 16px #0007,inset 0 2px 0 #fff9;text-shadow:0 1px 0 #ffe9a0;cursor:pointer}
+.cgOk:active{transform:translateY(4px);box-shadow:0 1px 0 #c4880a}
+.cgBal{position:absolute;z-index:4;width:38px;height:48px;border-radius:50% 50% 48% 48%;box-shadow:inset -5px -6px 8px #0003,inset 5px 5px 8px #fff5;animation:cgFloat 3s ease-in-out infinite}
+.cgBal::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:46px;background:#ffffffaa}
+.cgBal.b1{left:-18px;top:36%;background:#35b8ee}
+.cgBal.b2{right:-14px;top:34%;background:#a63fd8;animation-delay:.4s}
+.cgBal.b3{right:-22px;top:42%;background:#35b8ee;animation-delay:.8s}
+.cgBal.b4{right:-10px;top:50%;background:#f28a2a;animation-delay:1.2s}
+@keyframes cgFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.cgBg *,.rvTap{animation:none!important}}
+</style>
+
+<style id="vrKeepExit">
+.kxBg{position:absolute;inset:0;z-index:40;background:#000000b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:110px;animation:lgFade .2s both}
+.kxB{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:22px;cursor:pointer}
+.kxC{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1f8a6c,#0e4a3b 75%);border:3px solid #17795e;box-shadow:0 4px 0 #0a2f26,0 8px 16px #0008,inset 0 0 0 5px #0f5a46}
+.kxB b{font:900 1.7rem "Trebuchet MS",sans-serif;color:#5fe3b8;text-shadow:0 2px 0 #08382b}
+.kxB:active .kxC{transform:translateY(3px)}
 </style>
 </body>
 </html>
