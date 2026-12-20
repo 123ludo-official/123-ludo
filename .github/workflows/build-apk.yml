@@ -50,6 +50,49 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
+      - name: Native back button handler
+        run: |
+          cat > android/app/src/main/java/com/ludo123/app/MainActivity.java << 'JAVA'
+          package com.ludo123.app;
+
+          import android.os.Bundle;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+          import androidx.activity.OnBackPressedCallback;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            private long lastBack = 0;
+
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                  WebView wv = getBridge().getWebView();
+                  wv.evaluateJavascript(
+                    "(function(){try{return (window.__lrBack&&window.__lrBack())?1:0}catch(e){return 0}})()",
+                    new ValueCallback<String>() {
+                      @Override
+                      public void onReceiveValue(String value) {
+                        if ("1".equals(value)) { lastBack = 0; return; }
+                        long now = System.currentTimeMillis();
+                        if (now - lastBack < 2000) {
+                          finish();
+                        } else {
+                          lastBack = now;
+                          Toast.makeText(MainActivity.this, "Bahar nikalne ke liye dobara Back dabayein", Toast.LENGTH_SHORT).show();
+                        }
+                      }
+                    });
+                }
+              });
+            }
+          }
+          JAVA
+
       - name: Build APK
         run: |
           cd android
