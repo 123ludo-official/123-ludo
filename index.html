@@ -4092,16 +4092,20 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
     }
     return false;
   };
+  const onBack=()=>{
+    if(gameVis()){
+      if(qz.style.display==='flex'){qz.style.display='none';return true}
+      if(pn.style.display==='flex'){close();return true}
+      if(isOpen('chatP')){try{closeChat()}catch(e){$('chatP').style.display='none'}return true}
+      if(isOpen('sheet')){$('sheet').style.display='none';return true}
+      quit();return true;
+    }
+    return !!closeTop();
+  };
+  window.__lrBack=onBack;
   window.addEventListener('popstate',()=>{
     mark();
-    if(gameVis()){
-      if(qz.style.display==='flex'){qz.style.display='none';return}
-      if(pn.style.display==='flex'){close();return}
-      if(isOpen('chatP')){try{closeChat()}catch(e){$('chatP').style.display='none'}return}
-      if(isOpen('sheet')){$('sheet').style.display='none';return}
-      quit();return;
-    }
-    if(closeTop())return;
+    onBack();
   });
   document.body.classList.toggle('nochat',!!S.chatOff);
 })();
@@ -7661,6 +7665,42 @@ function wire(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
 
+</script>
+
+<script id="appBackJS">
+(function(){
+ var last=0,tt=null;
+ function tip(m){
+  try{
+   var d=document.getElementById('bkTip');
+   if(!d){d=document.createElement('div');d.id='bkTip';
+    d.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:20px;font:700 14px sans-serif;z-index:2147483647;pointer-events:none;max-width:90vw;text-align:center';
+    document.body.appendChild(d)}
+   d.textContent=m;d.style.display='block';clearTimeout(tt);tt=setTimeout(function(){d.style.display='none'},1800);
+  }catch(e){}
+ }
+ function exitApp(){
+  try{var A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.exitApp){A.exitApp();return}}catch(e){}
+  try{navigator.app&&navigator.app.exitApp&&navigator.app.exitApp()}catch(e){}
+ }
+ function onBackBtn(){
+  var done=false;
+  try{done=!!(window.__lrBack&&window.__lrBack())}catch(e){}
+  if(done){last=0;return}
+  var now=Date.now();
+  if(now-last<2000){exitApp()}
+  else{last=now;tip('Bahar nikalne ke liye dobara Back dabayein')}
+ }
+ var tries=0;
+ function reg(){
+  try{
+   var A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+   if(A&&A.addListener){A.addListener('backButton',onBackBtn);return}
+  }catch(e){}
+  if(++tries<20)setTimeout(reg,500);
+ }
+ reg();
+})();
 </script>
 </body>
 </html>
