@@ -2681,9 +2681,11 @@ function showBan(b){
     document.body.appendChild(d);d.querySelector('#banOut').onclick=()=>{try{fbApp().auth().signOut()}catch(e){}}}
   d.style.display='flex';cReady=false}
 let fUser=null,fAdm=false,cReady=false,cLast='',cT=null,gRef=null,authSeen=false,presRef=null,presCb=null;
+window.__getFUser=function(){return fUser};window.__getFAdm=function(){return fAdm};
 function setAct(a){try{if(fUser&&cReady)getDb().ref('users/'+fUser.uid).update({lastAct:String(a||'Home').slice(0,24),ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}}
 const authOK=()=>{try{return !!(FB_KEY&&window.firebase&&firebase.auth&&fbApp())}catch(e){return false}};
 const getDb=()=>{const a=fbApp();return a&&a.database()};
+window.getDb=getDb;
 const CK=['coins','games','wins','losses','lv','xp','xd','lr','dr','name','av','dt','frAt','gender','country','bio','dob','photo','ld','le','ls'];
 function cloudData(){const o={};CK.forEach(k=>{if(S[k]!==undefined&&S[k]!==null)o[k]=S[k]});return JSON.parse(JSON.stringify(o))}
 function cloudPush(){
@@ -7143,7 +7145,7 @@ const g=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tst=t=>{try{toast(t)}catch(e){}};
 const DBr=()=>{try{return getDb()}catch(e){return null}};
-const ME=()=>{try{return (fUser&&fUser.uid)||''}catch(e){return ''}};
+const ME=()=>{try{const u=window.__getFUser&&window.__getFUser();return (u&&u.uid)||''}catch(e){return ''}};
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 const TAGS=['Chat','Ludo','Fun','Music','Friends','Learn','Night'];
 const MAXM=16,BADW=/(fuck|bitch|gand|chut|madarch|behench|\bbc\b|\bmc\b|kutt)/i;
