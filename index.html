@@ -3196,7 +3196,7 @@ after=function(){
   if(undoElig()){rrT=setTimeout(()=>{rrT=null;undoUI();flushRoll()},UNDO_MS);undoUI()}
   else flushRoll();
   _after()};
-const _begin=begin;begin=function(){undoLeft=3;pendRoll=null;sc=[0,0,0,0];bank=[];pq=[];pendX=false;clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null;try{$('game').classList.toggle('offline',!ONL);if(!ONL){vcOn=false;vcStream&&vcStream.getTracks().forEach(t=>t.enabled=false);micUI()}undoUI()}catch(e){}return _begin.apply(this,arguments)};
+const _begin=begin;begin=function(){undoLeft=3;pendRoll=null;sc=[0,0,0,0];bank=[];pq=[];pendX=false;clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null;try{const _vm=ONL||arguments[0]===1;$('game').classList.toggle('offline',!_vm);if(!ONL){vcOn=false;vcStream&&vcStream.getTracks().forEach(t=>t.enabled=false);micUI()}undoUI()}catch(e){}return _begin.apply(this,arguments)};
 function undoInfo(){
   let d=$('undoP');
   if(!d){d=document.createElement('div');d.id='undoP';
@@ -7819,6 +7819,22 @@ html body #msu .mgc .mgd{animation:mgdBob 2.4s ease-in-out infinite}
 .mgf{animation:mgFl 1.4s ease-in-out infinite}
 #hmg{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.mgf,#msu .dz,#mgr .mrc{animation:none!important}}
+</style>
+<style id="qzCss">
+html body #qz{--u:min(.0926vw,.5px);background:#000a;padding:0 calc(var(--u)*25);box-sizing:border-box;align-items:center;justify-content:center}
+html body #qz .qc{position:relative;width:calc(var(--u)*1030);max-width:none;box-sizing:border-box;background:#e4f9f3;border:calc(var(--u)*20) solid #3fd9b6;border-radius:calc(var(--u)*80);padding:calc(var(--u)*128) calc(var(--u)*55) calc(var(--u)*44);text-align:center;box-shadow:0 calc(var(--u)*9) 0 #249f86,0 calc(var(--u)*24) calc(var(--u)*44) #000a,inset 0 0 0 calc(var(--u)*3) #ffffffaa;animation:qzIn .3s cubic-bezier(.3,1.4,.5,1)}
+html body #qz .qt{position:absolute;left:50%;top:calc(var(--u)*-20);transform:translateX(-50%);width:calc(var(--u)*460);min-width:0;height:calc(var(--u)*124);padding:0;box-sizing:border-box;border-radius:0 0 calc(var(--u)*70) calc(var(--u)*70);background:linear-gradient(#55efca,#33c8a3);color:#fff;font:900 calc(var(--u)*62)/calc(var(--u)*112) "Trebuchet MS",system-ui,sans-serif;text-shadow:0 calc(var(--u)*3) 0 #1d8a72;box-shadow:0 calc(var(--u)*6) 0 #249f86}
+html body #qz .qt::before,html body #qz .qt::after{content:"";position:absolute;top:calc(var(--u)*20);width:calc(var(--u)*46);height:calc(var(--u)*46)}
+html body #qz .qt::before{left:calc(var(--u)*-46);background:radial-gradient(circle at 0 100%,transparent calc(var(--u)*45),#3fd9b6 calc(var(--u)*46))}
+html body #qz .qt::after{right:calc(var(--u)*-46);background:radial-gradient(circle at 100% 100%,transparent calc(var(--u)*45),#3fd9b6 calc(var(--u)*46))}
+html body #qz .qx{margin:0 0 calc(var(--u)*50);max-height:46vh;overflow:auto;color:#6d8b84;font:800 calc(var(--u)*44)/calc(var(--u)*50) "Trebuchet MS",system-ui,sans-serif}
+html body #qz .qb{display:flex;gap:calc(var(--u)*54);padding:0 calc(var(--u)*20);margin-bottom:calc(var(--u)*10)}
+html body #qz .qb button:only-child{max-width:calc(var(--u)*383);margin:0 auto}
+html body #qz .qb button{flex:1;height:calc(var(--u)*105);padding:0;border:0;border-radius:calc(var(--u)*30);font:900 calc(var(--u)*56)/calc(var(--u)*105) "Trebuchet MS",system-ui,sans-serif;text-shadow:0 calc(var(--u)*2) 0 #ffffff77;cursor:pointer}
+html body #qz .qb .c{color:#139c80;background:linear-gradient(#45e8c6,#22c3a1);box-shadow:0 calc(var(--u)*7) 0 #1b9b83,0 calc(var(--u)*12) calc(var(--u)*10) #0003,inset 0 calc(var(--u)*3) 0 #ffffff66}
+html body #qz .qb .o{color:#e58500;background:linear-gradient(#ffe960,#fbb300);box-shadow:0 calc(var(--u)*7) 0 #cf8f00,0 calc(var(--u)*12) calc(var(--u)*10) #0003,inset 0 calc(var(--u)*3) 0 #ffffff77}
+html body #qz .qb button:active{transform:translateY(calc(var(--u)*5));box-shadow:0 calc(var(--u)*2) 0 #0003}
+@keyframes qzIn{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
 </style>
 <style id="mgCss2">
 html body #msu .hot{right:-7px;top:-17px;width:32px;height:37px}
