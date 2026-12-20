@@ -2846,7 +2846,7 @@ function logout(){
   if(!confirm('Logout karein? Is phone se aapka data hat jayega (cloud mein safe rehta hai).'))return;
   try{if(fUser)getDb().ref('users/'+fUser.uid).update({online:false,lastOff:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
   try{fbApp().auth().signOut()}catch(e){}
-  try{sessionStorage.removeItem('lgSkip')}catch(e){}
+  try{sessionStorage.removeItem('lgSkip');localStorage.removeItem('lgSkipP')}catch(e){}
   fUser=null;fAdm=false;Object.assign(S,{coins:500,gems:0,games:0,wins:0,losses:0,lv:1,xp:0,xd:null,lr:{},dr:null,dt:null,frAt:0,pid:null,uid:null,sess:null});save();homeStats();renderAcct();try{$('stg').style.display='none';$('acM').style.display='none';$('lgo').style.display='flex';front($('lgo'))}catch(e){}}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 async function onUser(u){
@@ -2858,6 +2858,7 @@ async function onUser(u){
   if(presRef&&presCb){try{presRef.off('value',presCb)}catch(e){}presRef=null;presCb=null}
   if(!u){window.__bootReady=true;renderAcct();authGate();return}
   $('lgo').style.display='none';try{$('lgw').style.display='none'}catch(e){}setLgMsg('',true);try{lgBusy(false)}catch(e){}
+  try{localStorage.setItem('lgSkipP','1')}catch(e){}
   try{if(u.email&&window.gacSave)window.gacSave(u.displayName||u.email.split('@')[0],u.email)}catch(e){}
   /* Agar cached ID pehle se hai to turant Home aur Login ID dikhao, cloud background mein sync hoga */
   if(S.pid&&S.uid===u.uid){homeStats();renderAcct();window.__bootReady=true}
@@ -3063,8 +3064,11 @@ function applyGrant(snap){
 function authGate(){
   if(authSeen)return;authSeen=true;
   /* App par click karne par agar user login nahi hai to pehle Login ID screen kholo */
-  let skipped=false;try{skipped=sessionStorage.getItem('lgSkip')==='1'}catch(e){}
-  if(!fUser&&!skipped&&authOK()){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}
+  let skipped=false;try{skipped=sessionStorage.getItem('lgSkip')==='1'||localStorage.getItem('lgSkipP')==='1'}catch(e){}
+  /* Pehle se account / guest bana hua ho to login screen dobara na kholo */
+  const hadAcct=!!(S.pid&&S.uid);
+  if(!fUser&&!skipped&&!hadAcct&&authOK()){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}
+  else if(!fUser&&hadAcct&&authOK()){let t=0;try{t=sessionStorage.getItem('lgSes')==='1'}catch(e){}if(!t){try{sessionStorage.setItem('lgSes','1')}catch(e){}setTimeout(()=>{try{toast('Account session purana ho gaya — Settings se Login karein')}catch(e){}},2500)}}
 }
 function renderAcct(){
   const b=$('acBox');if(!b)return;
@@ -3107,7 +3111,7 @@ $('lgFp').onclick=()=>{
     });
   }catch(ex){setM('Error: '+(ex.message||ex),false)}
 };
-$('lgS').onclick=()=>{window.__lgSkipBack=true;try{sessionStorage.setItem('lgSkip','1')}catch(e){}S.skipD=todayK();save();$('lgo').style.display='none';$('lgw').style.display='none';if(window.__retToStg){window.__retToStg=false;$('stg').style.display='flex'}};
+$('lgS').onclick=()=>{window.__lgSkipBack=true;try{sessionStorage.setItem('lgSkip','1');localStorage.setItem('lgSkipP','1')}catch(e){}S.skipD=todayK();save();$('lgo').style.display='none';$('lgw').style.display='none';if(window.__retToStg){window.__retToStg=false;$('stg').style.display='flex'}};
 /* ===== Welcome screen: 1 click Google / Email / Guest ===== */
 (function(){
   const w=$('lgw'),o=$('lgo');let emailMode=false;
@@ -3357,6 +3361,7 @@ window.__authBoot=function(){
   if(!authOK()){authSeen=true;window.__bootReady=true;return}
   window.__authDone=1;
   const au=fbApp().auth();
+  try{au.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}
   au.getRedirectResult().catch(()=>{});
   au.onAuthStateChanged(onUser);
   if(window.__pendingLogin){const fn=window.__pendingLogin;window.__pendingLogin=null;try{fn()}catch(e){}}};
@@ -7861,7 +7866,13 @@ function renderSeats(){
     }
   }
   box.innerHTML=h;
-  box.querySelectorAll('.rSeat').forEach(el=>el.onclick=()=>seatTap(+el.dataset.i,el.dataset.u));
+  box.querySelectorAll('.rSeat').forEach(el=>{
+    const i=+el.dataset.i,u=el.dataset.u;let t=0,lp=0;
+    const en=()=>clearTimeout(t);
+    el.addEventListener('touchstart',()=>{lp=0;en();if(!u&&isAdmin())t=setTimeout(()=>{lp=1;seatSheet(i)},650)},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(ev=>el.addEventListener(ev,en,{passive:true}));
+    el.onclick=()=>{if(lp){lp=0;return}seatTap(i,u)};
+  });
   const ids=Object.keys(R.members);
   const c=g('rmCnt');if(c)c.textContent=Math.max(1,ids.length);
   const o=R.members[R.meta.o];
@@ -7870,37 +7881,78 @@ function renderSeats(){
   const lv=g('rmLv');if(lv)lv.textContent=(o&&o.lv!=null)?o.lv:0;
   const nm=g('rmNm');if(nm)nm.textContent=R.meta.n||'';
 }
+const SD_IC={
+ take:'<svg viewBox="0 0 48 48" width="34" height="34"><rect x="17" y="7" width="14" height="24" rx="7" fill="#fff"/><path d="M11 24a13 13 0 0026 0M24 37v6M17 43h14" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M24 24V12M20 16l4-4 4 4" stroke="#2bb48a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ lock:'<svg viewBox="0 0 48 48" width="34" height="34"><path d="M15 21v-5a9 9 0 0118 0v5" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="10" y="21" width="28" height="21" rx="5" fill="#fff"/><circle cx="24" cy="30" r="3.2" fill="#2bb48a"/><rect x="22.7" y="31" width="2.6" height="6" rx="1.3" fill="#2bb48a"/></svg>',
+ unlock:'<svg viewBox="0 0 48 48" width="34" height="34"><path d="M15 21v-5a9 9 0 0117-3.5" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="10" y="21" width="28" height="21" rx="5" fill="#fff"/><circle cx="24" cy="30" r="3.2" fill="#2bb48a"/><rect x="22.7" y="31" width="2.6" height="6" rx="1.3" fill="#2bb48a"/></svg>',
+ inv:'<svg viewBox="0 0 48 48" width="36" height="36"><circle cx="19" cy="15" r="7.5" fill="#fff"/><path d="M5 40c0-8 6-13 14-13 3 0 5 .6 7 1.8" fill="#fff"/><path d="M5 40c0-8 6-13 14-13s14 5 14 13z" fill="#fff" opacity=".0"/><rect x="31" y="22" width="9" height="15" rx="4.5" fill="#fff"/><path d="M28.5 32a7.5 7.5 0 0014 0M35.5 40v4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'
+};
+function seatSheet(i){
+  if(!R)return;const lk=(R.meta.lk||{})[i];
+  root.querySelectorAll('.sdBg').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='sdBg';
+  d.innerHTML='<div class="sdCard"><button class="sdRow" id="sdT"><span class="sdC">'+SD_IC.take+'</span><b>Take the mic</b></button><button class="sdRow" id="sdL"><span class="sdC">'+(lk?SD_IC.unlock:SD_IC.lock)+'</span><b>'+(lk?'Unlock the mic':'Lock the mic')+'</b></button><button class="sdRow" id="sdI"><span class="sdC">'+SD_IC.inv+'</span><b>Invite to the mic</b></button></div>';
+  d.onclick=e=>{if(e.target===d)d.remove()};
+  root.appendChild(d);
+  d.querySelector('#sdT').onclick=()=>{d.remove();takeSeat(i)};
+  d.querySelector('#sdL').onclick=()=>{d.remove();DBr().ref('vr/rooms/'+R.id+'/lk/'+i).set(lk?null:true).catch(()=>tst('Lock nahi hua'))};
+  d.querySelector('#sdI').onclick=()=>{d.remove();inviteSheet(i)};
+}
+function inviteSheet(i){
+  if(!R)return;const me=ME();
+  const ids=Object.keys(R.members).filter(u=>u!==me&&R.members[u]&&!(R.members[u].s>=0));
+  if(!ids.length){tst('Room mein invite karne ke liye koi aur nahi hai');return}
+  sheet('<h3>🎤 Invite to the mic</h3>'+ids.map(u=>{const m=R.members[u];return '<button class="vrBtn rvMemB" data-u="'+E(u)+'"><span>'+E(m.a||'🙂')+'</span> '+E(m.n||'Player')+'</button>'}).join(''),(sh,close)=>{
+    sh.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{close();sendSig(b.dataset.u,{t:'inv',i:i,n:myName()});tst('✅ Invite bhej di gayi')});
+  });
+}
+function inviteIn(v){
+  if(!R||R.seat>=0)return;
+  const f=v.f,ok=R.meta.o===f||(R.meta.adm&&R.meta.adm[f]);if(!ok)return;
+  const i=+v.i;if(!(i>=0))return;
+  const sm=seatMap();if(sm[i]){return}
+  const nm=E(String(v.n||'Owner').slice(0,16));
+  sheet('<h3>🎤 '+nm+' aapko mic par bula raha hai</h3><button class="vrBtn y" id="ivY">🎤 Mic par jayein</button><button class="vrBtn" id="ivN">Abhi nahi</button>',(sh,close)=>{
+    sh.querySelector('#ivY').onclick=()=>{close();takeSeat(i)};
+    sh.querySelector('#ivN').onclick=close;
+  });
+}
 function seatTap(i,u){
   if(!R)return;
   if(u){userSheet(u);return}
   const lk=(R.meta.lk||{})[i];
-  if(isAdmin()){
-    sheet('<h3>Seat '+(i+1)+'</h3>'+(lk?'':'<button class="vrBtn" id="sT">🎤 Is seat par baithein</button>')+'<button class="vrBtn '+(lk?'y':'r')+'" id="sL">'+(lk?'🔓 Seat unlock':'🔒 Seat lock')+'</button>',(sh,close)=>{
-      const b=sh.querySelector('#sT');if(b)b.onclick=()=>{close();takeSeat(i)};
-      sh.querySelector('#sL').onclick=()=>{close();DBr().ref('vr/rooms/'+R.id+'/lk/'+i).set(lk?null:true)};
-    });return;
-  }
+  if(isAdmin()){seatSheet(i);return}
   if(lk){tst('Ye seat locked hai');return}
   takeSeat(i);
 }
 async function takeSeat(i){
+  if(!R||R.taking)return;
+  R.taking=1;const r0=R;
+  try{await takeSeat0(i)}catch(e){tst('Mic seat nahi mili ('+((e&&(e.code||e.name||e.message))||'error')+')')}
+  finally{r0.taking=0}
+}
+async function takeSeat0(i){
   if(!R)return;const db=DBr(),me=ME();
   if(R.seat===i)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){tst('Voice ke liye game ko https link par Chrome me kholein');return}
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
-  catch(e){tst(e&&e.name==='NotAllowedError'?'🎤 Mic permission allow karein':'Mic nahi mila / https chahiye');return}
+  catch(e){const n=e&&e.name;tst(n==='NotAllowedError'||n==='SecurityError'?'🎤 Mic permission allow karein (phone Settings > Apps > Microphone)':n==='NotFoundError'?'🎤 Is phone mein mic nahi mila':'🎤 Mic start nahi hua ('+(n||'error')+')');return}
   if(!R){stream.getTracks().forEach(t=>t.stop());return}
   const sref=db.ref('vr/seats/'+R.id+'/'+i);
   let ok=false;
   try{const r=await sref.transaction(c=>c&&c!==me?undefined:me);ok=r.committed}catch(e){}
-  if(!ok){stream.getTracks().forEach(t=>t.stop());tst('Ye seat kisi ne le li');return}
-  if(R.seat>=0&&R.seat!==i)db.ref('vr/seats/'+R.id+'/'+R.seat).remove();
-  sref.onDisconnect().remove();
+  /* vr/seats rules na hon ya transaction fail ho to members se check karo, seat phir bhi mil jaye */
+  const taken=Object.keys(R.members||{}).some(u=>u!==me&&R.members[u]&&R.members[u].s===i);
+  if(!ok&&taken){stream.getTracks().forEach(t=>t.stop());tst('Ye seat kisi ne le li');return}
+  if(R.seat>=0&&R.seat!==i)db.ref('vr/seats/'+R.id+'/'+R.seat).remove().catch(()=>{});
+  try{sref.onDisconnect().remove().catch(()=>{})}catch(e){}
   R.sp=true;R.seat=i;R.stream=stream;R.track=stream.getAudioTracks()[0];R.muted=false;
   R.track.enabled=!R.hm;
-  await db.ref('vr/members/'+R.id+'/'+me).update({s:i,sp:0}).catch(()=>{});
+  let upErr=null;
+  await db.ref('vr/members/'+R.id+'/'+me).update({s:i,sp:0}).catch(e=>{upErr=e});
   if(R)R.sp=false;
+  if(upErr){tst('Seat save nahi hui ('+((upErr&&upErr.code)||'rules')+')');if(R){R.seat=-1;stopMic(R);updBar()}return}
   attachTrackAll();startMeter();
   updBar();
 }
@@ -8001,6 +8053,8 @@ function handleSig(s){
       if(tr){tr.direction='sendrecv';P.tr=tr;if(R&&(R.outTrack||R.track))tr.sender.replaceTrack(R.outTrack||R.track).catch(()=>{})}
       return P.pc.createAnswer();
     }).then(a=>P.pc.setLocalDescription(a)).then(()=>{sendSig(from,{t:'answer',sid:P.sid,sdp:P.pc.localDescription.sdp});flushQ(P)}).catch(()=>{});
+  }else if(v.t==='inv'){
+    inviteIn(v);
   }else if(v.t==='answer'){
     const P=R.pcs[from];if(P&&P.sid===v.sid)P.pc.setRemoteDescription({type:'answer',sdp:v.sdp}).then(()=>{P.rd=true;flushQ(P)}).catch(()=>{});
   }else if(v.t==='ice'){
@@ -8516,7 +8570,7 @@ function wire(){
     const kx=root.querySelector('.kxBg');
     if(kx){kx.remove();return true}
     if(mxClose())return true;              /* popup khula ho to back = band */
-    const sh=root.querySelector('.vrSheetBg');
+    const sh=root.querySelector('.vrSheetBg,.sdBg');
     if(sh){sh.remove();return true}              /* koi sheet khuli ho to pehle wo band */
     powerSheet();return true;                    /* warna Keep / Exit popup */
   };
@@ -9071,6 +9125,8 @@ body.vrInRoom #agpsP{bottom:0!important}
 </style>
 <style id="mxCss">
 /* ===== Room music + seated look ===== */
+.mxQ svg{flex:none;width:26px!important;height:26px!important}
+.mxBk svg{width:38px!important;height:38px!important}
 .mxLayer{position:absolute;inset:0}
 .mxBg{z-index:12;background:#0008;display:flex;align-items:flex-end;animation:lgFade .2s both}
 .mxSh{width:100%;background:#0f1e27;color:#1fa5e6;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:vrUp .25s both}
@@ -9139,6 +9195,16 @@ body.vrInRoom #agpsP{bottom:0!important}
 .rSa .nt.n2{right:auto;left:-14px;top:auto;bottom:4px;animation-delay:1s;font-size:.95rem}
 @keyframes mxNt{0%{opacity:0;transform:translateY(8px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(1.2) rotate(14deg)}}
 </style>
+<style id="sdCss">
+.sdBg{position:absolute;inset:0;z-index:14;background:#000a;display:flex;align-items:center;justify-content:center;animation:lgFade .18s both}
+.sdCard{width:min(78vw,340px);background:linear-gradient(#e9fcf6,#e0f8f0);border:5px solid #34d8aa;border-radius:26px;box-shadow:0 0 0 3px #1c8f70,0 14px 30px #000a;overflow:hidden;animation:vrPanel .22s both}
+.sdRow{width:100%;display:flex;align-items:center;gap:22px;padding:0 0 0 36px;height:104px;background:none;border:0;border-bottom:2px solid #b8e6d7;cursor:pointer;text-align:left}
+.sdRow:last-child{border-bottom:0}
+.sdRow:active{background:#c9f1e4}
+.sdC{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#4fd8aa,#1f9f78);box-shadow:0 3px 0 #178560,inset 0 2px 3px #ffffff66}
+.sdRow b{font:900 1.6rem "Trebuchet MS",sans-serif;color:#2a9c7c;white-space:nowrap}
+</style>
+
 
 <style id="vrMineCard">
 .mrCreate.has{cursor:pointer}
