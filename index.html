@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <script id="buildGuard">
-(function(){var B='20261220a';try{var old=localStorage.getItem('123build');if(old===B)return;localStorage.setItem('123build',B);
+(function(){var B='20261221a';try{var old=localStorage.getItem('123build');if(old===B)return;localStorage.setItem('123build',B);
 if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
 navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;
 return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){try{if(!sessionStorage.getItem('123rl')){sessionStorage.setItem('123rl','1');location.reload()}}catch(e){}})}).catch(function(){})}catch(e){}})();
@@ -8170,15 +8170,15 @@ function renderSeats(){
     if(m){
       const crown=R.meta.o===u?'<span class="cr">👑</span>':(R.meta.adm&&R.meta.adm[u]?'<span class="cr">🛡</span>':'');
       const muted=m.hm||(u===ME()&&(R.muted));
-      h+='<div class="rSeat'+(m.sp&&!muted?' spk':'')+(m.mu?' mu':'')+'" data-i="'+i+'" data-u="'+E(u)+'"><div class="rSa on">'+crown+'<span class="av">'+E(m.a||'🙂')+'</span>'+(muted?'<span class="bd">🔇</span>':'')+(m.mu?'<span class="nt">♪</span><span class="nt n2">♫</span>':'')+'</div><div class="rSn">'+E(m.n||'Player')+'</div></div>';
+      h+='<div class="rSeat'+(m.sp&&!muted?' seatTalking':'')+(m.mu?' mu':'')+'" data-i="'+i+'" data-u="'+E(u)+'"><div class="rSa on">'+crown+'<span class="av">'+E(m.a||'🙂')+'</span>'+(muted?'<span class="bd">🔇</span>':'')+(m.mu?'<span class="nt">♪</span><span class="nt n2">♫</span>':'')+'</div><div class="rSn">'+E(m.n||'Player')+'</div></div>';
     }else{
       h+='<div class="rSeat emp'+(lk[i]?' lk':'')+'" data-i="'+i+'"><div class="rSa">'+(lk[i]?'🔒':MICI)+'</div><div class="rSn">'+(i+1)+'</div></div>';
     }
   }
-  const key=h.replace(/ spk(?=[ "])/g,''),same=box._key===key;
+  const key=h.replace(/ seatTalking(?=[ "])/g,''),same=box._key===key;
   if(same){
     const t=document.createElement('div');t.innerHTML=h;
-    box.querySelectorAll('.rSeat').forEach((el,i)=>el.classList.toggle('spk',t.children[i].classList.contains('spk')));
+    box.querySelectorAll('.rSeat').forEach((el,i)=>el.classList.toggle('seatTalking',t.children[i].classList.contains('seatTalking')));
   }else{box._key=key;box.innerHTML=h;xKeep()}
   if(!same)box.querySelectorAll('.rSeat').forEach(el=>{
     const i=+el.dataset.i,u=el.dataset.u;let t=0,lp=0;
@@ -10430,7 +10430,9 @@ html.lowfx .xsBg svg *{animation:none!important}
 .xOv.in>.xs{animation:none!important}
 /* awaz aane par white layers: size fix, sirf layers fade hoti hain */
 .rv .rSeat:not(.emp) .rSa.on{transition:box-shadow .3s ease}
-.rv .rSeat.spk:not(.emp) .rSa.on:not(.emoOn){box-shadow:0 0 0 4px #ffffffb3,0 0 0 8px #ffffff4d!important;animation:none!important}
+.rv .rSeat.seatTalking:not(.emp) .rSa.on:not(.emoOn){box-shadow:0 0 0 4px #ffffffb3,0 0 0 8px #ffffff4d!important;animation:none!important}
+/* khali box mein send button chhupa, taake 'Say something' poora dikhe */
+.rv .rvIn input:placeholder-shown~.rvSend{display:none!important}
 /* smooth goti movement */
 #bd .tk.mv{transition:transform .18s cubic-bezier(.35,.15,.65,.85)!important;will-change:transform,translate!important}
 #bd .tk.back{transition:transform .6s cubic-bezier(.45,0,.2,1)!important}
