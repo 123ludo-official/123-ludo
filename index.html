@@ -4520,6 +4520,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   };
   const onBack=()=>{
     try{if(window.__vrBack&&window.__vrBack())return true}catch(e){}
+    try{if(window.__botBack&&window.__botBack())return true}catch(e){}
     if(gameVis()){
       if(qz.style.display==='flex'){qz.style.display='none';return true}
       if(pn.style.display==='flex'){close();return true}
@@ -8000,6 +8001,7 @@ function vidShow(){
   w.innerHTML=window.__ytFrame(R.vid.id)+'<button aria-label="Video band karein" style="position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#e0243a;color:#fff">✕</button>';
   w.querySelector('button').onclick=()=>{w.style.display='none';w.innerHTML=''};
 }
+window.__giftPanel=giftPanel;window.__gfVid=gfVidSrc;window.__gfPlay=(h,src)=>gfPlayIn(h,src);
 window.__rvKit=()=>({share:SHAREI,pow:POWI,pers:PERSI,mic:MICI,spk:SPKI,pad:PADI,chat:CHATI,disc:DISCI,clap:CLAPI,star:STARI,gift:GIFTI,bg:art('city')});
 
 /* ---------- list ---------- */
@@ -8773,14 +8775,15 @@ function gfLoad(force){
 }
 const gfIc=(ic,px)=>String(ic||'').startsWith('data:image/')?'<img src="'+E(ic)+'" alt="" style="width:'+px+'px;height:'+px+'px;object-fit:contain">':'<span style="font-size:'+Math.round(px*.8)+'px;line-height:1">'+E(ic||'🎁')+'</span>';
 const GTABS=[['c','Classic'],['a','Activity'],['s','Special'],['b','🎒 Bag']];
-function giftPanel(){
-  if(!R)return;
+function giftPanel(ctx){
+  const RR=ctx?ctx.R:R,RT=ctx?ctx.root:root;
+  if(!RR)return;
   if(!ME()){tst('Pehle login karein');return}
-  root.querySelectorAll('.gfLy').forEach(x=>x.remove());
+  RT.querySelectorAll('.gfLy').forEach(x=>x.remove());
   const ly=document.createElement('div');ly.className='gfLy';
   ly.innerHTML='<div class="gfBk"></div><div class="gfBal"><span class="gfPill"><i class="gfGem"></i><b id="gfBg">0</b><button id="gfPl" aria-label="Add diamonds">+</button></span><span class="gfPill"><i class="gfCoin"></i><b id="gfBc">0</b></span></div>'+
    '<div class="gfPn"><div class="gfTb" id="gfTb"></div><div class="gfGr" id="gfGr"></div><div class="gfBt"><button class="gfRc" id="gfRc"><span id="gfRn">--</span><em></em></button><button class="gfAl" id="gfAl" aria-label="All on mic"></button><button class="gfQt" id="gfQt"><span id="gfQn">1</span><em></em></button><button class="gfSd" id="gfSd">Send</button></div></div>';
-  root.appendChild(ly);
+  RT.appendChild(ly);
   const $=id=>ly.querySelector('#'+id);
   let tab='c',sel='',qty=1,rec='',all=false,busy=false,pop=null,tm=0;
   const close=()=>{clearInterval(tm);ly.remove()};
@@ -8795,7 +8798,7 @@ function giftPanel(){
       const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false);
       gr.innerHTML=a.map(x=>'<div class="gfIt'+(x.id===sel?' on':'')+'" data-g="'+E(x.id)+'"><div class="gfIc">'+gfIc(x.ic,56)+'</div>'+((x.hv||x.vu)?'<i class="gfBd">🎬</i>':'')+'<b>'+E(x.n)+'</b><small class="'+(x.t==='g'?'g':'c')+'"><i class="'+(x.t==='g'?'gfGem':'gfCoin')+'"></i>'+(+x.p||0)+'</small></div>').join('')||'<div class="gfEm"><b>Is tab mein koi gift nahi</b></div>';
     }
-    const rm=R&&R.members&&R.members[rec];
+    const rm=RR&&RR.members&&RR.members[rec];
     $('gfRn').textContent=all?'All Mic':(rm?String(rm.n||'Player'):'--');
     $('gfAl').classList.toggle('on',all);$('gfQn').textContent=qty;
   }
@@ -8809,8 +8812,8 @@ function giftPanel(){
     pop.style.bottom=(lr.bottom-r.top+6)+'px';
     pop.onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.v);closePop();draw()};
   }
-  const others=()=>Object.keys(R.members||{}).filter(u=>u!==ME()).sort((a,b)=>((R.members[b].s>=0)-(R.members[a].s>=0)));
-  const seated=()=>others().filter(u=>R.members[u].s>=0);
+  const others=()=>Object.keys(RR.members||{}).filter(u=>u!==ME()).sort((a,b)=>((RR.members[b].s>=0)-(RR.members[a].s>=0)));
+  const seated=()=>others().filter(u=>RR.members[u].s>=0);
   ly.addEventListener('click',e=>{
     const t=e.target;
     if(t.closest('.gfPop'))return;
@@ -8818,16 +8821,16 @@ function giftPanel(){
     if(t.classList.contains('gfBk')){close();return}
     const tb=t.closest('#gfTb button');if(tb){tab=tb.dataset.t;draw();return}
     const it=t.closest('.gfIt');if(it){sel=it.dataset.g;draw();try{gfVidSrc(gfById(sel))}catch(x){}return}
-    if(t.closest('#gfPl')){close();closePanel();try{openShop('g')}catch(x){tst('Shop khul nahi saka')}return}
+    if(t.closest('#gfPl')){close();if(ctx){tst('Diamonds ke liye room se bahar Shop kholein');return}closePanel();try{openShop('g')}catch(x){tst('Shop khul nahi saka')}return}
     if(t.closest('#gfAl')){all=!all;draw();return}
-    if(t.closest('#gfRc')){popup(others().map(u=>[u,E(R.members[u].a||'🙂')+' '+E(R.members[u].n||'Player')+(R.members[u].s>=0?' 🎤':'')]),$('gfRc'),v=>{rec=v;all=false});return}
+    if(t.closest('#gfRc')){popup(others().map(u=>[u,E(RR.members[u].a||'🙂')+' '+E(RR.members[u].n||'Player')+(RR.members[u].s>=0?' 🎤':'')]),$('gfRc'),v=>{rec=v;all=false});return}
     if(t.closest('#gfQt')){popup([1,7,17,77,177].map(n=>[String(n),'× '+n]),$('gfQt'),v=>{qty=+v});return}
     if(t.closest('#gfSd'))send();
   });
   async function send(){
     if(busy)return;
     const gf=gfById(sel);if(!gf){tst('Pehle gift chunein');return}
-    const recs=all?seated():(rec&&R.members[rec]?[rec]:[]);
+    const recs=all?seated():(rec&&RR.members[rec]?[rec]:[]);
     if(!recs.length){tst(all?'Mic par koi aur nahi hai':'Receiver chunein');return}
     const total=Math.floor(+gf.p||0)*qty*recs.length;
     if(!(total>0)){tst('Is gift ki price set nahi');return}
@@ -8837,10 +8840,11 @@ function giftPanel(){
       if(gf.t==='g'){ok=await spendGems(total);if(!ok)tst('💎 Diamonds kam hain ('+total+' chahiye)')}
       else{if((S.coins||0)>=total){S.coins-=total;save();try{homeStats()}catch(e){}ok=true}else tst('🪙 Coins kam hain ('+total+' chahiye)')}
     }catch(e){tst('Gift nahi gaya')}
-    if(ok&&R){
+    if(ok&&RR&&ctx){ctx.onSend(gf,qty,recs.map(u=>RR.members[u]));tst('🎁 '+gf.n+' ×'+qty+' bhej diya')}
+    else if(ok&&RR){
       const db=DBr(),mn=myName(),ie=String(gf.ic||'').startsWith('data:')?'🎁':String(gf.ic||'🎁').slice(0,4);
-      recs.forEach(u=>{const m=R.members[u]||{};
-        db.ref('vr/chat/'+R.id).push({k:'g',u:ME(),n:mn,t:mn+' ne '+(m.n||'Player')+' ko '+gf.n+' bheja',gi:gf.id,ie,q:qty,rn:String(m.n||'Player').slice(0,16),ts:TS()}).catch(()=>tst('Gift message nahi gaya (Rules check karein)'))});
+      recs.forEach(u=>{const m=RR.members[u]||{};
+        db.ref('vr/chat/'+RR.id).push({k:'g',u:ME(),n:mn,t:mn+' ne '+(m.n||'Player')+' ko '+gf.n+' bheja',gi:gf.id,ie,q:qty,rn:String(m.n||'Player').slice(0,16),ts:TS()}).catch(()=>tst('Gift message nahi gaya (Rules check karein)'))});
       tst('🎁 '+gf.n+' ×'+qty+' bhej diya');
     }
     busy=false;try{$('gfSd').disabled=false}catch(e){}bal();
@@ -10602,6 +10606,7 @@ function play(label,box){
   return()=>{alive=false;halt();if(yt&&yt.destroy)yt.destroy()};
 }
 function open(r){
+  try{stop()}catch(e){}
   const d=document.createElement('div');d.id='botRoom';
   const K=window.__rvKit();
   const seats=r.bots.map((b,i)=>'<div class="rSeat"><div class="rSa on">'+(i===2?'<span class="cr">👑</span>':'')+'<span class="av">'+b.a+'</span></div><div class="rSn">'+b.n+'</div></div>').join('');
@@ -10627,10 +10632,41 @@ function open(r){
     try{window.saveGame()}catch(e){}
     say('🎁 '+b.f+' '+b.n+' ne aap ko 💎 3 ka gift diya!');
   },10000);
-  stop=()=>{clearTimeout(timer);halt();d.remove();stop=()=>{}};
+  let chip=null;
+  stop=()=>{clearTimeout(timer);halt();d.remove();if(chip)chip.remove();chip=null;window.__botBack=null;stop=()=>{}};
+  try{history.pushState({br:1},'')}catch(e){}
+  const kx=()=>{
+    if(d.querySelector('.kxBg'))return;
+    const bg=document.createElement('div');bg.className='kxBg';
+    bg.innerHTML='<button class="kxB" id="kxKeep"><span class="kxC"><svg viewBox="0 0 40 40" width="46" height="46"><path d="M20 30V10M11 19l9-9 9 9" stroke="#bff7e4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 35h22" stroke="#4fe3b4" stroke-width="4.5" stroke-linecap="round"/></svg></span><b>Keep</b></button><button class="kxB" id="kxExit"><span class="kxC"><svg viewBox="0 0 40 40" width="50" height="50"><path d="M20 6v13M11 11a14 14 0 1018 0" stroke="#4fe3b4" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg></span><b>Exit</b></button>';
+    bg.onclick=e=>{if(e.target===bg)bg.remove()};
+    d.appendChild(bg);
+    bg.querySelector('#kxKeep').onclick=()=>{
+      bg.remove();d.style.display='none';
+      chip=document.createElement('button');
+      chip.style.cssText='position:fixed;right:12px;bottom:90px;z-index:99998;border:0;border-radius:22px;padding:10px 14px;background:#0e4a3b;color:#bff7e4;font:600 14px system-ui;box-shadow:0 3px 10px #0008';
+      chip.textContent='🎙 '+r.n+' ▲';
+      chip.onclick=()=>{chip.remove();chip=null;d.style.display='';try{history.pushState({br:1},'')}catch(e){}};
+      document.body.appendChild(chip);
+    };
+    bg.querySelector('#kxExit').onclick=()=>stop();
+  };
+  window.__botBack=()=>{
+    if(!d.isConnected||d.style.display==='none')return false;
+    const k=d.querySelector('.kxBg');if(k){k.remove();return true}
+    kx();return true;
+  };
   const inp=d.querySelector('.rvIn input'),send=()=>{const v=inp.value.trim();if(!v)return;say('Aap: '+v);inp.value='';const id=window.__ytId(v);if(id){halt();box.style.display='';box.classList.add('vid');box.innerHTML=window.__ytFrame(id);d.querySelector('.brSong').textContent='🎬 Aap ki video'}};
   inp.onkeydown=e=>{if(e.key==='Enter')send()};
-  d.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const x=btn.dataset.x;if(x==='exit')stop();else if(x==='go')send();else if(x==='c')inp.focus();else if(btn.id==='rmClap'){inp.placeholder='YouTube link paste karein';inp.focus()}else say('⭐ Ye feature is room mein jald aa raha hai')});
+  const fakeR={id:'bot'+r.i,bot:true,members:{}};r.bots.forEach((b,i)=>{fakeR.members['b'+i]={n:b.n,a:b.a,s:i}});
+  const gift=()=>window.__giftPanel({R:fakeR,root:d,onSend:(gf,q,list)=>{
+    const names=list.map(m=>m.n).join(', '),ie=String(gf.ic||'🎁').startsWith('data:')?'🎁':String(gf.ic||'🎁').slice(0,4);
+    say('🎁 Aap ne '+names+' ko '+ie+' '+gf.n+' ×'+q+' bheja');
+    try{window.__gfVid(gf).then(src=>{if(src&&d.isConnected)window.__gfPlay(d,src)})}catch(e){}
+    const b=pick(r.bots);setTimeout(()=>{if(d.isConnected)say(b.f+' '+b.n+': Shukriya! 🥰 Bohat acha gift hai')},1600);
+  }});
+  d.querySelector('.rvGift').dataset.x='gift';
+  d.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const x=btn.dataset.x;if(x==='gift'){gift();return}if(x==='exit')kx();else if(x==='go')send();else if(x==='c')inp.focus();else if(btn.id==='rmClap'){inp.placeholder='YouTube link paste karein';inp.focus()}else say('⭐ Ye feature is room mein jald aa raha hai')});
 }
 function sync(){
   const list=document.getElementById('vrList');if(!list)return;
