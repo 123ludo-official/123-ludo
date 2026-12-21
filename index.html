@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <script id="buildGuard">
-(function(){var B='20261221a';try{var old=localStorage.getItem('123build');if(old===B)return;localStorage.setItem('123build',B);
+(function(){var B='20261221c';try{var old=localStorage.getItem('123build');if(old===B)return;localStorage.setItem('123build',B);
 if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
 navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;
 return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){try{if(!sessionStorage.getItem('123rl')){sessionStorage.setItem('123rl','1');location.reload()}}catch(e){}})}).catch(function(){})}catch(e){}})();
@@ -1065,6 +1065,8 @@ document.addEventListener('visibilitychange',function(){try{document.documentEle
 </script>
 </head>
 <body>
+<div id="bootSp" style="position:fixed;inset:0;z-index:2147483646;background:#0b1538;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#ffd93d;font:900 30px system-ui,sans-serif"><style>#bootSp i{width:42px;height:42px;border-radius:50%;border:5px solid #ffffff33;border-top-color:#ffd93d;animation:bsp .8s linear infinite}@keyframes bsp{to{transform:rotate(360deg)}}</style>123 LUDO<i></i></div>
+<script>(function(){var done=function(){var e=document.getElementById('bootSp');if(e)e.remove()};document.addEventListener('DOMContentLoaded',function(){setTimeout(done,700)});setTimeout(done,45000)})();</script>
 <div id="bootSplash" role="status" aria-live="polite">
   <div></div>
   <div class="bs-mid">
@@ -10433,6 +10435,12 @@ html.lowfx .xsBg svg *{animation:none!important}
 .rv .rSeat.seatTalking:not(.emp) .rSa.on:not(.emoOn){box-shadow:0 0 0 4px #ffffffb3,0 0 0 8px #ffffff4d!important;animation:none!important}
 /* khali box mein send button chhupa, taake 'Say something' poora dikhe */
 .rv .rvIn input:placeholder-shown~.rvSend{display:none!important}
+/* Events header: coins/diamonds poore dikhen, home jaisa */
+#evp .evTop{gap:6px!important}
+#evp .evTop .evPill{min-width:0;flex:1 1 0;padding-left:30px!important;padding-right:1px!important;gap:2px!important}
+#evp .evPill b{font-size:12px!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:-.2px}
+#evp .evPill .ic3{width:34px!important;height:34px!important;left:-8px!important}
+#evp .evPill .evPlus{width:22px!important;height:22px!important;min-width:22px;padding:0!important;font-size:16px!important}
 /* smooth goti movement */
 #bd .tk.mv{transition:transform .18s cubic-bezier(.35,.15,.65,.85)!important;will-change:transform,translate!important}
 #bd .tk.back{transition:transform .6s cubic-bezier(.45,0,.2,1)!important}
