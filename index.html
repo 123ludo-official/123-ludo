@@ -7990,17 +7990,39 @@ function openRooms(){
 function navSync(){try{const p=g('agpsP');document.body.classList.toggle('vrInRoom',!!(p&&p.style.display==='flex'&&p.classList.contains('inRoom')))}catch(e){}}
 function closePanel(){const p=g('agpsP');if(p)p.style.display='none';if(!R)stopList();navSync()}
 window.__openVoiceRooms=openRooms;
+window.__askVideo=(host,cb)=>{
+  if(!host||host.querySelector('.avBg'))return;
+  const w=document.createElement('div');w.className='avBg';
+  w.innerHTML='<div class="avBx"><h4>🎬 Video lagayein</h4><p>YouTube video ka link paste karein</p><input class="avIn" inputmode="url" placeholder="https://youtu.be/..."><div class="avEr"></div><div class="avBt"><button class="avX">Cancel</button><button class="avOk">Play</button></div></div>';
+  host.appendChild(w);
+  const inp=w.querySelector('.avIn'),er=w.querySelector('.avEr');
+  const go=()=>{const v=inp.value.trim(),id=window.__ytId(v);if(!id){er.textContent='Sirf YouTube video ka link chalega';return}w.remove();cb(id,v)};
+  w.querySelector('.avOk').onclick=go;w.querySelector('.avX').onclick=()=>w.remove();
+  w.onclick=e=>{if(e.target===w)w.remove()};
+  inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+};
 window.__ytId=t=>{const m=String(t).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/);return m?m[1]:''};
 window.__ytFrame=id=>'<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0"></iframe>';
+function vidTab(){
+  const c=g('vrChat');if(!R||!c||g('rvVidTab')||(R.vid&&g('rvVid')&&g('rvVid').style.display!=='none'))return;
+  const b=document.createElement('button');b.id='rvVidTab';
+  b.style.cssText='flex:none;margin:8px 70px 0 12px;padding:12px;border:1.5px dashed #ffffff66;border-radius:12px;background:#ffffff14;color:#fff;font:700 14px system-ui;text-align:center';
+  b.textContent='🎬 Video lagayein (link paste karein)';
+  b.onclick=()=>window.__askVideo(root,(id,v)=>{const i=g('vrIn');i.value=v;sendChat()});
+  c.parentNode.insertBefore(b,c);
+}
 function vidShow(){
   const c=g('vrChat');if(!R||!R.vid||!c)return;
+  const tb=g('rvVidTab');if(tb)tb.remove();
   let w=g('rvVid');
   if(!w){w=document.createElement('div');w.id='rvVid';c.parentNode.insertBefore(w,c)}
   if(w.dataset.k===R.vid.k)return;w.dataset.k=R.vid.k;
   w.style.cssText='flex:none;position:relative;margin:8px 70px 0 12px;aspect-ratio:16/9;background:#000;border-radius:10px';
   w.innerHTML=window.__ytFrame(R.vid.id)+'<button aria-label="Video band karein" style="position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#e0243a;color:#fff">✕</button>';
-  w.querySelector('button').onclick=()=>{w.style.display='none';w.innerHTML=''};
+  w.querySelector('button').onclick=()=>{w.style.display='none';w.innerHTML='';w.dataset.k='';R.vid=null;vidTab()};
 }
+window.__vrLeave=()=>{if(R)return leaveRoom(true)};
 window.__giftPanel=giftPanel;window.__gfVid=gfVidSrc;window.__gfPlay=(h,src)=>gfPlayIn(h,src);
 window.__rvKit=()=>({share:SHAREI,pow:POWI,pers:PERSI,mic:MICI,spk:SPKI,pad:PADI,chat:CHATI,disc:DISCI,clap:CLAPI,star:STARI,gift:GIFTI,bg:art('city')});
 
@@ -8064,6 +8086,23 @@ function listArr(){
   return a;
 }
 const HOUSE='<svg viewBox="0 0 120 80" width="170" height="113"><circle cx="22" cy="58" r="14" fill="#8ee6c6" opacity=".7"/><circle cx="96" cy="52" r="18" fill="#8ee6c6" opacity=".7"/><path d="M26 72L52 40l26 32z" fill="#2f9e7a"/><rect x="40" y="26" width="34" height="46" fill="#a8ecd3" stroke="#1d6b52" stroke-width="3"/><path d="M36 28L58 10l30 18z" fill="#3aa882" stroke="#1d6b52" stroke-width="3"/><rect x="48" y="38" width="8" height="8" fill="none" stroke="#1d6b52" stroke-width="3"/><rect x="66" y="54" width="14" height="18" fill="#a8ecd3" stroke="#1d6b52" stroke-width="3"/><path d="M8 72h104" stroke="#1d6b52" stroke-width="3" stroke-linecap="round"/></svg>';
+const rAv=(x,fb)=>(x&&/^data:image\/jpeg;base64,/.test(x.dp||''))?'<img class="rdp" alt="" src="'+x.dp+'">':E((x&&x.oa)||fb||'🙂');
+function pickRoomDp(done){
+  if(!R||R.meta.o!==ME()){tst('Room DP sirf room owner badal sakta hai');return}
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{const im=new Image();im.onload=async()=>{
+      const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+      x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);
+      const d=c.toDataURL('image/jpeg',.72);
+      tst('🔍 Photo check ho rahi hai...');let u=null;try{u=await dpUnsafe(d)}catch(e){}
+      if(u===true){tst('🚫 Ye photo allowed nahi hai. Dusri photo lagayein');return}
+      if(u!==false){tst('Photo check nahi ho saki, dobara koshish karein');return}
+      if(!R||d.length>20000){tst('Photo process nahi hui');return}
+      DBr().ref('vr/rooms/'+R.id+'/dp').set(d).then(()=>{if(R)R.meta.dp=d;tst('✅ Room DP laga di gayi');if(done)done()}).catch(()=>tst('DP save nahi hui (Rules check karein)'));
+    };im.src=rd.result};rd.readAsDataURL(f)};
+  inp.click();
+}
 function renderList(){
   const L=g('vrList');if(!L||(R&&!R.kept))return;
   root.querySelectorAll('.mrTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===top));
@@ -8075,7 +8114,7 @@ function renderList(){
     cr.style.display=top==='my'?'':'none';
     if(mineId){
       const mr=rooms[mineId];cr.classList.add('has');
-      cr.innerHTML='<div class="mrMineAv">'+E(mr.oa||myAv())+'</div><div class="mrBan mine"><div class="mrRib">Mine</div><div class="mrMineCnt"><svg viewBox="0 0 24 24"><path d="M3 20V9M9 20V4M15 20V12M21 20V7" stroke="#16c2c2" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg><b>'+cnt(mineId)+'</b></div><div class="mrMineNm">'+(mr.pw?'🔒 ':'')+E(mr.n)+'</div></div>';
+      cr.innerHTML='<div class="mrMineAv">'+rAv(mr,myAv())+'</div><div class="mrBan mine"><div class="mrRib">Mine</div><div class="mrMineCnt"><svg viewBox="0 0 24 24"><path d="M3 20V9M9 20V4M15 20V12M21 20V7" stroke="#16c2c2" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg><b>'+cnt(mineId)+'</b></div><div class="mrMineNm">'+(mr.pw?'🔒 ':'')+E(mr.n)+'</div></div>';
       cr.onclick=()=>joinRoom(mineId);
     }else if(cr.classList.contains('has')||!g('vrCr')){
       cr.classList.remove('has');cr.onclick=null;
@@ -8090,7 +8129,7 @@ function renderList(){
     g('mrGo').onclick=()=>{top='exp';renderList()};
     return;
   }
-  L.innerHTML=a.map((r,i)=>'<div class="vrCard" data-id="'+E(r.id)+'" style="animation-delay:'+Math.min(i,8)*0.04+'s"><div class="vrAv">'+E(r.oa||'🎙')+'</div><div class="vrInfo"><div class="vrNm">'+(r.pw?'🔒 ':'')+E(r.n)+'</div><div class="vrSub"><span class="vrTag">'+E(r.t||'Chat')+'</span><span>👑 '+E(r.on||'Host')+'</span></div></div><div class="vrCnt"><b>'+(r.c>0?'🔥 ':'')+r.c+'/'+MAXM+'</b><button class="mrFol'+(fol.includes(r.id)?' on':'')+'" data-f="'+E(r.id)+'">'+(fol.includes(r.id)?'✓ Following':'+ Follow')+'</button></div></div>').join('');
+  L.innerHTML=a.map((r,i)=>'<div class="vrCard" data-id="'+E(r.id)+'" style="animation-delay:'+Math.min(i,8)*0.04+'s"><div class="vrAv">'+rAv(r,'🎙')+'</div><div class="vrInfo"><div class="vrNm">'+(r.pw?'🔒 ':'')+E(r.n)+'</div><div class="vrSub"><span class="vrTag">'+E(r.t||'Chat')+'</span><span>👑 '+E(r.on||'Host')+'</span></div></div><div class="vrCnt"><b>'+(r.c>0?'🔥 ':'')+r.c+'/'+MAXM+'</b><button class="mrFol'+(fol.includes(r.id)?' on':'')+'" data-f="'+E(r.id)+'">'+(fol.includes(r.id)?'✓ Following':'+ Follow')+'</button></div></div>').join('');
   L.querySelectorAll('.vrCard').forEach(c=>c.onclick=()=>joinRoom(c.dataset.id));
   L.querySelectorAll('.mrFol').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFol(b.dataset.f)});
 }
@@ -8130,6 +8169,7 @@ async function joinRoom(id,pwGiven,isNew){
   let meta;
   try{meta=(await db.ref('vr/rooms/'+id).once('value')).val()}catch(e){tst('Room load nahi hua ('+((e&&e.code)||'error')+')');return}
   if(!meta){tst('Ye room ab maujood nahi');return}
+  try{window.__botStop&&window.__botStop()}catch(e){}
   try{if((await db.ref('config/roomBlock/'+id).once('value')).exists()){tst('🚫 Ye room block hai');return}}catch(e){}
   try{if((await db.ref('vr/ban/'+id+'/'+me).once('value')).exists()){tst('Aap is room se ban hain');return}}catch(e){}trackJoin(id);
   if(meta.pw&&meta.o!==me){
@@ -8240,7 +8280,7 @@ function renderSeats(){
   const c=g('rmCnt');if(c)c.textContent=Math.max(1,ids.length);
   const o=R.members[R.meta.o];
   const idE=g('rmId');if(idE)idE.textContent='ID:'+((R.meta.o===ME()&&S.pid)?S.pid:((o&&o.p)||R.id.slice(-8)));
-  const oa=g('rmOwnAv');if(oa)oa.textContent=(o&&o.a)||R.meta.oa||'🙂';
+  const oa=g('rmOwnAv');if(oa){if(R.meta.dp){const h=rAv(R.meta);if(oa.dataset.h!==h){oa.dataset.h=h;oa.innerHTML=h}}else{oa.dataset.h='';oa.textContent=(o&&o.a)||R.meta.oa||'🙂'}}
   const lv=g('rmLv');if(lv)lv.textContent=(o&&o.lv!=null)?o.lv:0;
   const nm=g('rmNm');if(nm)nm.textContent=R.meta.n||'';
 }
@@ -8551,7 +8591,7 @@ function showRoom(){
   if(!R.hs){R.hs=1;try{history.pushState({vr:1},'')}catch(e){}}
   root.innerHTML='<div class="rv">'+
    '<div class="rvBg" id="rvBg"></div>'+
-   '<div class="rvTop"><div class="rvHost"><div class="rvHa"><span id="rmOwnAv">'+E(R.meta.oa||'🙂')+'</span><i id="rmLv">0</i></div><div class="rvHn"><b id="rmNm">'+E(R.meta.n)+'</b><small id="rmId">ID:'+E(R.id.slice(-8))+'</small></div><button class="rvBadge" id="rmBadge" aria-label="Members">👥</button></div>'+
+   '<div class="rvTop"><div class="rvHost"><div class="rvHa"><span id="rmOwnAv">'+rAv(R.meta)+'</span><i id="rmLv">0</i></div><div class="rvHn"><b id="rmNm">'+E(R.meta.n)+'</b><small id="rmId">ID:'+E(R.id.slice(-8))+'</small></div><button class="rvBadge" id="rmBadge" aria-label="Members">👥</button></div>'+
    '<div class="rvAct"><button id="rmShare" aria-label="Share">'+SHAREI+'</button><button id="rmMenu" aria-label="Menu"><span class="rvDots">•••</span><i class="rdot"></i></button><button id="rmMin" aria-label="Exit">'+POWI+'</button></div></div>'+
    '<div class="rvRow2"><button class="rvTrophy" id="rmTr"><span>🏆</span><b>0</b><em>›</em></button><span class="rvSp"></span><span class="rvOA" id="rmOA">'+E(R.meta.oa||'🙂')+'</span><button class="rvCnt" id="rmMem" aria-label="People">'+PERSI+'<b id="rmCnt">1</b></button></div>'+
    '<div class="rvSeats" id="vrSeats"></div>'+
@@ -8569,8 +8609,8 @@ function showRoom(){
   g('rmBadge').onclick=e=>{e.stopPropagation();infoPanel('m')};g('rmMem').onclick=()=>infoPanel('m');{const hs=root.querySelector('.rvHost');if(hs){hs.style.cursor='pointer';hs.onclick=()=>infoPanel('p')}}
   g('rmGame').onclick=funCenter;
   g('rmTr').onclick=()=>tst('🏆 Room rank jald aa raha hai');
-  g('rmClap').onclick=()=>{const i=g('vrIn');i.placeholder='YouTube link paste karein';i.focus()};
-  vidShow();
+  g('rmClap').onclick=()=>window.__askVideo(root,(id,v)=>{const i=g('vrIn');i.value=v;sendChat()});
+  vidTab();vidShow();
   g('rmInc').onclick=()=>tst('⭐ Incentives jald aa rahe hain');
   g('rmDisc').onclick=musicOpen;
   g('rmChB').onclick=()=>{R.unread=0;const u=g('rmUnr');if(u)u.style.display='none';const c=g('vrChat');if(c)c.scrollTop=c.scrollHeight;g('vrIn').focus()};
@@ -8629,7 +8669,7 @@ function updMini(){
     const show=!!(R&&!inRoom);
     if(!show){if(MC.el)MC.el.style.display='none';return}
     const d=mcBuild();
-    g('mcAv').textContent=R.meta.oa||'🙂';g('mcNm').textContent=R.meta.n||'Room';
+    {const av=g('mcAv'),h=rAv(R.meta);if(av.dataset.h!==h){av.dataset.h=h;av.innerHTML=h}}g('mcNm').textContent=R.meta.n||'Room';
     d.style.display='flex';
   }catch(e){}
 }
@@ -8688,13 +8728,13 @@ function infoPanel(tab){
     if(cur==='p'){
       const an=R.meta.an;
       body.innerHTML=
-       '<div class="ipc ipTop"><div class="ipL"><div class="ipId"><span>ID: '+E(rid)+'</span><button id="ipCp" aria-label="Copy ID">'+COPY+'</button></div><div class="ipAv"><span>'+E(R.meta.oa||'🙂')+'</span><i class="ipEd" id="ipEd">✏️</i></div></div>'+
+       '<div class="ipc ipTop"><div class="ipL"><div class="ipId"><span>ID: '+E(rid)+'</span><button id="ipCp" aria-label="Copy ID">'+COPY+'</button></div><div class="ipAv"><span>'+rAv(R.meta)+'</span><i class="ipEd" id="ipEd">✏️</i></div></div>'+
        '<div class="ipR"><div class="ipNm" id="ipNm"><span class="ipFl">'+FLAG+'</span><b>'+E(nm)+'</b>'+TRI+'</div><div class="ipLg" id="ipLg"><span class="ipPill">English</span>'+TRI+'</div></div></div>'+
        '<div class="ipc ipRow" id="ipLv"><b>Room Level</b><div class="ipLvB">'+SHD(0)+'<span>0/10000</span></div>'+TRI+'</div>'+
        '<div class="ipc ipAn" id="ipAn"><div class="ipH"><b>Announcement</b>'+TRI+'</div><p>'+(an?E(an):'Add your room announcement here.')+'</p></div>'+
        '<div class="ipc ipClub"><b>Member Club</b><div class="ipCl3"><div><span>Member</span><b>'+Object.keys(R.members).length+'</b></div><div><span>Club Name</span><b>Club</b></div><div><span>Club Tier</span><b>No Data</b></div></div></div>';
       body.querySelector('#ipCp').onclick=()=>{try{navigator.clipboard.writeText(rid)}catch(e){}tst('ID copy ho gayi')};
-      body.querySelector('#ipEd').onclick=()=>tst('Avatar apne Profile se badlein');
+      body.querySelector('#ipEd').onclick=()=>{if(isOwner())pickRoomDp(()=>{if(cur==='p')draw()});else tst('Room DP sirf room owner badal sakta hai')};
       body.querySelector('#ipNm').onclick=()=>{if(isOwner()){bg.remove();editRoom()}else tst('Room ka naam sirf owner badal sakta hai')};
       body.querySelector('#ipLg').onclick=()=>tst('Room language: English');
       body.querySelector('#ipLv').onclick=()=>tst('🏅 Room Level jald aa raha hai');
@@ -10569,6 +10609,18 @@ document.addEventListener('visibilitychange',function(){d.classList.toggle('paus
 #botRoom .brPr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff1a;color:#fff}
 #botRoom .brPa{width:38px;height:38px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-size:22px}
 #botRoom .brPr b{flex:1;font:700 14px system-ui}#botRoom .brPr em{font:600 11px system-ui;font-style:normal;color:#7ef0cd}
+.avBg{position:absolute;inset:0;z-index:60;background:#000b;display:grid;place-items:center}
+.avBx{width:86%;max-width:380px;background:#1b1d63;border-radius:16px;padding:16px;color:#fff;font-family:system-ui,sans-serif}
+.avBx h4{margin:0 0 4px;font:900 17px system-ui}.avBx p{margin:0 0 10px;font:600 13px system-ui;opacity:.8}
+.avIn{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1.5px solid #4fe3b4;background:#0d0f3a;color:#fff;font:600 14px system-ui;outline:0}
+.avEr{min-height:18px;margin-top:6px;color:#ff8a8a;font:600 12px system-ui}
+.avBt{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}.avBt button{border:0;border-radius:10px;padding:10px 18px;font:800 14px system-ui;background:#ffffff26;color:#fff}.avBt .avOk{background:#12a67d}
+.brPo .brI{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.brPo.hasImg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#000a)}
+.brPo.hasImg .brE{display:none}.brPo.hasImg .brPn{position:absolute;left:8px;right:8px;bottom:8px;z-index:1}
+.brPo .brCt,.brPo .brF{z-index:2}
+.rdp{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.ipAv span,.rvHa span{display:contents}
 </style>
 <script id="botRoomJs">
 (function(){
@@ -10597,7 +10649,7 @@ function build(){
   const cn=myCountry();if(cn===made)return;made=cn;
   const hit=C.find(x=>x[1]===cn||(x[1]==='Dubai'&&/Emirates|UAE/.test(cn)));
   const flag=hit?hit[0]:'🌍',names=hit?hit[2]:C.flatMap(x=>x[2]);
-  rooms=Array.from({length:50},(_,i)=>{const t=TH[i%10];return{i,id:'ai-'+cn.replace(/\W/g,'')+'-'+i,v:true,f:flag,t,e:t[0],c1:t[3],c2:t[4],sub:t[5],n:cn+' '+t[1]+' '+SUF[(i/10)|0],bots:mix(names).slice(0,5).map(n=>({n,f:flag,a:pick(AV)}))}});
+  rooms=Array.from({length:50},(_,i)=>{const t=TH[i%10];return{k:t[1].toLowerCase().replace(/\W/g,''),i,id:'ai-'+cn.replace(/\W/g,'')+'-'+i,v:true,f:flag,t,e:t[0],c1:t[3],c2:t[4],sub:t[5],n:cn+' '+t[1]+' '+SUF[(i/10)|0],bots:mix(names).slice(0,5).map(n=>({n,f:flag,a:pick(AV)}))}});
 }
 function watch(){
   if(watching)return;let db;try{db=window.getDb&&window.getDb()}catch(e){}
@@ -10607,6 +10659,7 @@ function watch(){
     sync()},()=>{watching=0});
 }
 let stop=()=>{};
+window.__botStop=()=>{try{stop()}catch(e){}};
 const cache={};
 async function songs(t){
   const cn=myCountry(),code=RC[cn],key=t[2]?cn+t[2]:'q'+t[0].codePointAt(0);if(cache[key])return cache[key];
@@ -10649,6 +10702,7 @@ function play(label,box,t){
 }
 function open(r){
   try{stop()}catch(e){}
+  try{window.__vrLeave&&window.__vrLeave()}catch(e){}
   const d=document.createElement('div');d.id='botRoom';
   const K=window.__rvKit();
   const seats=r.bots.map((b,i)=>'<div class="rSeat"><div class="rSa on">'+(i===2?'<span class="cr">👑</span>':'')+'<span class="av">'+b.a+'</span></div><div class="rSn">'+b.n+'</div></div>').join('');
@@ -10705,10 +10759,16 @@ function open(r){
     d.appendChild(bg);
     bg.querySelector('#kxKeep').onclick=()=>{
       bg.remove();d.style.display='none';
-      chip=document.createElement('button');
-      chip.style.cssText='position:fixed;right:12px;bottom:90px;z-index:99998;border:0;border-radius:22px;padding:10px 14px;background:#0e4a3b;color:#bff7e4;font:600 14px system-ui;box-shadow:0 3px 10px #0008';
-      chip.textContent='🎙 '+r.n+' ▲';
-      chip.onclick=()=>{chip.remove();chip=null;d.style.display='';try{history.pushState({br:1},'')}catch(e){}};
+      const bars='<i></i><i></i><i></i><i></i><i></i>';
+      chip=document.createElement('div');chip.className='mcCard';chip.style.display='flex';
+      chip.innerHTML='<div class="mcWv l">'+bars+'</div><div class="mcWv r">'+bars+'</div><button class="mcX" aria-label="Exit room"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="mcAv"></div><div class="mcNm"></div>';
+      chip.querySelector('.mcAv').textContent=r.e;chip.querySelector('.mcNm').textContent=r.n;
+      let dr=0,mv=0,px=0,py=0;const cd=chip;
+      cd.addEventListener('pointerdown',e=>{if(e.target.closest('.mcX'))return;dr=1;mv=0;px=e.clientX;py=e.clientY;try{cd.setPointerCapture(e.pointerId)}catch(x){}});
+      cd.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-px,dy=e.clientY-py;if(!mv&&Math.abs(dx)+Math.abs(dy)<8)return;mv=1;
+        const q=cd.getBoundingClientRect();cd.style.left=Math.max(0,Math.min(innerWidth-q.width,q.left+dx))+'px';cd.style.top=Math.max(0,Math.min(innerHeight-q.height,q.top+dy))+'px';cd.style.right='auto';px=e.clientX;py=e.clientY});
+      cd.addEventListener('pointerup',()=>{if(!dr)return;dr=0;if(mv)return;cd.remove();chip=null;d.style.display='';try{history.pushState({br:1},'')}catch(e){}});
+      cd.querySelector('.mcX').onclick=e=>{e.stopPropagation();stop()};
       document.body.appendChild(chip);
     };
     bg.querySelector('#kxExit').onclick=()=>stop();
@@ -10728,7 +10788,7 @@ function open(r){
     const b=pick(r.bots);setTimeout(()=>{if(d.isConnected)say(b.f+' '+b.n+': Shukriya! 🥰 Bohat acha gift hai')},1600);
   }});
   d.querySelector('.rvGift').dataset.x='gift';
-  d.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const x=btn.dataset.x;if(x==='gift'){gift();return}if(x==='exit')kx();else if(x==='go')send();else if(x==='c')inp.focus();else if(btn.id==='rmClap'){inp.placeholder='YouTube link paste karein';inp.focus()}else say('⭐ Ye feature is room mein jald aa raha hai')});
+  d.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const x=btn.dataset.x;if(x==='gift'){gift();return}if(x==='exit')kx();else if(x==='go')send();else if(x==='c')inp.focus();else if(btn.id==='rmClap'){window.__askVideo(d,(id,v)=>{inp.value=v;send()})}else say('⭐ Ye feature is room mein jald aa raha hai')});
 }
 function sync(){
   const list=document.getElementById('vrList');if(!list)return;
@@ -10743,7 +10803,7 @@ function sync(){
   if(box&&box.dataset.c===sig)return;if(box)box.remove();
   box=document.createElement('div');box.id='botRooms';box.dataset.c=sig;
   ord.forEach((r,k)=>{const n=counts[r.id]||0,top=k<2&&n>0,c=document.createElement('button');c.className='brP'+(top?' ft':'');
-    c.innerHTML='<div class="brPo" style="background:linear-gradient(160deg,'+r.c1+','+r.c2+')">'+(top?'<i class="brF">👑 Featured</i>':'')+'<b class="brCt">📶 '+n+'</b><span class="brE">'+r.e+'</span><strong class="brPn">'+r.n+'</strong></div><div class="brB"><span>'+r.f+'</span><div><b>'+r.n+'</b><small>'+r.sub+' · 🤖 AI</small></div></div>';
+    c.innerHTML='<div class="brPo" style="background:linear-gradient(160deg,'+r.c1+','+r.c2+')"><img class="brI" alt="" src="rooms/'+r.k+'.jpg" onload="this.parentNode.classList.add(\'hasImg\')" onerror="this.remove()">'+(top?'<i class="brF">👑 Featured</i>':'')+'<b class="brCt">📶 '+n+'</b><span class="brE">'+r.e+'</span><strong class="brPn">'+r.n+'</strong></div><div class="brB"><span>'+r.f+'</span><div><b>'+r.n+'</b><small>'+r.sub+' · 🤖 AI</small></div></div>';
     c.onclick=()=>open(r);box.appendChild(c)});
   list.prepend(box);
 }
