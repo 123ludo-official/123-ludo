@@ -1084,7 +1084,7 @@ document.addEventListener('visibilitychange',function(){try{document.documentEle
  <div class="tabs"><button id="shTc" class="on">🪙 Coins</button><button id="shTg">💎 Diamonds</button><button id="shTo">📋 Mere Orders</button></div><div id="shl"></div></div></div>
 <div class="ov" id="pay" style="z-index:7"><div class="card" id="payc"></div></div>
 <div class="ov" id="own"><div class="shw"><div class="evh">🛡 Owner Panel<button class="spx" id="owx" aria-label="Band">✖</button></div>
- <div class="tabs"><button id="owO" class="on">📥 Orders</button><button id="owG">🎁 Do</button><button id="owP">👥 Players</button><button id="owM">💬 Chat</button><button id="owC">💳 Payment</button><button id="owK">🏷 Prices</button><button id="owL">🔗 Links</button><button id="owS">🛟 Support</button><button id="owU">🎁 Gifts</button><button id="owT">🎨 Theme</button></div><div id="owb"></div>
+ <div class="tabs"><button id="owO" class="on">📥 Orders</button><button id="owG">🎁 Do</button><button id="owP">👥 Players</button><button id="owM">💬 Chat</button><button id="owC">💳 Payment</button><button id="owK">🏷 Prices</button><button id="owL">🔗 Links</button><button id="owS">🛟 Support</button><button id="owU">🎁 Gifts</button><button id="owT">🎨 Theme</button><button id="owR">🚫 Rooms</button></div><div id="owb"></div>
  <button class="b s" id="owOld" style="width:100%;margin-top:14px">⚙ Game settings (purana admin)</button></div></div>
 <div class="ov" id="lgo" style="z-index:8"><div class="card" style="align-items:center;text-align:center"><div class="lgIc">☁️</div><h2 style="margin:0">Login / Sign up</h2><p style="margin:0;font-size:.9rem">Account banayein taake coins aur diamonds phone badalne par bhi safe rahein.</p><input id="lgE" type="email" placeholder="Email" autocomplete="email"><input id="lgP" type="password" placeholder="Password (kam az kam 6 harf)" autocomplete="current-password"><div style="display:flex;gap:8px;width:100%"><button class="gb y" id="lgIn" style="flex:1">Login</button><button class="gb" id="lgUp" style="flex:1">Sign up</button></div><button id="lgFp" style="background:none;border:0;color:#ffe17a;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 6px">Password bhool gaye? (Reset Email)</button><div id="lgMsg" style="font-size:.8rem;min-height:1em;color:#9ff7c8;line-height:1.35"></div><button class="b s" id="lgG" style="width:100%">🔐 Google se Login</button><button class="b s" id="lgS" style="width:100%">Guest ke taur par khelein</button></div></div>
 <style>
@@ -1527,8 +1527,8 @@ function grantGems(n){
   S.gems=Math.max(0,(S.gems||0)+n);
   /* Server rules: ek write mein max 5000 💎 aur do write ke beech 10 sec; isliye queue mein bhejte hain */
   try{if(typeof fUser!=='undefined'&&fUser){const u=fUser.uid,wr=m=>getDb().ref('users/'+u).update({gems:firebase.database.ServerValue.increment(m),gT:firebase.database.ServerValue.TIMESTAMP});
-    for(let r=Math.floor(n);r>0;r-=5000){const m=Math.min(r,5000);
-      gQ=gQ.then(()=>wr(m).catch(()=>new Promise(z=>setTimeout(z,11000)).then(()=>wr(m)).catch(()=>{}))).then(()=>new Promise(z=>setTimeout(z,10500)))}}}catch(e){}
+    for(let r=Math.floor(n);r>0;r-=200){const m=Math.min(r,200);
+      gQ=gQ.then(()=>wr(m).catch(()=>new Promise(z=>setTimeout(z,31000)).then(()=>wr(m)).catch(()=>{}))).then(()=>new Promise(z=>setTimeout(z,30500)))}}}catch(e){}
 }
 window.grantGems=grantGems;window.saveGame=()=>save();
 function addXp(kind,n){
@@ -3881,14 +3881,41 @@ function openOwner(){
     a.sort((p,q)=>(q.ts||0)-(p.ts||0));owOrd=a;if(owTab==='o')renderOwner()},()=>toast('Permission nahi'));
   renderOwner()}
 $('owx').onclick=()=>{$('own').style.display='none';if(owRef){owRef.off();owRef=null}if(window.owMRef){owMRef.off();owMRef=null}};
-[['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u']].forEach(([a,b])=>$('ow'+a).onclick=()=>{owTab=b;renderOwner()});
+[['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r']].forEach(([a,b])=>$('ow'+a).onclick=()=>{owTab=b;renderOwner()});
 $('owOld').onclick=()=>{if(!fAdm)return;$('own').style.display='none';$('pin').value=S.pin;$('adm').style.display='flex';$('pgo').click()};
+async function owRooms(b){
+  b.innerHTML='<p style="color:#d6fff0">Rooms load ho rahe hain…</p>';
+  let rs,bl,q='';
+  try{const db=getDb();rs=(await db.ref('vr/rooms').once('value')).val()||{};bl=(await db.ref('config/roomBlock').once('value')).val()||{}}catch(e){b.innerHTML='<p style="color:#fff">Permission nahi (Firebase rules check karein)</p>';return}
+  if(owTab!=='r')return;
+  b.innerHTML='<div class="ofm"><b>🚫 Room Block / Unblock</b><input id="orQ" placeholder="Room ya owner ka naam"><div id="orL"></div></div>';
+  const L=$('orL'),draw=()=>{
+    L.innerHTML='';
+    const ids=[...new Set([...Object.keys(bl),...Object.keys(rs)])].filter(id=>{const r=rs[id]||bl[id]||{};return ((r.n||'')+' '+(r.on||'')+' '+id).toLowerCase().includes(q)});
+    if(!ids.length)L.textContent='Koi room nahi mila';
+    ids.forEach(id=>{
+      const r=rs[id]||bl[id]||{},row=document.createElement('div'),t=document.createElement('span'),x=document.createElement('button');
+      row.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0';t.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';
+      t.textContent=(bl[id]?'🚫 ':'')+(r.n||'Room')+' · '+(r.on||'?')+' · ID:'+id.slice(-8);
+      x.className='gb';x.style.flex='none';x.textContent=bl[id]?'✅ Unblock':'🚫 Block';
+      let sure=0;
+      x.onclick=()=>{
+        if(!bl[id]&&!sure){sure=1;x.textContent='Pakka? Dobara dabayein';return}
+        x.disabled=true;const v=bl[id]?null:{n:String(r.n||'Room'),on:String(r.on||''),ts:Date.now()};
+        getDb().ref('config/roomBlock/'+id).set(v).then(()=>{if(v)bl[id]=v;else delete bl[id];toast(v?'🚫 Room block ho gaya':'✅ Room unblock ho gaya');draw()}).catch(()=>{x.disabled=false;toast('Permission nahi (config/roomBlock rule lagayein)')});
+      };
+      row.append(t,x);L.appendChild(row);
+    });
+  };
+  $('orQ').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};draw();
+}
 function renderOwner(){
-  [['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u']].forEach(([a,b])=>$('ow'+a).classList.toggle('on',owTab===b));
+  [['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r']].forEach(([a,b])=>$('ow'+a).classList.toggle('on',owTab===b));
   const b=$('owb');
   if(owTab!=='m'&&window.owMRef){owMRef.off();owMRef=null}
   try{spOwOff()}catch(e){}
-  if(owTab==='o'){
+  if(owTab==='r'){owRooms(b)}
+  else if(owTab==='o'){
     const pend=owOrd.filter(o=>o.status==='pending'),done=owOrd.filter(o=>o.status!=='pending').slice(0,20);
     b.innerHTML='<h3 style="color:#fff04a;margin:4px 0 8px">⏳ Pending ('+pend.length+')</h3>'+(pend.map(o=>ordHtml(o,true)).join('')||'<p style="color:#d6fff0">Koi pending order nahi</p>')+
       '<h3 style="color:#d6fff0;margin:14px 0 8px">Purane orders</h3>'+done.map(o=>ordHtml(o,true)).join('');
@@ -7962,15 +7989,28 @@ function openRooms(){
 function navSync(){try{const p=g('agpsP');document.body.classList.toggle('vrInRoom',!!(p&&p.style.display==='flex'&&p.classList.contains('inRoom')))}catch(e){}}
 function closePanel(){const p=g('agpsP');if(p)p.style.display='none';if(!R)stopList();navSync()}
 window.__openVoiceRooms=openRooms;
+window.__ytId=t=>{const m=String(t).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/);return m?m[1]:''};
+window.__ytFrame=id=>'<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0"></iframe>';
+function vidShow(){
+  const c=g('vrChat');if(!R||!R.vid||!c)return;
+  let w=g('rvVid');
+  if(!w){w=document.createElement('div');w.id='rvVid';c.parentNode.insertBefore(w,c)}
+  if(w.dataset.k===R.vid.k)return;w.dataset.k=R.vid.k;
+  w.style.cssText='flex:none;position:relative;margin:8px 70px 0 12px;aspect-ratio:16/9;background:#000;border-radius:10px';
+  w.innerHTML=window.__ytFrame(R.vid.id)+'<button aria-label="Video band karein" style="position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#e0243a;color:#fff">✕</button>';
+  w.querySelector('button').onclick=()=>{w.style.display='none';w.innerHTML=''};
+}
+window.__rvKit=()=>({share:SHAREI,pow:POWI,pers:PERSI,mic:MICI,spk:SPKI,pad:PADI,chat:CHATI,disc:DISCI,clap:CLAPI,star:STARI,gift:GIFTI,bg:art('city')});
 
 /* ---------- list ---------- */
 function startList(){
   stopList();const db=DBr();if(!db)return;
   const err=e=>{if(root&&(!R||R.kept)){const c=g('vrList');if(c)c.innerHTML='<div class="vrEmpty"><div class="big">⚠️</div>Rooms load nahi hue ('+E((e&&e.code)||'error')+').<br>Owner: Firebase Rules me <b>vr/</b> allow karein.</div>'}};
   const a=db.ref('vr/rooms'),b=db.ref('vr/members');
+  const c=db.ref('config/roomBlock');c.on('value',x=>{blk=x.val()||{};renderList()},()=>{});
   a.on('value',s=>{rooms=s.val()||{};renderList()},err);
   b.on('value',s=>{mem=s.val()||{};renderList()},err);
-  listRefs=[a,b];try{const f=db.ref('friends/'+ME());f.on('value',x=>{frs=x.val()||{};renderList()},()=>{});listRefs.push(f)}catch(e){}
+  listRefs=[a,b,c];try{const f=db.ref('friends/'+ME());f.on('value',x=>{frs=x.val()||{};renderList()},()=>{});listRefs.push(f)}catch(e){}
 }
 function stopList(){listRefs.forEach(r=>{try{r.off()}catch(e){}});listRefs=[]}
 function cnt(id){return mem[id]?Object.keys(mem[id]).length:0}
@@ -8041,7 +8081,7 @@ function renderList(){
       g('vrCr').onclick=createSheet;
     }
   }
-  const a=listArr(),fol=LS.get(lk('vrFol'));
+  const a=listArr().filter(x=>!blk[typeof x==='string'?x:x.id||x[0]]),fol=LS.get(lk('vrFol'));
   if(!a.length){
     const msg=top==='hot'?'No room is live right now.':top==='exp'?'No rooms found.':sub==='rec'?"You haven't visited any room.":sub==='joined'?"You haven't joined any room.":sub==='fol'?"You aren't following any room.":'No rooms from your friends yet.';
     L.innerHTML='<div class="mrEmpty">'+HOUSE+'<p>'+msg+'</p><button class="mrGo" id="mrGo">Go Find Rooms</button></div>';
@@ -8079,6 +8119,7 @@ async function createSheet(){
 }
 
 /* ---------- join / leave ---------- */
+let blk={};
 async function joinRoom(id,pwGiven,isNew){
   const me=ME();if(!me){tst('Pehle login karein');return}
   if(R&&R.id===id){showRoom();return}
@@ -8087,6 +8128,7 @@ async function joinRoom(id,pwGiven,isNew){
   let meta;
   try{meta=(await db.ref('vr/rooms/'+id).once('value')).val()}catch(e){tst('Room load nahi hua ('+((e&&e.code)||'error')+')');return}
   if(!meta){tst('Ye room ab maujood nahi');return}
+  try{if((await db.ref('config/roomBlock/'+id).once('value')).exists()){tst('🚫 Ye room block hai');return}}catch(e){}
   try{if((await db.ref('vr/ban/'+id+'/'+me).once('value')).exists()){tst('Aap is room se ban hain');return}}catch(e){}trackJoin(id);
   if(meta.pw&&meta.o!==me){
     const pw=pwGiven!=null?pwGiven:await askPw();if(pw==null)return;
@@ -8108,7 +8150,9 @@ async function joinRoom(id,pwGiven,isNew){
   rm(db.ref('vr/members/'+id),'value',onMembers);
   rm(db.ref('vr/rooms/'+id),'value',s=>{const v=s.val();if(!v){if(R&&R.id===id)leaveRoom(false,'Room band ho gaya');return}R.meta=v;applyTheme();if(g('vrSeats'))renderSeats()});
   rm(db.ref('vr/kick/'+id+'/'+me),'value',s=>{if(s.exists()&&R&&R.id===id){db.ref('vr/kick/'+id+'/'+me).remove();leaveRoom(false,'Aapko room se hata diya gaya')}});
+  rm(db.ref('config/roomBlock/'+id),'value',s=>{if(s.exists()&&R&&R.id===id)leaveRoom(false,'🚫 Ye room block kar diya gaya')});
   const chat=db.ref('vr/chat/'+id).limitToLast(60);
+  rm(chat,'child_added',s=>{const m=s.val();if(!m||m.k!=='m'||!R||R.id!==id)return;const v=window.__ytId(m.t);if(v){R.vid={id:v,k:s.key};vidShow()}});
   rm(chat,'child_added',s=>onChat(s.val()));
   chat.once('value').then(()=>{if(R)R.live=true});
   if(!isNew)sysMsg(myName()+' aa gaya 👋');
@@ -8523,7 +8567,8 @@ function showRoom(){
   g('rmBadge').onclick=e=>{e.stopPropagation();infoPanel('m')};g('rmMem').onclick=()=>infoPanel('m');{const hs=root.querySelector('.rvHost');if(hs){hs.style.cursor='pointer';hs.onclick=()=>infoPanel('p')}}
   g('rmGame').onclick=funCenter;
   g('rmTr').onclick=()=>tst('🏆 Room rank jald aa raha hai');
-  g('rmClap').onclick=()=>tst('🎬 Jald aa raha hai');
+  g('rmClap').onclick=()=>{const i=g('vrIn');i.placeholder='YouTube link paste karein';i.focus()};
+  vidShow();
   g('rmInc').onclick=()=>tst('⭐ Incentives jald aa rahe hain');
   g('rmDisc').onclick=musicOpen;
   g('rmChB').onclick=()=>{R.unread=0;const u=g('rmUnr');if(u)u.style.display='none';const c=g('vrChat');if(c)c.scrollTop=c.scrollHeight;g('vrIn').focus()};
@@ -10500,6 +10545,8 @@ document.addEventListener('visibilitychange',function(){d.classList.toggle('paus
 .brYt{width:200px;height:200px;margin:0 auto 8px;background:#000}.brYt.vid{width:100%;height:auto;aspect-ratio:16/9;min-height:200px}.brS~.brSong{flex:none}
 .brSong{background:#0005;border-radius:20px;padding:9px 14px}
 .brChat{flex:1;overflow:auto;margin-top:12px}.brChat p{margin:0 0 6px;background:#0006;border-radius:10px;padding:7px 10px}
+#botRoom{padding:0!important;background:linear-gradient(#03072a,#171d78 50%,#4a24a0 82%,#7a3cc8)!important}
+#botRoom .brSong{margin:8px 12px;flex:none}#botRoom .brYt{flex:none;margin-bottom:0}
 </style>
 <script id="botRoomJs">
 (function(){
@@ -10556,23 +10603,34 @@ function play(label,box){
 }
 function open(r){
   const d=document.createElement('div');d.id='botRoom';
-  d.innerHTML='<div class="brH"><b>'+r.f+' '+r.n+'<span class="brTag">BOT ROOM</span></b><button aria-label="Exit">✕</button></div><div class="brS">'+r.bots.map(b=>'<div><i style="animation-delay:'+Math.random().toFixed(2)+'s">'+b.a+'</i><b>'+b.f+' '+b.n+'</b><span class="brTag">BOT</span></div>').join('')+'</div><div class="brYt"></div><div class="brSong"></div><div class="brChat"></div>';
+  const K=window.__rvKit();
+  const seats=r.bots.map((b,i)=>'<div class="rSeat"><div class="rSa on">'+(i===2?'<span class="cr">👑</span>':'')+'<span class="av">'+b.a+'</span></div><div class="rSn">'+b.n+'</div></div>').join('');
+  d.innerHTML='<div class="rv"><div class="rvBg">'+K.bg+'</div>'+
+   '<div class="rvTop"><div class="rvHost"><div class="rvHa">'+r.f+'</div><div class="rvHn"><b>'+r.n+'</b><small>🤖 AI room</small></div></div><div class="rvAct"><button data-x="s">'+K.share+'</button><button data-x="m"><span class="rvDots">•••</span></button><button data-x="exit" aria-label="Exit">'+K.pow+'</button></div></div>'+
+   '<div class="rvRow2"><button class="rvTrophy"><span>🏆</span><b>0</b><em>›</em></button><span class="rvSp"></span><span class="rvCnt">'+K.pers+'<b>1</b></span></div>'+
+   '<div class="rvSeats">'+seats+'</div>'+
+   '<div class="rvWel">Welcome to 123 Ludo. Please respect each other and chat in a decent manner.</div>'+
+   '<div class="brSong"></div><div class="brYt"></div><div class="rvChat brChat"></div>'+
+   '<div class="rvSide"><button id="rmClap">'+K.clap+'</button><button id="rmInc"><span>'+K.star+'</span><b>Incentives</b></button><button id="rmChB" data-x="c">'+K.chat+'</button><button id="rmDisc">'+K.disc+'</button></div>'+
+   '<div class="rvBar"><button class="rvBtn">'+K.spk+'</button><button class="rvBtn">'+K.mic+'</button><div class="rvIn"><input maxlength="160" placeholder="Say something"><button class="rvSend" data-x="go">➤</button></div><button class="rvBtn" id="rmGame">'+K.pad+'</button><button class="rvGift">'+K.gift+'</button></div></div>';
   document.body.appendChild(d);
-  const say=m=>{const p=document.createElement('p');p.textContent=m;d.querySelector('.brChat').appendChild(p)};
-  const box=d.querySelector('.brYt');box.classList.toggle('vid',r.v);const halt=play(d.querySelector('.brSong'),box);
-  say('Aap room mein aa gaye. Yahan sab bots hain.');
+  const say=m=>{const c=d.querySelector('.brChat'),p=document.createElement('div');p.className='vrMsg';p.textContent=m;c.appendChild(p);c.scrollTop=c.scrollHeight};
+  const box=d.querySelector('.brYt');box.classList.toggle('vid',r.v);let off=play(d.querySelector('.brSong'),box);const halt=()=>{try{off()}catch(e){}off=()=>{}};
+  say('Aap aa gaye 👋');
   const timer=setTimeout(()=>{
     const b=pick(r.bots),key='botGift'+r.i,day=new Date().toDateString();let got;
     try{got=localStorage.getItem(key)===day}catch(e){}
-    if(got){say('🎶 '+b.n+' (bot): Welcome back! Aaj ka gift aap le chuke hain.');return}
+    if(got){say('🎶 '+b.n+': Welcome back! Aaj ka gift aap le chuke hain.');return}
     if(typeof window.grantGems!=='function')return;
     window.grantGems(3);try{localStorage.setItem(key,day)}catch(e){}
     const gm=document.getElementById('gm');if(gm&&window.S)gm.textContent=window.S.gems||0;
     try{window.saveGame()}catch(e){}
-    say('🎁 '+b.f+' '+b.n+' (bot) ne aap ko 💎 3 ka gift diya!');
+    say('🎁 '+b.f+' '+b.n+' ne aap ko 💎 3 ka gift diya!');
   },10000);
   stop=()=>{clearTimeout(timer);halt();d.remove();stop=()=>{}};
-  d.querySelector('button').onclick=()=>stop();
+  const inp=d.querySelector('.rvIn input'),send=()=>{const v=inp.value.trim();if(!v)return;say('Aap: '+v);inp.value='';const id=window.__ytId(v);if(id){halt();box.style.display='';box.classList.add('vid');box.innerHTML=window.__ytFrame(id);d.querySelector('.brSong').textContent='🎬 Aap ki video'}};
+  inp.onkeydown=e=>{if(e.key==='Enter')send()};
+  d.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const x=btn.dataset.x;if(x==='exit')stop();else if(x==='go')send();else if(x==='c')inp.focus();else if(btn.id==='rmClap'){inp.placeholder='YouTube link paste karein';inp.focus()}else say('⭐ Ye feature is room mein jald aa raha hai')});
 }
 function sync(){
   const list=document.getElementById('vrList');if(!list)return;
@@ -10583,7 +10641,7 @@ function sync(){
   if(!hot){if(box)box.remove();return}
   build();if(box&&box.dataset.c===made)return;if(box)box.remove();
   box=document.createElement('div');box.id='botRooms';box.dataset.c=made;
-  rooms.forEach(r=>{const c=document.createElement('button');c.className='brC';c.innerHTML='<span>'+r.f+'</span><div>'+r.n+'<span class="brTag">BOT</span><small>'+r.bots.map(b=>b.n).join(', ')+'</small></div><b>'+(r.v?'📺 Video':'🎧 Audio')+'</b>';c.onclick=()=>open(r);box.appendChild(c)});
+  rooms.forEach(r=>{const c=document.createElement('button');c.className='brC';c.innerHTML='<span>'+r.f+'</span><div>'+r.n+'<span class="brTag">🤖 AI</span><small>'+r.bots.map(b=>b.n).join(', ')+'</small></div><b>'+(r.v?'📺 Video':'🎧 Audio')+'</b>';c.onclick=()=>open(r);box.appendChild(c)});
   list.prepend(box);
 }
 new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
