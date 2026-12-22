@@ -1281,6 +1281,12 @@ html body #msu .hot .hin{animation:hotIn 1.1s ease-in-out infinite}
  <label class="wt"><input type="checkbox" id="lgwTc" checked><span id="lgwTcT">By continuing, you agree to 123 Ludo's <a id="lgwT">Terms of Service</a> and <a id="lgwP">Privacy Policy</a></span></label>
 </div>
 <style>#lgw .wl{flex-shrink:1;min-height:0}#lgw .wl svg{max-height:24vh;max-width:100%}#lgw .wb{flex-shrink:0;gap:12px}</style>
+<style id="proMotion">
+/* chalne wali goti ka saaf ishara */
+#bd .tk.hl{transform-box:fill-box;transform-origin:50% 90%;animation:tkReadyHop .85s ease-in-out infinite,tkPulse .85s ease-in-out infinite}
+@keyframes tkPulse{0%,100%{scale:1}50%{scale:1.14}}
+@media (prefers-reduced-motion:reduce){#bd .tk.hl{animation:none}}
+</style>
 <script id="bootSplashJs">
 (function(){
   try{
@@ -1945,7 +1951,7 @@ function update(){
 const say=t=>$('msg').textContent=t;
 function doRoll(fv){
   rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||((magic&&!ONL&&gold[cur])?(gold[cur]=0,6):1+(Math.random()*6|0));face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
-  const iv=setInterval(()=>{diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;update();after()}},70);
+  const iv=setInterval(()=>{diceTick(n);if(++n>3){clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;update();after()}},70);
 }
 function after(){
   /* Naya rule: 6 aaye to goti nahi chalti, dobara dice. 3 six lagatar = sab 6 khatam. Warna jama hui chaalen chali jati hain */
@@ -2016,13 +2022,15 @@ function move(i){
   if(ONL&&human.includes(cur))send({t:'move',i,r:roll});
   const p=cur,q=pos[p][i],cap=captures(p,i),tgt=q<0?0:q+roll;let k=q;
   phase='wait';update();
-  const tkEl=$('t'+p+i),HOP_MS=180;
+  const tkEl=$('t'+p+i),HOP_MS=200;
   /* chalti goti sab ke upar */
   if(tkEl){tkEl.parentNode.appendChild(tkEl);void tkEl.getBoundingClientRect();tkEl.classList.add('mv')}
   const step=()=>{
     if(k<tgt){
       k=k<0?0:k+1;pos[p][i]=k;hop2(k);layout();
       try{tkEl.animate([{translate:'0 0',easing:'cubic-bezier(.33,.66,.66,1)'},{translate:'0 -.42px',easing:'cubic-bezier(.33,0,.66,.33)'},{translate:'0 0'}],{duration:HOP_MS})}catch(e){}
+      /* utarte waqt halka dabao (squash), aakhri khane par ziada */
+      try{const z=k>=tgt?'1.18 .84':'1.08 .93';tkEl.style.transformBox='fill-box';tkEl.style.transformOrigin='50% 90%';tkEl.animate([{scale:'1 1'},{scale:'.94 1.08',offset:.4},{scale:'1 1',offset:.75},{scale:z,offset:.88},{scale:'1 1'}],{duration:HOP_MS})}catch(e){}
       setTimeout(()=>requestAnimationFrame(step),HOP_MS-12);
     }else{
       if(tkEl)setTimeout(()=>tkEl.classList.remove('mv'),60);
@@ -5379,7 +5387,7 @@ walk(document.body);
 #game .dice .dsp{perspective:calc(var(--s)*4.5)}
 #game .dice.roll{animation:none!important}
 #game .dice.roll .dsp{animation:none}
-#game .dice.roll .dsc{animation:drT .21s linear both}
+#game .dice.roll .dsc{animation:drT .27s linear both}
 @keyframes drT{
  0%  {transform:translateY(-3%) scale(1.0) rotateX(250deg) rotateY(-30deg) rotateZ(-8deg)}
  17% {transform:translateY(-4%) scale(1.0) rotateX(176deg) rotateY(-34deg) rotateZ(-12deg)}
