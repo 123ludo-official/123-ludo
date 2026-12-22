@@ -1317,7 +1317,8 @@ document.addEventListener('visibilitychange',function(){try{document.documentEle
   <div class="pfsec"><div class="pftag">Achievements</div>
    <div class="pfrow"><b>Royal Level</b><span>👑 Royal <b id="pfry">0</b></span></div><hr>
    <div class="pfrow"><b>Badges</b><span class="bgs" id="pfbg"></span></div><hr>
-   <div class="pfrow"><b>My Favorite Dice</b><span class="bgs">🎲🎲🎲</span></div></div>
+   <div class="pfrow"><b>My Favorite Dice</b><span class="bgs">🎲🎲🎲</span></div><hr>
+   <div class="pfrow" id="pfGfRow" style="cursor:pointer"><b>Gifts</b><span id="pfGfs" style="display:flex;gap:8px;align-items:center;justify-content:flex-end"></span></div></div>
  </div></div></div>
 <div class="ov" id="lvi"><div class="lvw"><div class="lvhd">🎁 About Level<button class="spx" id="lviX" aria-label="Band">✖</button></div><div class="lvbody" id="lviB"></div></div></div>
 <div class="ov" id="pfe"><div class="pew">
@@ -2670,6 +2671,7 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 let _pfCopyId='';
 function openProfile(){
   _pfCopyId=String(S.pid||S.id);
+  try{window.__pfGifts(lgUid&&lgUid())}catch(e){}
   try{$('pfShirt').style.display='';$('pfEd').style.display=''}catch(e){}
   const lg=S.wins>=15?'Gold':S.wins>=5?'Silver':'Bronze';
   $('pfa').innerHTML=avHTML();
@@ -2690,6 +2692,7 @@ function openProfile(){
 async function openPlayerProfile(uid,fb){
   if(!uid||(lgUid&&uid===lgUid())){openProfile();$('pfv').style.zIndex='25';return}
   try{$('pfShirt').style.display='none';$('pfEd').style.display='none'}catch(e){}
+  try{window.__pfGifts(uid)}catch(e){}
   let v=fb||{};
   try{const s=await getDb().ref('users/'+uid).once('value');if(s.val())v=Object.assign({},fb||{},s.val())}catch(e){}
   const nm=v.name||v.n||'Player',pid=v.pid||'-';
@@ -7947,6 +7950,10 @@ html body #toast{background:#0a4a39ee;border-color:#8dffd5aa}
 .apSw{flex:none;position:relative;width:74px;height:38px;border-radius:20px;border:0;background:#b8c9c6;box-shadow:inset 0 2px 4px #0003;cursor:pointer;padding:0;transition:background .15s}
 .apSw::after{content:"";position:absolute;top:2px;left:2px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0004,inset 0 0 0 2px #dfe6e4;transition:left .15s}
 .apSw.on{background:#00e83c}.apSw.on::after{left:38px}
+.apLy .apHd{padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px}.apLy .apHd h2{font-size:1.2rem}.apLy .apX{bottom:2px;width:36px;height:36px}.apLy .apX svg{width:20px;height:20px}
+.apLy .apBd{padding:8px 8px calc(6px + env(safe-area-inset-bottom,0px))}.apLy .apCd{border-width:2px;border-radius:12px;padding:0 10px;margin-bottom:6px}
+.apLy .apRw{gap:8px;padding:5px 0;border-bottom-width:1px}.apLy .apRw span{font-size:12px;line-height:1.2}
+.apLy .apSw{width:40px;height:21px}.apLy .apSw::after{width:17px;height:17px}.apLy .apSw.on::after{left:21px}
 </style>
 <script id="vrScript">
 /* ===== AGPS VOICE ROOMS (WebRTC mesh voice + Firebase Realtime DB signaling) ===== */
@@ -8008,7 +8015,7 @@ window.__askVideo=(host,cb)=>{
   setTimeout(()=>{try{inp.focus()}catch(e){}},50);
 };
 window.__ytId=t=>{const m=String(t).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/);return m?m[1]:''};
-window.__ytFrame=(id,view)=>'<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1'+(view?'&controls=0&disablekb=1':'')+'" allow="autoplay; encrypted-media; fullscreen \'none\'" style="width:100%;height:100%;border:0"></iframe>';
+window.__ytFrame=(id,view)=>'<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1'+(view?'&controls=0&disablekb=1':'')+'" allow="autoplay; encrypted-media; fullscreen \'none\'" style="width:100%;height:100%;border:0;border-radius:12px"></iframe>';
 const VSTOP='⏹ Video band kar di';
 const vCtl=u=>!!(R&&(R.meta.o===u||(R.meta.adm&&R.meta.adm[u])));
 /* YouTube se "video khatam" ka signal: khatam hote hi player band */
@@ -8017,7 +8024,7 @@ window.addEventListener('message',e=>{
   let d;try{d=JSON.parse(e.data)}catch(x){return}
   if((d.event==='onStateChange'&&d.info===0)||(d.event==='infoDelivery'&&d.info&&d.info.playerState===0))vidOff();
 });
-function vidOff(){if(R)R.vid=null;vidKill();const sl=g('rvVid');if(sl)sl.remove();vidTab()}
+function vidOff(){if(R)R.vid=null;vidKill();vidTab()}
 /* Video: sirf room owner aur admin chala sakte hain. Player body par rehta hai taake Keep par band na ho. */
 const VID={el:null,t:0};
 function vidKill(){if(VID.el){VID.el.remove();VID.el=null}clearInterval(VID.t);VID.t=0}
@@ -8034,23 +8041,21 @@ function vidPlace(){
   const x=w.querySelector('button');if(x){x.style.display=isAdmin()?'':'none';x.style.pointerEvents=can?'auto':'none'}
   w.querySelector('iframe').style.pointerEvents=can?'auto':'none';
 }
+/* video box hamesha room mein rehta hai, video chale ya na chale */
 function vidTab(){
-  const c=g('vrChat');if(!R||!c||!isAdmin()||g('rvVidTab')||R.vid)return;
-  const b=document.createElement('button');b.id='rvVidTab';
-  b.style.cssText='flex:none;margin:8px 70px 0 12px;padding:12px;border:1.5px dashed #ffffff66;border-radius:12px;background:#ffffff14;color:#fff;font:700 14px system-ui;text-align:center';
-  b.textContent='🎬 Video lagayein (link paste karein)';
-  b.onclick=()=>window.__askVideo(root,(id,v)=>{const i=g('vrIn');i.value=v;sendChat()});
-  c.parentNode.insertBefore(b,c);
+  const c=g('vrChat');if(!R||!c)return;
+  let sl=g('rvVid');
+  if(!sl){sl=document.createElement('div');sl.id='rvVid';
+    sl.style.cssText='flex:none;align-self:center;width:calc(100% - 24px);margin:8px auto 0;aspect-ratio:16/9;background:#000;border-radius:14px;box-sizing:border-box;border:2px solid #8fb4ff;display:grid;place-items:center;text-align:center;color:#ffffffb0;font:700 14px system-ui';
+    sl.onclick=()=>{if(!R||R.vid||!isAdmin())return;window.__askVideo(root,(id,v)=>{const i=g('vrIn');i.value=v;sendChat()})};
+    c.parentNode.insertBefore(sl,c)}
+  sl.textContent=isAdmin()?'🎬 Video lagayein (link paste karein)':'🎬 Abhi koi video nahi chal rahi';
 }
 function vidShow(){
   if(!R||!R.vid)return;
-  const c=g('vrChat');
-  if(c){
-    const tb=g('rvVidTab');if(tb)tb.remove();
-    if(!g('rvVid')){const sl=document.createElement('div');sl.id='rvVid';sl.style.cssText='flex:none;width:100%;margin:10px 0 0;aspect-ratio:16/9;background:#000';c.parentNode.insertBefore(sl,c)}
-  }
+  vidTab();
   let w=VID.el;
-  if(!w){w=VID.el=document.createElement('div');w.style.cssText='position:fixed;left:0;top:0;width:320px;height:180px;z-index:2147483000;background:#000;opacity:0;pointer-events:none';document.body.appendChild(w);VID.t=setInterval(vidPlace,100)}
+  if(!w){w=VID.el=document.createElement('div');w.style.cssText='position:fixed;left:0;top:0;width:320px;height:180px;z-index:2147483000;background:#000;opacity:0;pointer-events:none;box-sizing:border-box;border:2px solid #8fb4ff;border-radius:14px';document.body.appendChild(w);VID.t=setInterval(vidPlace,100)}
   if(w.dataset.k!==R.vid.k){
     w.dataset.k=R.vid.k;
     w.innerHTML=window.__ytFrame(R.vid.id,!isAdmin())+'<button aria-label="Video band karein" style="position:absolute;right:4px;top:-10px;width:26px;height:26px;border-radius:50%;border:0;background:#e0243a;color:#fff">✕</button>';
@@ -8616,7 +8621,11 @@ async function lvAdd(rid,k,n){
 function lvCss(){if(g('lvCss'))return;const c=document.createElement('style');c.id='lvCss';c.textContent=
  '#lvP,#lvH{position:fixed;inset:0;z-index:2147482100;background:#0d1f33;overflow:auto;color:#fff;font-family:system-ui;padding:14px 14px 30px}#lvH{z-index:2147482200;background:#000b}#lvH>div{background:#dde8f5;color:#4d6c8c;border:6px solid #3a78b8;border-radius:18px;padding:14px;max-width:440px;margin:30px auto;font-weight:700}'+
  '.lvX{float:right;background:#c0392b;color:#ffe680;border:0;border-radius:8px;padding:6px 12px;font-weight:900}.lvBar{height:12px;border-radius:8px;background:#0007;overflow:hidden;margin:4px 0}.lvBar i{display:block;height:100%;background:#35c94a}.lvC{display:flex;gap:12px;align-items:center;background:#1c4676;border:1px solid #4d90d0;border-radius:12px;padding:12px;margin:10px 0}.lvC small{display:block;color:#a9c8ea}.lvC b i{color:#ffe36a;font-style:normal;margin-right:8px}'+
- '.lvRow{display:flex!important;align-items:center;gap:8px;width:100%;background:#ffffff14;border:0;border-radius:10px;padding:10px;color:#fff;font:800 .9rem system-ui;margin:8px 0;flex:none}.lvRow .lvBar{flex:1}#lvH table{width:100%;border-collapse:collapse;text-align:center}#lvH td{border:1px solid #9db8d4;padding:6px}';document.head.appendChild(c)}
+ '.lvRow{display:flex!important;align-items:center;gap:8px;width:100%;background:#ffffff14;border:0;border-radius:10px;padding:10px;color:#fff;font:800 .9rem system-ui;margin:8px 0;flex:none}.lvRow .lvBar{flex:1}#lvH table{width:100%;border-collapse:collapse;text-align:center}#lvH td{border:1px solid #9db8d4;padding:6px}'+
+ '#lvH{display:flex;padding:8px}#lvH>div{margin:auto;width:100%;padding:8px 12px;border-width:4px;font-size:12.5px;line-height:1.3}#lvH h3{font-size:16px;margin:2px 0 4px}#lvH h4{font-size:13px;margin:8px 0 2px}#lvH p{margin:5px 0}#lvH .lvBar{height:7px;margin:2px 0}#lvH small{font-size:11px}#lvH .lvX{padding:3px 10px}'+
+ '#lvH tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}#lvH tr{display:grid;grid-template-columns:1fr 1fr}#lvH td{padding:2px;font-size:11.5px}'+
+ '#lvP{font-size:13px;line-height:1.35;padding:12px max(12px,calc(50% - 220px)) 24px}#lvP h2{font-size:19px;margin:6px 30px 10px}#lvP h3{font-size:15px;margin:14px 0 6px}#lvP p{margin:10px 0 2px;color:#7fbdf5;font-weight:700}#lvP .lvX{position:sticky;top:0;width:32px;height:32px;padding:0;margin-bottom:-32px;z-index:2}'+
+ '#lvP .lvHero svg{width:96px!important;height:108px!important}#lvP .lvC{gap:10px;padding:8px 10px;margin:7px 0}#lvP .lvC svg{flex:none;width:42px!important;height:48px!important}#lvP .lvC small{font-size:11.5px}#lvP [data-h]{width:28px!important;height:28px!important;flex:none}';document.head.appendChild(c)}
 const bar=(v,m)=>'<div class="lvBar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></div>';
 async function lvPanel(){
   if(!R)return;const rid=R.id;lvCss();
@@ -8625,7 +8634,7 @@ async function lvPanel(){
   const P=[[0,'Room Level Icon','Level shield room ke header par'],[1,'Level-up Message','Level barhne par chat mein message'],[10,'New Level Icon','Naya shield rang'],[20,'New Level Icon','Naya shield rang'],[40,'Icon + Daily Exp Limit','Roz ki had 180K'],[50,'Icon + Daily Exp Limit','Roz ki had 210K'],[60,'Icon + Daily Exp Limit','Roz ki had 240K'],[70,'Daily Exp Limit','Roz ki had 270K'],[80,'Icon + Daily Exp Limit','Roz ki had 300K'],[90,'Daily Exp Limit','Roz ki had 330K']];
   const card=p=>'<div class="lvC">'+shield(p[0],44)+'<span style="flex:1"><b><i>LV.'+p[0]+'</i>'+p[1]+'</b><small>'+p[2]+'</small></span>'+(L.l>=p[0]?'✅':'🔒')+'</div>';
   const list=(t,a)=>a.length?'<h3>'+t+'</h3>'+a.map(card).join(''):'';
-  w.innerHTML='<button class="lvX">✕</button><h2 style="text-align:center;color:#ffe36a">Room Level Rewards</h2><div style="text-align:center">'+shield(L.l,130)+'</div><p>'+(L.n-L.x)+' Exp needed to level up</p><div style="display:flex;gap:10px;align-items:center"><div style="flex:1">'+bar(L.x,L.n)+'</div><button data-h aria-label="Help" style="width:34px;height:34px;border-radius:50%;border:2px solid #9cc6ff;background:#1c4676;color:#fff;font-weight:900">?</button></div>'+list('Privileges to unlock',P.filter(p=>p[0]>L.l))+list('Unlocked privileges',P.filter(p=>p[0]<=L.l));
+  w.innerHTML='<button class="lvX">✕</button><h2 style="text-align:center;color:#ffe36a">Room Level Rewards</h2><div class="lvHero" style="text-align:center">'+shield(L.l,130)+'</div><p>'+(L.n-L.x)+' Exp needed to level up</p><div style="display:flex;gap:10px;align-items:center"><div style="flex:1">'+bar(L.x,L.n)+'</div><button data-h aria-label="Help" style="width:34px;height:34px;border-radius:50%;border:2px solid #9cc6ff;background:#1c4676;color:#fff;font-weight:900">?</button></div>'+list('Privileges to unlock',P.filter(p=>p[0]>L.l))+list('Unlocked privileges',P.filter(p=>p[0]<=L.l));
   w.onclick=e=>{if(e.target.closest('.lvX'))w.remove();else if(e.target.closest('[data-h]'))lvHelp(X,L)};
   document.body.appendChild(w);
 }
@@ -8962,10 +8971,28 @@ document.addEventListener('input',e=>{
   document.body.appendChild(L);
 });
 document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='vrIn')setTimeout(()=>{const l=g('mnL');if(l)l.remove()},250)});
+/* gift message: DP + naam, neeche card (receiver, bara icon, x ginti) aur dobara bhejne ka button */
+function giftRow(d,v){
+  if(!g('gfRowCss')){const c=document.createElement('style');c.id='gfRowCss';c.textContent=
+    '.gfCard{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;min-width:150px}.chatU .gfCard .gfTo{background:#ffee33;color:#d0453f;border-radius:3px;padding:2px 8px;min-width:0;font-weight:900}'+
+    '.gfLine{display:flex;align-items:center;gap:10px}.chatU .gfCard .gfLine span{background:none;padding:0;min-width:0}.gfQx{color:#ffb52e;font:900 1.6rem system-ui;text-shadow:0 2px 2px #0008}'+
+    '.gfRow{display:flex;align-items:center;gap:10px}.gfAgain{flex:none;width:42px;height:42px;border-radius:50%;border:3px solid #c9c9e8;background:#3a3a70;font-size:1.2rem;padding:0;cursor:pointer}';
+    document.head.appendChild(c)}
+  chatRow(d,Object.assign({},v,{t:''}));d.classList.remove('own');
+  const sp=d.querySelector('span');sp.className='gfCard';
+  const row=document.createElement('div');row.className='gfRow';sp.parentNode.insertBefore(row,sp);row.appendChild(sp);
+  const draw=()=>{const gf=gfById(v.gi);sp.innerHTML='<span class="gfTo">»» '+E(v.rn||'Player')+'</span><div class="gfLine">'+gfIc(gf?gf.ic:(v.ie||'🎁'),64)+'<b class="gfQx">x '+(+v.q||1)+'</b></div>';
+    const t=sp.querySelector('.gfTo');t.style.padding='2px 8px';
+    if(v.u===ME()){t.style.background='none';t.style.color='#45d6b8';t.style.padding='0'}};
+  draw();if(!GF)gfLoad().then(draw);
+  const b=document.createElement('button');b.className='gfAgain';b.textContent='🎁';b.setAttribute('aria-label','Yehi gift bhejein');
+  b.onclick=e=>{e.stopPropagation();const ms=(R&&R.members)||{},to=ms[v.ru]?v.ru:Object.keys(ms).find(u=>ms[u].n===v.rn);giftPanel(null,{g:v.gi,rec:to,q:+v.q||1})};
+  if(v.u!==ME())row.appendChild(b); /* bhejne wale ko sirf card */
+}
 function addMsg(box,v){
   const d=document.createElement('div');
   if(v.k==='s'){d.className='vrMsg s';d.textContent=v.t}
-  else if(v.k==='g'){const gf=gfById(v.gi);d.className='vrMsg g';d.innerHTML='<b>'+E(v.n||'Player')+'</b> sent '+E(v.rn||'')+' '+gfIc(gf?gf.ic:(v.ie||'🎁'),24)+' ×'+(+v.q||1)}
+  else if(v.k==='g'){giftRow(d,v)}
   else{chatRow(d,v)}
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   box.appendChild(d);while(box.children.length>80)box.removeChild(box.firstChild);
@@ -9066,7 +9093,7 @@ function showRoom(){
   g('rmMin').onclick=powerSheet;
   g('rmMenu').onclick=roomMenu;
   g('rmShare').onclick=shareRoom;
-  g('rmEm').onclick=giftPanel;
+  g('rmEm').onclick=()=>giftPanel();
   g('rmDf').onclick=toggleDeaf;
   g('rmMic').onclick=toggleMute;g('rmFace').onclick=emojiSheet;
   g('rmBadge').onclick=e=>{e.stopPropagation();clubOpen()};g('rmMem').onclick=()=>infoPanel('m');{const hs=root.querySelector('.rvHost');if(hs){hs.style.cursor='pointer';hs.onclick=()=>infoPanel('p')}}
@@ -9269,9 +9296,24 @@ const GF_DEF={
  g13:{n:'Castle',ic:'🏰',p:7999,t:'g',c:'s',o:13},
  g14:{n:'Sports Car',ic:'🏎️',p:6999,t:'g',c:'s',o:14}
 };
+/* 3 diamond wale gifts: 2 hissay lene wale ko, 1 hissa room owner ko */
+const GF_SPLIT={
+ n1:{n:'Flowers',ic:'💐',p:3,t:'g',c:'c',o:-3},
+ n2:{n:'Nice',ic:'👍',p:3,t:'g',c:'c',o:-2},
+ n3:{n:'Welcome',ic:'🤗',p:3,t:'g',c:'c',o:-1}
+};
+Object.assign(GF_DEF,GF_SPLIT);
+/* Cloud Function deploy karne ke BAAD isay true karein */
+const SERVER_GIFT=false;
+async function serverGift(data){
+  const t=await window.__getFUser().getIdToken();
+  const r=await fetch('https://asia-southeast1-ludo-ffa02.cloudfunctions.net/sendGift',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({data})});
+  const j=await r.json();
+  if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||'Server error');
+}
 window.__gfDef=GF_DEF;
 let GF=null,GFT=0;
-function gfList(){const src=GF&&Object.keys(GF).length?GF:GF_DEF;return Object.keys(src).map(id=>Object.assign({id},src[id])).sort((a,b)=>(a.o||0)-(b.o||0))}
+function gfList(){const src=GF&&Object.keys(GF).length?Object.assign({},GF_SPLIT,GF):GF_DEF;return Object.keys(src).map(id=>Object.assign({id},src[id])).sort((a,b)=>(a.o||0)-(b.o||0))}
 const gfById=id=>gfList().find(x=>x.id===id);
 function gfLoad(force){
   return new Promise(res=>{
@@ -9281,8 +9323,30 @@ function gfLoad(force){
   });
 }
 const gfIc=(ic,px)=>String(ic||'').startsWith('data:image/')?'<img src="'+E(ic)+'" alt="" style="width:'+px+'px;height:'+px+'px;object-fit:contain">':'<span style="font-size:'+Math.round(px*.8)+'px;line-height:1">'+E(ic||'🎁')+'</span>';
+/* ===== Profile: mile hue gifts ===== */
+let pfGfSeq=0;
+window.__pfGifts=async uid=>{
+  const box=g('pfGfs'),row=g('pfGfRow');if(!box||!row)return;
+  const seq=++pfGfSeq;let list=[];
+  box.textContent='›';row.onclick=()=>pfGiftPage(list);
+  const db=DBr();if(!uid||!db)return;
+  let v={};try{await gfLoad();v=(await db.ref('vr/gotGifts/'+uid).once('value')).val()||{}}catch(e){return}
+  if(seq!==pfGfSeq)return;
+  list=Object.keys(v).map(id=>({g:gfById(id)||GF_DEF[id]||{n:'Gift',ic:'🎁'},c:+v[id]||0})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c);
+  box.innerHTML=list.slice(0,4).map(x=>'<span style="display:flex;flex-direction:column;align-items:center;min-width:34px">'+gfIc(x.g.ic,30)+'<small style="font-weight:800">'+x.c+'</small></span>').join('')+'<span>›</span>';
+};
+function pfGiftPage(list){
+  const w=document.createElement('div');
+  w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#154f43;display:flex;flex-direction:column;font-family:system-ui';
+  w.innerHTML='<div style="position:relative;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 12px;color:#8ff0b4;font-weight:900;font-size:1.4rem">Gifts<button aria-label="Band" style="position:absolute;right:12px;bottom:8px;background:none;border:0;color:#8ff0b4;font:900 1.5rem system-ui">✕</button></div>'+
+   '<div style="flex:1;overflow:auto;margin:0 10px 10px;padding:8px;background:#e2fbf3;border-radius:10px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+
+   list.map(x=>'<div title="'+E(x.g.n)+'" style="background:#f2f5ee;border:1px solid #d5e2d5;border-radius:6px;padding:6px 4px;text-align:center;color:#4a8470;font-weight:900"><div style="height:56px;display:grid;place-items:center">'+gfIc(x.g.ic,46)+'</div>'+x.c+'</div>').join('')+
+   '</div>'+(list.length?'':'<p style="text-align:center;color:#4a8470;font-weight:800">Abhi koi gift nahi mila</p>')+'</div>';
+  w.querySelector('button').onclick=()=>w.remove();
+  document.body.appendChild(w);
+}
 const GTABS=[['c','Classic'],['a','Activity'],['s','Special'],['b','🎒 Bag']];
-function giftPanel(ctx){
+function giftPanel(ctx,pre){
   const RR=ctx?ctx.R:R,RT=ctx?ctx.root:root;
   if(!RR)return;
   if(!ME()){tst('Pehle login karein');return}
@@ -9302,7 +9366,7 @@ function giftPanel(ctx){
     const gr=$('gfGr');
     if(tab==='b')gr.innerHTML='<div class="gfEm">🎒<b>Bag khali hai</b></div>';
     else{
-      const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false);
+      const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false&&(SERVER_GIFT||!GF_SPLIT[x.id]));
       gr.innerHTML=a.map(x=>'<div class="gfIt'+(x.id===sel?' on':'')+'" data-g="'+E(x.id)+'"><div class="gfIc">'+gfIc(x.ic,56)+'</div>'+((x.hv||x.vu)?'<i class="gfBd">🎬</i>':'')+'<b>'+E(x.n)+'</b><small class="'+(x.t==='g'?'g':'c')+'"><i class="'+(x.t==='g'?'gfGem':'gfCoin')+'"></i>'+(+x.p||0)+'</small></div>').join('')||'<div class="gfEm"><b>Is tab mein koi gift nahi</b></div>';
     }
     const rm=RR&&RR.members&&RR.members[rec];
@@ -9343,23 +9407,27 @@ function giftPanel(ctx){
     if(!(total>0)){tst('Is gift ki price set nahi');return}
     busy=true;$('gfSd').disabled=true;
     let ok=false;
+    const viaServer=SERVER_GIFT&&!ctx&&!!GF_SPLIT[gf.id];
     try{
-      if(gf.t==='g'){ok=await spendGems(total);if(!ok)tst('💎 Diamonds kam hain ('+total+' chahiye)')}
+      if(viaServer){try{await serverGift({room:RR.id,gift:gf.id,qty,to:recs});ok=true}catch(e){tst(e.message)}}
+      else if(gf.t==='g'){ok=await spendGems(total);if(!ok)tst('💎 Diamonds kam hain ('+total+' chahiye)')}
       else{if((S.coins||0)>=total){S.coins-=total;save();try{homeStats()}catch(e){}ok=true}else tst('🪙 Coins kam hain ('+total+' chahiye)')}
     }catch(e){tst('Gift nahi gaya')}
     if(ok&&RR&&!ctx)lvAdd(RR.id,gf.t==='g'?'dg':'gc',total);
     if(ok&&RR&&!ctx&&gf.t==='g'){const to={};recs.forEach(u=>{const m=RR.members[u]||{};to[u]={n:m.n||'Player',a:m.a||'🙂'}});
       DBr().ref('vr/gifts/'+RR.id).push({f:ME(),fn:myName(),fa:(RR.members[ME()]||{}).a||'🙂',to,e:total/recs.length,ts:TS()}).catch(()=>tst('Rank save nahi hua (Rules check karein)'))}
+    if(ok&&RR&&!ctx)recs.forEach(u=>DBr().ref('vr/gotGifts/'+u+'/'+gf.id).set(firebase.database.ServerValue.increment(qty)).catch(()=>tst('Gift count save nahi hua (Rules check karein)')));
     if(ok&&RR&&!ctx)clubAdd(RR.id,gf.t==='g'?'dg':'gg',gf.t==='g'?total:qty*recs.length);
     if(ok&&RR&&ctx){ctx.onSend(gf,qty,recs.map(u=>RR.members[u]));tst('🎁 '+gf.n+' ×'+qty+' bhej diya')}
     else if(ok&&RR){
       const db=DBr(),mn=myName(),ie=String(gf.ic||'').startsWith('data:')?'🎁':String(gf.ic||'🎁').slice(0,4);
       recs.forEach(u=>{const m=RR.members[u]||{};
-        db.ref('vr/chat/'+RR.id).push({k:'g',u:ME(),n:mn,t:mn+' ne '+(m.n||'Player')+' ko '+gf.n+' bheja',gi:gf.id,ie,q:qty,rn:String(m.n||'Player').slice(0,16),ts:TS()}).catch(()=>tst('Gift message nahi gaya (Rules check karein)'))});
+        db.ref('vr/chat/'+RR.id).push({k:'g',u:ME(),n:mn,t:mn+' ne '+(m.n||'Player')+' ko '+gf.n+' bheja',gi:gf.id,ie,q:qty,rn:String(m.n||'Player').slice(0,16),ru:u,ts:TS()}).catch(()=>tst('Gift message nahi gaya (Rules check karein)'))});
       tst('🎁 '+gf.n+' ×'+qty+' bhej diya');
     }
     busy=false;try{$('gfSd').disabled=false}catch(e){}bal();
   }
+  if(pre){const x=gfById(pre.g);if(x){sel=x.id;tab=x.c||'c'}if(pre.rec&&pre.rec!==ME())rec=pre.rec;qty=pre.q||1}
   bal();draw();
   gfLoad().then(()=>{if(ly.isConnected)draw()});
 }
@@ -9913,10 +9981,11 @@ function userSheet(u){
   sheet('<div style="text-align:center"><div class="vrAv" style="margin:0 auto;width:74px;height:74px;font-size:2.6rem;border-radius:50%">'+E(m.a||'🙂')+'</div><h3 style="margin-top:8px">'+E(m.n||'Player')+(own?' 👑':isAd?' 🛡':'')+'</h3><small style="color:#d4ffec">ID: '+E(m.p||'-')+' · Level '+(m.lv||1)+'</small></div>'+
    (self?(R.seat>=0?'<button class="vrBtn y" id="uLS">⬇ Mic seat chhodein</button>':''):
     (adm&&!own?'<button class="vrBtn p" id="uMute">'+(m.hm?'🔊 Unmute karein':'🔇 Mute karein')+'</button>'+(m.s>=0?'<button class="vrBtn y" id="uDown">⬇ Mic se utarein</button>':'')+'<button class="vrBtn r" id="uKick">🚪 Room se nikalein</button>'+(isOwner()?'<button class="vrBtn r" id="uBan">⛔ Ban karein</button><button class="vrBtn" id="uAdm">'+(isAd?'🛡 Admin hatayein':'🛡 Admin banayein')+'</button>':''):'')+
-    '<button class="vrBtn r" id="uRep">🚩 Report</button>'),(sh,close)=>{
+    '<button class="vrBtn r" id="uRep">🚩 Report</button>')+'<button class="vrBtn y" id="uProf">👤 Profile aur Gifts</button>',(sh,close)=>{
     const on=(id,fn)=>{const b=sh.querySelector('#'+id);if(b)b.onclick=()=>{close();fn()}};
     const db=DBr(),id=R.id;
     on('uLS',leaveSeat);
+    on('uProf',()=>openPlayerProfile(u,{name:m.n,a:m.a,pid:m.p,lv:m.lv}));
     on('uMute',()=>db.ref('vr/members/'+id+'/'+u+'/hm').set(m.hm?0:1));
     on('uDown',()=>{db.ref('vr/members/'+id+'/'+u+'/s').set(-1);db.ref('vr/seats/'+id+'/'+m.s).remove()});
     on('uKick',()=>db.ref('vr/kick/'+id+'/'+u).set(Date.now()));
