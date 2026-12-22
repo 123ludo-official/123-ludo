@@ -1214,13 +1214,13 @@ document.addEventListener('visibilitychange',function(){try{document.documentEle
       var el=Date.now()-t0;
       if(bar){var p=window.__bootReady?96:Math.min(88,18+Math.round(el/22));bar.style.width=p+'%'}
       if(tx&&el>450&&!window.__bootReady&&!hasId)tx.textContent='Loading Login ID...';
-      var authDone=!!(window.__bootReady||el>=(hasId?3600:1900));
+      var authDone=!!((window.__bootReady&&(!hasId||window.__preReady))||el>=(hasId?4500:1900));
       if(el>=250&&authDone){
         clearInterval(iv);
         closeSplash();
       }
     },60);
-    setTimeout(function(){clearInterval(iv);closeSplash()},hasId?3900:2200);
+    setTimeout(function(){clearInterval(iv);closeSplash()},hasId?4800:2200);
   }catch(e){}
 })();
 </script>
@@ -4832,6 +4832,10 @@ openSocial=function(t){const e=$$('socP');e.style.display='flex';front(e);tab(ty
 $$('navSo').onclick=()=>openSocial('f');
 $$('navCh').onclick=openAGPS;
 walk(document.body);draw();
+/* room wala script alag hai, is liye ye functions bahar dene zaroori hain */
+window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeStats;window.save=save;
+/* Watch game, Shop aur photo check doosre scripts mein hain */
+[[()=>ONL,v=>{ONL=v},'ONL'],[()=>act,v=>{act=v},'act'],[()=>begin,v=>{begin=v},'begin'],[()=>busy,v=>{busy=v},'busy'],[()=>capd,v=>{capd=v},'capd'],[()=>cfg,v=>{cfg=v},'cfg'],[()=>cur,v=>{cur=v},'cur'],[()=>curRoom,v=>{curRoom=v},'curRoom'],[()=>exitToHome,v=>{exitToHome=v},'exitToHome'],[()=>face,v=>{face=v},'face'],[()=>human,v=>{human=v},'human'],[()=>isHost,v=>{isHost=v},'isHost'],[()=>layout,v=>{layout=v},'layout'],[()=>mg,v=>{mg=v},'mg'],[()=>over,v=>{over=v},'over'],[()=>phase,v=>{phase=v},'phase'],[()=>pos,v=>{pos=v},'pos'],[()=>shown,v=>{shown=v},'shown'],[()=>started,v=>{started=v},'started'],[()=>update,v=>{update=v},'update'],[()=>fUser,v=>{fUser=v},'fUser'],[()=>_fbOff,v=>{_fbOff=v},'_fbOff'],[()=>pubName,v=>{pubName=v},'pubName'],[()=>openShop,v=>{openShop=v},'openShop'],[()=>dpUnsafe,v=>{dpUnsafe=v},'dpUnsafe'],].forEach(([get,set,n])=>{if(!(n in window)||document.getElementById(n)===window[n])Object.defineProperty(window,n,{get,set,configurable:true})});
 })();
 
 /* === FIX: Daily/Level Reward screens ko game ke andar ki cheezein chahiye (IIFE ke bahar nazar nahi aati thin) === */
@@ -7956,7 +7960,7 @@ const ME=()=>{try{const u=window.__getFUser&&window.__getFUser();return (u&&u.ui
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 const TAGS=['Chat','Ludo','Fun','Music','Friends','Learn','Night'];
 const MAXM=16,BADW=/(fuck|bitch|gand|chut|madarch|behench|\bbc\b|\bmc\b|kutt)/i;
-const ICE_DEF=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+const ICE_DEF=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 const myAv=()=>{try{return A5[S.av]||'🙂'}catch(e){return '🙂'}};
 const myName=()=>{try{return String(pubName()||S.name||'Player').slice(0,14)}catch(e){return 'Player'}};
 const ago=t=>{const m=Math.max(0,(Date.now()-t)/60000|0);return m<1?'abhi':m<60?m+'m':m<1440?(m/60|0)+'h':(m/1440|0)+'d'};
@@ -8204,30 +8208,45 @@ async function createSheet(){
 
 /* ---------- join / leave ---------- */
 let blk={};
+let joining='';
 async function joinRoom(id,pwGiven,isNew){
+  if(joining===id)return;joining=id;
+  try{await joinRoom2(id,pwGiven,isNew)}finally{joining=''}
+}
+async function joinRoom2(id,pwGiven,isNew){
   const me=ME();if(!me){tst('Pehle login karein');return}
   if(R&&R.id===id){showRoom();return}
   if(R){await leaveRoom(true)}
   const db=DBr();if(!db){tst('Internet/Firebase abhi load nahi hua');return}
-  let meta;
-  try{meta=(await db.ref('vr/rooms/'+id).once('value')).val()}catch(e){tst('Room load nahi hua ('+((e&&e.code)||'error')+')');return}
+  const get=p=>db.ref(p).once('value').catch(()=>null);
+  let meta=rooms[id];const own=!!meta&&meta.o===me;
+  if(!own)tst('⏳ Room khul raha hai...');
+  /* apna room: list wale data se foran; doosra room: sab checks ek saath */
+  let blocked=null,banned=null,mem=null;
+  if(!own){
+    let snap;
+    [snap,blocked,banned,mem]=await Promise.all([get('vr/rooms/'+id),get('config/roomBlock/'+id),get('vr/ban/'+id+'/'+me),get('vr/members/'+id)]);
+    if(!snap){tst('Room load nahi hua, internet check karein');return}
+    meta=snap.val();
+  }
   if(!meta){tst('Ye room ab maujood nahi');return}
   try{window.__botStop&&window.__botStop()}catch(e){}
-  try{if((await db.ref('config/roomBlock/'+id).once('value')).exists()){tst('🚫 Ye room block hai');return}}catch(e){}
-  try{if((await db.ref('vr/ban/'+id+'/'+me).once('value')).exists()){tst('Aap is room se ban hain');return}}catch(e){}trackJoin(id);
+  if(blocked&&blocked.exists()){tst('🚫 Ye room block hai');return}
+  if(banned&&banned.exists()){tst('Aap is room se ban hain');return}
+  trackJoin(id);
   if(meta.pw&&meta.o!==me){
     const pw=pwGiven!=null?pwGiven:await askPw();if(pw==null)return;
     if((await hash(id+pw))!==meta.pw){tst('❌ Password galat hai');return}
   }
-  let n=0;try{n=Object.keys((await db.ref('vr/members/'+id).once('value')).val()||{}).length}catch(e){}
+  const n=Object.keys((mem&&mem.val())||{}).length;
   if(n>=MAXM&&meta.o!==me){tst('Room full hai ('+MAXM+'/'+MAXM+')');return}
   stopList();
   R={id,meta,members:{},pcs:{},seat:-1,muted:false,deaf:false,hm:false,track:null,stream:null,refs:[],ice:ICE_DEF,live:false,lastMsg:0,spk:0,ctx:null,an:null,anT:0,audioBox:document.createElement('div')};
   R.audioBox.style.cssText='position:fixed;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none';document.body.appendChild(R.audioBox);
-  try{const v=(await db.ref('config/ice').once('value')).val();if(Array.isArray(v)&&v.length)R.ice=v;else if(v&&typeof v==='object'){const a=Object.values(v);if(a.length)R.ice=a}}catch(e){}
+  const rr=R;db.ref('config/ice').once('value').then(s=>{const v=s.val();if(Array.isArray(v)&&v.length)rr.ice=v;else if(v&&typeof v==='object'){const a=Object.values(v);if(a.length)rr.ice=a}}).catch(()=>{});
   const mRef=db.ref('vr/members/'+id+'/'+me);
   mRef.onDisconnect().remove();
-  await mRef.set({n:myName(),a:myAv(),p:String(S.pid||''),lv:S.lv||1,s:-1,sp:0,hm:0,jt:TS()}).catch(e=>{tst('Join fail ('+((e&&e.code)||'rules')+')')});
+  mRef.set({n:myName(),a:myAv(),p:String(S.pid||''),lv:S.lv||1,s:-1,sp:0,hm:0,jt:TS()}).catch(e=>{tst('Join fail ('+((e&&e.code)||'rules')+')')});
   db.ref('vr/rooms/'+id+'/la').set(TS()).catch(()=>{});
   const sig=db.ref('vr/sig/'+id+'/'+me);sig.remove().catch(()=>{});sig.onDisconnect().remove();
   const rm=(ref,ev,fn)=>{ref.on(ev,fn,()=>{});R.refs.push([ref,ev,fn])};
@@ -8345,12 +8364,13 @@ function clubRules(){
 async function clubAdd(rid,k,n){
   const u=ME(),t=CT.find(x=>x[0]===k);if(!u||!rid||!t||!(n>0))return;
   try{const db=DBr(),day=cDay(),cyc=dKey(cCyc());
+    if(!(R&&R.id===rid&&R.meta.o===u)&&!(await db.ref('vr/club/'+rid+'/mem/'+u).once('value')).val())return;
     const r=await db.ref('vr/club/'+rid+'/day/'+dKey(day)+'/'+u+'/'+k).transaction(v=>(+v||0)+n);
     const now=+r.snapshot.val()||0;if(!r.committed)return;
     const done=now>=t[4]&&now-n<t[4],[unit,per,cap]=CP[k],val=c=>Math.min(cap,Math.floor(c/unit)*per);
     const pt=(val(now)-val(now-n))*(day.getDay()===5?2:1),add=v=>(+v||0)+pt;
     if(pt<=0)return;
-    await db.ref('vr/club/'+rid+'/mem/'+u).set({n:myName()});
+    await db.ref('vr/club/'+rid+'/mem/'+u).update({n:myName()});
     await db.ref('vr/club/'+rid+'/pts/'+cyc+'/'+u).transaction(add);
     await db.ref('vr/clubPts/'+cyc+'/'+rid).transaction(add);
     if(done)tst('🏆 Club task complete');
@@ -8394,12 +8414,183 @@ async function clubPanel(){
   w.firstChild.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a==='x')return w.remove();
     if(a==='help')return clubRules();
-    try{if(a==='join'){await db.ref('vr/club/'+rid+'/mem/'+u).set({n:myName()});await load()}
+    try{if(a==='join'){await clubJoin(rid);await load()}
       if(a==='save'){const v=g('clubNm').value.trim().slice(0,24);if(v){await db.ref('vr/club/'+rid+'/name').set(v);C.name=v}view=''}}catch(x){tst('Save nahi hua (Rules check karein)')}
     if(a==='name'&&meta.o===u)view='name';if(a==='list'||a==='mem')view=view===a?'':a;
     if(a==='d'||a==='f')tab=a;if(a==='t0')back=0;if(a==='t1')back=1;draw()};
   await load();if(w.isConnected)draw();
 }
+/* ---------- Club: Join + My Tasks ---------- */
+const myLvl=p=>Math.floor(Math.sqrt(p/800))+1,myPts=(all,u)=>Object.values(all||{}).reduce((s,c)=>s+(+(c||{})[u]||0),0);
+const PLUSI='<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="19" fill="#17813b" stroke="#6fe08f" stroke-width="2"/><circle cx="17" cy="14" r="6" fill="#d9ffe2"/><path d="M7 31c0-13 20-13 20 0z" fill="#d9ffe2"/><path d="M30 13v10M25 18h10" stroke="#d9ffe2" stroke-width="3"/></svg>';
+const DIAI=n=>'<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M20 1l19 19-19 19L1 20z" fill="#b9c2cf" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="10" fill="#6d7787"/><text x="20" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">'+n+'</text></svg>';
+function cjCss(){if(g('cjCss'))return;const c=document.createElement('style');c.id='cjCss';c.textContent=
+ '#cj{position:fixed;inset:0;z-index:2147481900;background:#0009;display:flex;align-items:flex-end;justify-content:center;font-family:system-ui;color:#fff}#cj>div{width:100%;max-width:480px;max-height:84%;overflow:auto;background:#0f1d29;border-top:3px solid #f5c451;border-radius:14px 14px 0 0;padding:0 16px 24px;box-sizing:border-box}'+
+ '#cj header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0;font-weight:900;text-align:center}#cj button{font:inherit;color:inherit;background:none;border:0}#cj .row{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px;background:#16314f;border-radius:10px}#cj .row>i{font-style:normal;font-size:1.7rem}#cj .row>span{flex:1}#cj small{display:block;color:#8fa9c4}#cj .row>b{color:#ffe08a;white-space:nowrap}'+
+ '#cj .dp{width:80px;height:80px;border-radius:14px;overflow:hidden;display:grid;place-items:center;font-size:2.4rem;background:#fff2}#cj .dp img{width:100%;height:100%;object-fit:cover}#cj .gr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px 8px;text-align:center;color:#8fa9c4;font-weight:700;margin:20px 0}#cj .gr i{display:block;font-style:normal;font-size:2.6rem}'+
+ '#cj .go{display:block;width:80%;margin:auto;padding:14px;border-radius:12px;background:#ffc800;color:#7a4b00;font-weight:900}#cj .card{background:linear-gradient(135deg,#3b2f7a,#1d5299);border:2px solid #f5c451;border-radius:14px;padding:16px}#cj .tabs{display:flex;margin:12px 0}#cj .tabs button{flex:1;padding:10px;border:1px solid #6fa8ff;font-weight:800}#cj .tabs .on{background:#2a6fc0}';
+ document.head.appendChild(c)}
+async function clubOpen(){
+  if(!R)return;const rid=R.id,meta=R.meta,u=ME(),db=DBr();if(!u)return;cjCss();
+  let C;try{C=(await db.ref('vr/club/'+rid).once('value')).val()||{}}catch(e){tst('Club load nahi hua (Rules check karein)');return}
+  const old=g('cj');if(old)old.remove();
+  const w=document.createElement('div');w.id='cj';document.body.appendChild(w);
+  let tab='d';const name=E(C.name||meta.n||'Room');
+  const join=async()=>{await clubJoin(rid);C.mem=Object.assign({},C.mem,{[u]:{n:myName()}})};
+  const draw=()=>{
+    if(!(C.mem||{})[u]){w.innerHTML='<div><header><button data-a="help">❔</button>Join the Member Club<button data-a="x">✖</button></header><div style="display:flex;gap:14px;align-items:center;border-bottom:1px solid #2b4560;padding-bottom:16px"><div class="dp">'+rAv(meta)+'</div><div><b>“'+name+'” Member Club</b><small>Member: '+Object.keys(C.mem||{}).length+'</small></div></div><div class="gr">'+[['🏅','Exclusive Logo'],['🎙️','Take the Mic Freely'],['🔮','View the Moments'],['🦄','Distinguished Enter Room Effects'],['🎁','Exclusive Gifts']].map(x=>'<div><i>'+x[0]+'</i>'+x[1]+'</div>').join('')+'</div><button class="go" data-a="join">Join for Free</button></div>';return}
+    const d=cDay(),fri=d.getDay()===5,m=fri?2:1,mine=((C.day||{})[dKey(d)]||{})[u]||{},pts=myPts(C.pts,u),lv=myLvl(pts);
+    let tot=0,max=0;
+    const rows=[['mic','🎙️','Chat on the Mic','5 mins/60 Club Points'],['msg','💬','Send text messages in the room','1 text message/10 Club Points'],['share','↪️','Share the room','Once/40 Club Points'],['dg','💎','Send or receive diamond gifts','1 diamond/1 Club Point'],['gg','🎁','Send gold gifts','1 gift/40 Club Points'],['rec','👍','Recommend room to friends','Once/60 Club Points']].map(t=>{
+      const [unit,per,cap]=CP[t[0]],v=Math.min(cap,Math.floor((+mine[t[0]]||0)/unit)*per)*m;tot+=v;max+=cap*m;
+      return '<div class="row"><i>'+t[1]+'</i><span><b>'+t[2]+'</b><small>'+t[3]+'</small></span><b>'+v+' / '+cap*m+'</b></div>'}).join('');
+    w.innerHTML='<div><header><button data-a="club">🏆</button><button data-a="club">“'+name+'” Member Club ›</button><button data-a="x">✖</button></header><div class="card"><div style="display:flex;justify-content:space-between"><div>My Club Points<div style="font-size:2.4rem;font-weight:900;color:#ffe08a">'+pts+'</div></div><div style="width:80px;height:80px">'+DIAI(lv)+'</div></div><div>Current Level: <b>'+lv+'</b></div><small>Aaj ke points: '+tot+'</small></div><div class="tabs"><button data-a="d" class="'+(tab==='d'?'on':'')+'">Daily Task</button><button data-a="f" class="'+(tab==='f'?'on':'')+'">Friday Challenge '+(fri?'':'🔒')+'</button></div>'+
+      (tab==='f'?'<div class="row"><i>🔥</i><span><b>Double points</b><small>Aaj har task ke double points</small></span></div>':'<div class="row"><span>Daily Tasks for Club Points</span><b>'+tot+' / '+max+'</b></div>'+rows)+'</div>'};
+  w.onclick=async e=>{const b=e.target.closest('[data-a]');if(e.target===w)return w.remove();if(!b)return;const a=b.dataset.a;
+    if(a==='x')return w.remove();
+    if(a==='help')return clubRules();
+    if(a==='club'){w.remove();return clubPanel()}
+    if(a==='join'){try{await join()}catch(x){tst('Join nahi hua (Rules check karein)');return}draw()}
+    if(a==='d')tab='d';if(a==='f'){if(cDay().getDay()!==5){tst('Friday Challenge Jumme ko khulta hai');return}tab='f'}
+    if(a==='d'||a==='f')draw()};
+  if(meta.o===u&&!(C.mem||{})[u]){try{await join()}catch(e){}}
+  draw();
+}
+/* ---------- Manage Club (owner) ---------- */
+const clubLog=(rid,t)=>{try{DBr().ref('vr/club/'+rid+'/ops').push({t,ts:Date.now()}).catch(()=>{})}catch(e){}};
+function askYes(msg){return new Promise(res=>{const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:2147482400;background:#000b;display:grid;place-items:center;font-family:system-ui';
+  w.innerHTML='<div style="width:80%;max-width:340px;background:#e3fcf4;color:#25604c;border-radius:14px;padding:18px;text-align:center;font-weight:800">'+E(msg)+'<div style="display:flex;gap:10px;margin-top:16px"><button data-v="0" style="flex:1;padding:11px;border:0;border-radius:10px">Cancel</button><button data-v="1" style="flex:1;padding:11px;border:0;border-radius:10px;background:#2f9c7c;color:#fff">OK</button></div></div>';
+  w.onclick=e=>{const v=e.target.dataset.v;if(v){w.remove();res(v==='1')}};document.body.appendChild(w)})}
+async function clubSweep(rid,owner){
+  const C=(await DBr().ref('vr/club/'+rid).once('value')).val()||{};if(!(C.cfg||{}).auto)return;
+  const keys=[0,1,2,3,4].map(i=>{const d=cCyc();d.setDate(d.getDate()-7*i);return dKey(d)});
+  for(const [u,m] of Object.entries(C.mem||{})){
+    if(u===owner||!m.jt||Date.now()-m.jt<30*864e5||keys.some(k=>+((C.pts||{})[k]||{})[u]>0))continue;
+    await DBr().ref('vr/club/'+rid+'/mem/'+u).remove();clubLog(rid,'Inactive member hataya: '+(m.n||'Player'));
+  }
+}
+async function manageClub(){
+  if(!isOwner())return;const rid=R.id,db=DBr(),ref=db.ref('vr/club/'+rid);
+  let C={},view='',list=[];
+  const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:2147482150;background:linear-gradient(#124c46,#1f7a58,#175244);overflow:auto;padding:0 10px 30px;font-family:system-ui;color:#2f7560;font-weight:800';
+  const load=async()=>{C=(await ref.once('value')).val()||{}};
+  const row=(a,t,r)=>'<button data-a="'+a+'" style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:18px 14px;border:0;border-bottom:1px dashed #b5d8cc;background:#e3fcf4;color:inherit;font:inherit;text-align:left"><span>'+t+'</span><span>'+(r||'▸')+'</span></button>';
+  const sw=v=>'<b style="color:'+(v?'#1c9d5c':'#9ab')+'">'+(v?'ON':'OFF')+'</b>';
+  const box=h=>'<div style="border-radius:14px;overflow:hidden;margin-bottom:14px;background:#e3fcf4">'+h+'</div>';
+  const draw=()=>{const c=C.cfg||{};
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 6px;color:#9df0b8;font-size:1.3rem"><button data-a="back" style="background:none;border:0;color:inherit;font:inherit">'+(view?'‹':'')+'</button>'+(view||'Manage Club')+'<button data-a="x" aria-label="Close" style="background:none;border:0;color:inherit;font:inherit">✕</button></div>';
+    if(!view)h+=box(row('perm','Admin Permission')+row('fee','Membership Fee','💎 '+(+c.fee||0)+' ▸'))+box(row('auto','Auto Remove Inactive Members<br><small>30 din se koi club point nahi</small>',sw(c.auto))+row('rm','Remove Members')+row('ban','Room Entry Blocked List')+row('ops','Operation Records')+row('hide','Hide Membership Duration<br><small>Doosron ko member ke din nazar nahi aayenge</small>',sw(c.hide)));
+    else h+=box(list.map(x=>x.id?row('do:'+x.id,E(x.t),'<span style="color:#d0453c">'+(view==='Remove Members'?'Remove':'Unblock')+'</span>'):row('',E(x.t),' ')).join('')||row('','Abhi kuch nahi',' '));
+    w.innerHTML=h};
+  w.onclick=async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=C.cfg||{};if(!a)return;
+    try{
+      if(a==='x')return w.remove();
+      if(a==='back')view='';
+      if(a==='perm'){w.remove();return adminPerm()}
+      if(a==='fee')return uiPrompt('Membership fee 💎 (0 = free):',String(+c.fee||0),async v=>{if(v==null)return;const n=Math.floor(+v);if(!(n>=0&&n<=5000)){tst('0 se 5000 tak number likhein');return}try{await ref.child('cfg/fee').set(n);clubLog(rid,'Membership fee '+n+' 💎');await load();draw()}catch(x){tst('Save nahi hua (Rules check karein)')}});
+      if(a==='auto'||a==='hide'){const on=!c[a];if(on&&a==='auto'&&!await askYes('30 din se inactive members club se hata diye jayenge. ON karein?'))return;
+        await ref.child('cfg/'+a).set(on);clubLog(rid,(a==='auto'?'Auto remove ':'Hide duration ')+(on?'ON':'OFF'));if(a==='auto'&&on)await clubSweep(rid,R.meta.o);await load()}
+      if(a==='rm'){view='Remove Members';list=Object.entries(C.mem||{}).filter(([u])=>u!==R.meta.o).map(([u,m])=>({id:u,t:m.n||'Player'}))}
+      if(a==='ban'){view='Room Entry Blocked List';const B=(await db.ref('vr/ban/'+rid).once('value')).val()||{};list=Object.keys(B).map(u=>({id:u,t:((C.mem||{})[u]||{}).n||'Player '+u.slice(-6)}))}
+      if(a==='ops'){view='Operation Records';list=Object.values(C.ops||{}).reverse().slice(0,50).map(o=>({t:o.t+' • '+new Date(o.ts).toLocaleString()}))}
+      if(a.startsWith('do:')){const u=a.slice(3),rm=view==='Remove Members',it=list.find(x=>x.id===u);
+        if(!await askYes(it.t+(rm?' ko club se hatayein?':' ko unblock karein?')))return;
+        if(rm)await ref.child('mem/'+u).remove();else await db.ref('vr/ban/'+rid+'/'+u).remove();
+        clubLog(rid,(rm?'Member hataya: ':'Unblock kiya: ')+it.t);list=list.filter(x=>x.id!==u);await load()}
+      draw();
+    }catch(x){tst('Kaam nahi hua (Firebase Rules check karein)')}};
+  try{await load()}catch(e){tst('Club load nahi hua (Rules check karein)');return}
+  draw();document.body.appendChild(w);
+}
+async function clubJoin(rid){
+  const u=ME(),m=(R&&R.members[u])||{};
+  if(!(R&&R.meta.o===u)){
+    const fee=+(await DBr().ref('vr/club/'+rid+'/cfg/fee').once('value')).val()||0;
+    if(fee>0&&!(await DBr().ref('vr/club/'+rid+'/mem/'+u).once('value')).exists()){
+      if(!await askYes('Join fee '+fee+' 💎. Join karein?'))throw new Error('cancel');
+      if(!await spendGems(fee)){tst('Diamonds kam hain');throw new Error('gems')}
+    }
+  }
+  await DBr().ref('vr/club/'+rid+'/mem/'+u).update({n:myName(),a:m.a||'🙂',p:m.p||'',jt:Date.now()});
+  const j=LS.get(lk('vrJoin'));if(!j.includes(rid))LS.set(lk('vrJoin'),[rid].concat(j).slice(0,60));
+}
+function unjoinBox(rid,done){
+  const w=document.createElement('div');let pick=0;w.id='ujB';
+  w.style.cssText='position:fixed;inset:0;z-index:2147482200;background:#000b;display:grid;place-items:center;font-family:system-ui';
+  const opt=(n,t)=>'<button data-o="'+n+'" style="display:block;width:100%;padding:22px;margin-bottom:10px;border-radius:10px;font:800 1rem system-ui;color:#555;background:'+(pick===n?'#a9e8d2':'#d9ece6')+';border:2px solid '+(pick===n?'#2f9c7c':'transparent')+'">'+t+'</button>';
+  const draw=()=>{w.innerHTML='<div style="width:92%;max-width:420px;background:#43bd98;border-radius:18px;padding:5px"><div style="position:relative;text-align:center;color:#fff;font-weight:900;font-size:1.4rem;padding:14px">Joined<button data-o="x" aria-label="Close" style="position:absolute;right:10px;top:10px;background:none;border:0;color:#fff;font-size:1.5rem">✕</button></div><div style="background:#e3fcf4;border-radius:14px;padding:14px;text-align:center">'+opt(1,'Unjoin')+opt(2,'Unjoin &amp; Unfollow')+'<button data-o="ok"'+(pick?'':' disabled')+' style="margin:10px;padding:12px 44px;border:0;border-radius:12px;font:900 1.1rem system-ui;color:#fff;background:'+(pick?'#f5a800':'#aaa')+'">Confirm</button></div></div>'};
+  w.onclick=async e=>{const o=e.target.closest('[data-o]');if(!o)return;const v=o.dataset.o;
+    if(v==='x')return w.remove();
+    if(v!=='ok'){pick=+v;return draw()}
+    try{await DBr().ref('vr/club/'+rid+'/mem/'+ME()).remove()}catch(x){tst('Unjoin nahi hua (Rules check karein)');return}
+    LS.set(lk('vrJoin'),LS.get(lk('vrJoin')).filter(x=>x!==rid));
+    if(pick===2)LS.set(lk('vrFol'),LS.get(lk('vrFol')).filter(x=>x!==rid));
+    w.remove();done()};
+  draw();document.body.appendChild(w);
+}
+/* header ka club button: join ya level */
+setInterval(()=>{
+  if(!R||!root)return;const r=R,u=ME(),el=g('rmBadge');if(!el||!u)return;
+  if(!r.cbOn){r.cbOn=1;const db=DBr(),a=db.ref('vr/club/'+r.id+'/mem'),nm=db.ref('vr/club/'+r.id+'/name'),fn=s=>{r.clubName=s.val()},p=db.ref('vr/club/'+r.id+'/pts'),fa=s=>{r.clubMem=s.val()||{};r.isMem=!!r.clubMem[u]},fp=s=>{r.clubPts=s.val();r.myPts=myPts(r.clubPts,u)};nm.on('value',fn,()=>{});const cf=db.ref('vr/club/'+r.id+'/cfg'),fc=s=>{r.clubCfg=s.val()||{}};cf.on('value',fc,()=>{});r.refs.push([cf,'value',fc]);if(r.meta.o===u)clubSweep(r.id,u).catch(()=>{});r.refs.push([nm,'value',fn]);
+    a.on('value',fa,()=>{});p.on('value',fp,()=>{});r.refs.push([a,'value',fa],[p,'value',fp])}
+  const s=r.isMem||r.meta.o===u?'m'+myLvl(r.myPts||0):'j';
+  if(el.dataset.s!==s){el.dataset.s=s;el.style.padding='0';el.innerHTML=s==='j'?PLUSI:DIAI(s.slice(1))}
+},700);
+/* ---------- login par pehle se loading ---------- */
+let preFor='';const preRefs=[];
+setInterval(()=>{
+  const u=ME(),db=DBr();if(!u||!db||preFor===u)return;preFor=u;
+  preRefs.splice(0).forEach(([r,f])=>r.off('value',f));
+  const paths=['vr/rooms','vr/members','config/ice','config/roomBlock','ludo/posts','users/'+u];let left=paths.length;
+  paths.forEach(p=>{let first=true;const r=p==='ludo/posts'?db.ref(p).orderByKey().limitToLast(40):db.ref(p);
+    const done=()=>{if(first){first=false;if(!--left)window.__preReady=true}};
+    const f=s=>{if(p==='vr/rooms'&&!Object.keys(rooms).length)rooms=s.val()||{};done()};
+    r.on('value',f,done);preRefs.push([r,f])});
+},200);
+/* ---------- Room Rank ---------- */
+function rankList(gifts,recv,ms){const t={},from=Date.now()-ms;
+  const add=(u,n,a,v)=>{const x=t[u]||(t[u]={u,v:0});x.n=n;x.a=a;x.v+=v};
+  Object.values(gifts||{}).forEach(x=>{if(!(x.ts>=from))return;const to=Object.entries(x.to||{});
+    if(recv)to.forEach(([u,m])=>add(u,m.n,m.a,+x.e||0));else add(x.f,x.fn,x.fa,(+x.e||0)*to.length)});
+  return Object.values(t).sort((a,b)=>b.v-a.v)}
+const DAY1=864e5;
+function roomRank(){
+  if(!R)return;const rid=R.id;let tab=0,per=1,view='';
+  const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:2147482150;background:#0009;display:flex;flex-direction:column;justify-content:flex-end;font-family:system-ui;color:#fff';
+  const btn=(a,t,on,s)=>'<button data-a="'+a+'" style="background:'+(on?'#17486c':'none')+';border:0;color:'+(on?'#fff':'#4f97d6')+';font:800 1rem system-ui;padding:14px;'+(s||'')+'">'+t+'</button>';
+  const row=(n,x)=>'<div style="display:flex;align-items:center;gap:12px;padding:10px 14px"><b style="width:26px">'+n+'</b><span style="font-size:1.8rem">'+E(x.a||'🙂')+'</span><b style="flex:1">'+E(x.n||'Player')+'</b><b style="color:#4fe0e8">💎 '+x.v+'</b></div>';
+  const rules=()=>'<div style="background:#e3fcf4;color:#5f7f74;border-radius:12px;margin:10px;padding:14px;line-height:1.5;font-weight:600"><h3 style="color:#1f7d5c">Rules</h3><p>1. Players are ranked by the total diamond value of the gifts they '+(tab?'receive':'send')+' in this room. There is one list for the last 24 hours and one for the last 7 days.</p><p>2. The room owner chooses how many players each list shows: 10, 20 or 30.</p><p>3. Both lists use the latest gifts each time you open them.</p>'+
+    '<h3 style="color:#1f7d5c">Ranking Rewards</h3><p>Top 30 '+(tab?'receivers do not get a list icon.':'senders get a Contribution List Icon, shown by their photo while they are on a mic seat.')+'</p>'+(tab?'':'<p>⭐ Blue icon: last 24 hours list<br>🌙 Orange icon: last 7 days list</p><p>Tip: If you earn both icons, only the 7 days icon is shown.</p>')+'</div>';
+  const draw=()=>{const c=R.rankCfg||{},max=c.max||30;if(c.hide)tab=0;
+    const all=rankList(R.gifts,tab,per*DAY1),list=all.slice(0,max),i=all.findIndex(x=>x.u===ME()),me=(R.members[ME()]||{});
+    let body;
+    if(view==='rules')body=rules();
+    else if(view==='set')body='<div style="background:#e3fcf4;color:#444;border-radius:12px;margin:10px;padding:14px;font-weight:800"><h3 style="text-align:center">Ranking Settings</h3><p style="display:flex;justify-content:space-between;align-items:center"><span>Hide Attraction Ranking<br><small>Applies to Everyone</small></span><button data-a="hide" style="padding:10px 18px;border:0;border-radius:20px;color:#fff;background:'+(c.hide?'#2f9c7c':'#9ab')+'">'+(c.hide?'ON':'OFF')+'</button></p><p style="display:flex;justify-content:space-between;align-items:center"><span>Maximum Number of Ranked Users</span><button data-a="max" style="border:0;background:none;color:#1fb58a;font:900 1.2rem system-ui">'+max+' ▸</button></p></div>';
+    else body='<div style="display:flex;justify-content:space-around">'+btn('d1','Last 24 Hours',0,per===1?'color:#fff;border-bottom:3px solid #fff':'')+btn('d7','Last 7 Days',0,per===7?'color:#fff;border-bottom:3px solid #fff':'')+'</div><div style="display:flex;align-items:center;padding:8px 14px;color:#8fb0c8;font-weight:700">'+(tab?'':'🏆 '+all.reduce((s,x)=>s+x.v,0))+'<span style="flex:1;text-align:center">Update Time: '+new Date().toTimeString().slice(0,5)+'</span>'+btn('rules','❔',0,'padding:0')+'</div>'+(list.map((x,n)=>row(n+1,x)).join('')||'<div style="text-align:center;margin-top:18vh;color:#8fb0c8;font-weight:800"><div style="font-size:4rem">👑</div>No gifts have been sent</div>');
+    w.innerHTML='<div style="height:80%;display:flex;flex-direction:column;background:#0f1d27"><div style="display:flex;align-items:center;justify-content:space-between;background:#10243a">'+(view?btn('back','‹'):isOwner()?btn('set','⚙️'):'<span style="width:48px"></span>')+btn('t0','Contribution',!tab)+(c.hide?'':btn('t1','Attraction',tab))+btn('x','✕')+'</div><div style="flex:1;overflow:auto">'+body+'</div>'+
+      (view?'':'<div style="background:#17486c">'+row(i<0||i>=max?'-':i+1,{a:me.a,n:myName(),v:i<0?0:all[i].v})+'</div>')+'</div>'};
+  w.onclick=async e=>{if(e.target===w)return w.remove();const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=R.rankCfg||{};
+    if(a==='x')return w.remove();
+    if(a==='back')view='';if(a==='set'||a==='rules')view=a;if(a==='t0')tab=0;if(a==='t1')tab=1;if(a==='d1')per=1;if(a==='d7')per=7;
+    if(a==='hide'||a==='max'){const k=a,v=a==='hide'?!c.hide:({10:20,20:30,30:10})[c.max||30];
+      try{await DBr().ref('vr/rank/'+rid+'/'+k).set(v);R.rankCfg=Object.assign({},R.rankCfg,{[k]:v})}catch(x){tst('Save nahi hua (Rules check karein)')}}
+    draw()};
+  draw();document.body.appendChild(w);
+}
+/* trophy ka total aur seat par rank icon */
+setInterval(()=>{
+  if(!R||!root)return;const r=R;
+  if(!r.rkOn){r.rkOn=1;const db=DBr(),q=db.ref('vr/gifts/'+r.id).orderByChild('ts').startAt(Date.now()-7*DAY1),c=db.ref('vr/rank/'+r.id),fq=s=>{r.gifts=s.val()||{}},fc=s=>{r.rankCfg=s.val()||{}};
+    q.on('value',fq,()=>{});c.on('value',fc,()=>{});r.refs.push([q,'value',fq],[c,'value',fc])}
+  const d=rankList(r.gifts,0,DAY1),wk=rankList(r.gifts,0,7*DAY1),tot=root.querySelector('#rmTr b');
+  if(tot)tot.textContent=d.reduce((s,x)=>s+x.v,0);
+  root.querySelectorAll('.rSeat[data-u]').forEach(el=>{
+    const at=l=>l.slice(0,30).findIndex(x=>x.u===el.dataset.u)+1,n7=at(wk),n1=at(d),txt=n7?'🌙'+n7:n1?'⭐'+n1:'';
+    let p=el.querySelector('.rkI');if(!txt){if(p)p.remove();return}
+    if(!p){p=document.createElement('i');p.className='rkI';el.style.position='relative';el.appendChild(p)}
+    p.style.cssText='position:absolute;top:0;right:0;z-index:2;font:900 10px system-ui;font-style:normal;color:#fff;border-radius:10px;padding:2px 5px;background:'+(n7?'#e8890c':'#1e7fe0');
+    if(p.textContent!==txt)p.textContent=txt});
+},1000);
 /* ---------- Room Level ---------- */
 const need=l=>1000+l*l*100,dayMax=l=>l<40?150000:Math.min(330000,150000+(Math.floor(l/10)-3)*30000);
 function lvOf(x){let l=0;x=+x||0;while(l<100&&x>=need(l)){x-=need(l);l++}return{l,x,n:need(l)}}
@@ -8450,8 +8641,6 @@ setInterval(()=>{
   if(!R||!root)return;const r=R;
   if(!r.lvOn){r.lvOn=1;const ref=DBr().ref('vr/level/'+r.id+'/xp'),fn=s=>{r.xp=+s.val()||0};ref.on('value',fn,()=>{});r.refs.push([ref,'value',fn])}
   const L=lvOf(r.xp),el=g('rmLv');if(el){if(el.textContent!==String(L.l))el.textContent=L.l;el.style.background=lvCol(L.l);const h=el.parentNode;h.onclick=e=>{e.stopPropagation();lvPanel()}}
-  const body=root.querySelector('.rvInfo .ipBody');
-  if(body&&body.textContent.includes('Announcement')&&!body.querySelector('.lvRow')){lvCss();const b=document.createElement('button');b.className='lvRow';b.innerHTML='Room Level '+shield(L.l,30)+bar(L.x,L.n)+'<small>'+L.x+'/'+L.n+'</small> ▸';b.onclick=lvPanel;body.insertBefore(b,body.children[1]||null)}
 },700);
 const isOwner=()=>R&&R.meta.o===ME();
 const isAdmin=()=>R&&(isOwner()||(R.meta.adm&&R.meta.adm[ME()]));
@@ -8545,7 +8734,7 @@ async function takeSeat0(i){
   let stream=null;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){tst('🎤 Mic available nahi (https link / browser). Seat par baith gaye, mute mode mein')}
   else{
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false})}
     catch(e){stream=null;const n=e&&e.name;tst(n==='NotAllowedError'||n==='SecurityError'?'🎤 Mic permission allow karein (Settings > Apps > Microphone). Abhi mute mode mein baithe hain':n==='NotFoundError'?'🎤 Is phone mein mic nahi mila. Mute mode mein baithe hain':'🎤 Mic start nahi hua ('+(n||'error')+'). Mute mode mein baithe hain')}
   }
   if(!R){if(stream)stream.getTracks().forEach(t=>t.stop());return}
@@ -8582,7 +8771,7 @@ async function reMic(){
   const r0=R;if(!r0||r0.reMicBusy)return;r0.reMicBusy=1;
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){tst('🎤 Mic available nahi');return}
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});
     if(R!==r0||R.seat<0){st.getTracks().forEach(t=>t.stop());return}
     R.stream=st;R.track=st.getAudioTracks()[0];R.muted=false;R.track.enabled=!R.hm;
     attachTrackAll();startMeter();updBar();
@@ -8632,7 +8821,9 @@ function reconcile(){
   Object.keys(R.members).forEach(u=>{if(want(u)&&!R.pcs[u]&&me<u)mkPeer(u,true)});
   Object.keys(R.pcs).forEach(u=>{if(!R.members[u]||!want(u))closePeer(u,R)});
 }
-function sendSig(to,o){o.f=ME();o.ts=Date.now();DBr().ref('vr/sig/'+R.id+'/'+to).push(o).catch(()=>{})}
+/* awaaz: mono, kharab internet par packet recovery, khamoshi mein data bachat */
+function tuneSdp(s){return s.replace(/a=fmtp:(\d+) ([^\r\n]*minptime[^\r\n]*)/g,(m,pt,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.trim().split('=');if(k)o[k]=v});Object.assign(o,{useinbandfec:1,usedtx:1,stereo:0,maxaveragebitrate:32000});return 'a=fmtp:'+pt+' '+Object.entries(o).map(x=>x.join('=')).join(';')})}
+function sendSig(to,o){if(o.sdp)o.sdp=tuneSdp(o.sdp);o.f=ME();o.ts=Date.now();DBr().ref('vr/sig/'+R.id+'/'+to).push(o).catch(()=>{})}
 function mkPeer(uid,init){
   const pc=new RTCPeerConnection({iceServers:R.ice});
   const P={pc,uid,q:[],rd:false,sid:init?Date.now().toString(36)+Math.random().toString(36).slice(2,5):'',tr:null,tries:0};
@@ -8640,8 +8831,9 @@ function mkPeer(uid,init){
   pc.onicecandidate=e=>{if(e.candidate&&R===r&&r.pcs[uid]===P)sendSig(uid,{t:'ice',sid:P.sid,c:JSON.stringify(e.candidate)})};
   pc.ontrack=e=>{playRemote(uid,(e.streams&&e.streams[0])||new MediaStream([e.track]))};
   pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==='connected')P.tries=0;
     if((pc.connectionState==='failed'||pc.connectionState==='disconnected')&&R===r&&r.pcs[uid]===P){
-      setTimeout(()=>{if(R===r&&r.pcs[uid]===P&&(pc.connectionState==='failed'||pc.connectionState==='disconnected')&&P.tries<3){P.tries++;const t=P.tries;closePeer(uid,r);if(want(uid)&&ME()<uid){mkPeer(uid,true).tries=t}}},2500);
+      setTimeout(()=>{if(R===r&&r.pcs[uid]===P&&(pc.connectionState==='failed'||pc.connectionState==='disconnected')&&P.tries<5&&ME()<uid){P.tries++;const t=P.tries;closePeer(uid,r);if(want(uid)&&ME()<uid){mkPeer(uid,true).tries=t}}},2500);
     }
   };
   if(init){
@@ -8696,8 +8888,21 @@ function playRemote(uid,stream){
 
 /* ---------- chat / reactions ---------- */
 function sysMsg(t){try{DBr().ref('vr/chat/'+R.id).push({k:'s',u:ME(),t,ts:TS()})}catch(e){}}
+/* entry: chat mein line ke bajaye upar banner */
+const entQ=[];let entBusy=0;
+function entryShow(){
+  if(entBusy||!entQ.length||!R||!root)return;entBusy=1;
+  const d=document.createElement('div');d.textContent=entQ.shift()+' entered the room';
+  d.style.cssText='position:absolute;left:8px;top:47%;z-index:8;max-width:85%;box-sizing:border-box;padding:11px 34px 11px 20px;border-radius:30px;background:linear-gradient(90deg,#9b1fae,#7a1f8f 65%,#7a1f8f00);color:#fff;font:800 15px system-ui;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none';
+  root.appendChild(d);
+  const end=()=>{d.remove();entBusy=0;entryShow()};
+  if(!d.animate){setTimeout(end,2800);return}
+  d.animate([{transform:'translateX(-110%)',opacity:0},{transform:'none',opacity:1,offset:.12},{transform:'none',opacity:1,offset:.86},{transform:'translateX(-30%)',opacity:0}],{duration:2800,easing:'ease-out'}).onfinish=end;
+}
 function onChat(v){
   if(!v||!R)return;
+  const ent=v.k==='s'&&/^(.*) aa gaya 👋$/.exec(String(v.t||''));
+  if(ent){if(Date.now()-(v.ts||0)<15000&&entQ.length<5){entQ.push(ent[1]);setTimeout(entryShow,300)}return}
   if(v.k==='r'){if(R.live){if(typeof v.e==='string'&&v.e.slice(0,2)==='x:'){if(v.u!==ME())xRx(v.u,v.e)}else floatRx(v.e)}return}
   (R.hist=R.hist||[]).push(v);if(R.hist.length>80)R.hist.shift();
   const box=g('vrChat');if(box)addMsg(box,v);
@@ -8864,9 +9069,9 @@ function showRoom(){
   g('rmEm').onclick=giftPanel;
   g('rmDf').onclick=toggleDeaf;
   g('rmMic').onclick=toggleMute;g('rmFace').onclick=emojiSheet;
-  g('rmBadge').onclick=e=>{e.stopPropagation();clubPanel()};g('rmMem').onclick=()=>infoPanel('m');{const hs=root.querySelector('.rvHost');if(hs){hs.style.cursor='pointer';hs.onclick=()=>infoPanel('p')}}
+  g('rmBadge').onclick=e=>{e.stopPropagation();clubOpen()};g('rmMem').onclick=()=>infoPanel('m');{const hs=root.querySelector('.rvHost');if(hs){hs.style.cursor='pointer';hs.onclick=()=>infoPanel('p')}}
   g('rmGame').onclick=funCenter;
-  g('rmTr').onclick=()=>tst('🏆 Room rank jald aa raha hai');
+  g('rmTr').onclick=roomRank;
   g('rmClap').onclick=()=>{if(!isAdmin()){tst('Video sirf owner ya admin chala sakta hai');return}window.__askVideo(root,(id,v)=>{const i=g('vrIn');i.value=v;sendChat()})};
   vidTab();vidShow();
   g('rmInc').onclick=()=>tst('⭐ Incentives jald aa rahe hain');
@@ -8975,9 +9180,10 @@ function infoPanel(tab){
   function memList(){
     const L=bg.querySelector('#ipMl');if(!L)return;
     const s=q.trim().toLowerCase();
-    const a=memArr().filter(x=>!s||String(x.m.n||'').toLowerCase().includes(s)||String(x.m.p||'').includes(s)||x.u.toLowerCase().includes(s));
-    L.innerHTML=a.length?a.map(x=>'<div class="ipMr" data-u="'+E(x.u)+'"><div class="ipMa">'+E(x.m.a||'🙂')+'</div><div class="ipMt"><div class="ipMn"><b>'+E(x.m.n||'Player')+'</b>'+SHD(Math.max(1,x.m.lv||1))+'</div><small>Joined for '+days(x.m)+' day(s)</small></div><button class="ipMf" aria-label="Profile">'+FRI+'</button></div>').join(''):'<div class="ipNo">Koi member nahi mila</div>';
-    L.querySelectorAll('.ipMr').forEach(r=>r.onclick=()=>userSheet(r.dataset.u));
+    const cm=R.clubMem||{},all=Object.keys(cm).map(u=>({u,m:Object.assign({},cm[u],R.members[u])})).map(x=>{if((cm[x.u]||{}).jt)x.m.jt=cm[x.u].jt;return x}).sort((a,b)=>(b.u===R.meta.o)-(a.u===R.meta.o)||(a.m.jt||0)-(b.m.jt||0));
+    const a=all.filter(x=>!s||String(x.m.n||'').toLowerCase().includes(s)||String(x.m.p||'').includes(s)||x.u.toLowerCase().includes(s));
+    L.innerHTML=a.length?a.map(x=>'<div class="ipMr" data-u="'+E(x.u)+'"><div class="ipMa">'+E(x.m.a||'🙂')+'</div><div class="ipMt"><div class="ipMn"><b>'+E(x.m.n||'Player')+'</b>'+SHD(Math.max(1,x.m.lv||1))+'<i style="display:inline-block;width:22px;height:22px">'+DIAI(myLvl(myPts(R.clubPts,x.u)))+'</i></div>'+((R.clubCfg||{}).hide&&!isOwner()?'':'<small>Joined for '+days(x.m)+' day(s)</small>')+'</div><button class="ipMf" aria-label="Profile">'+FRI+'</button></div>').join(''):'<div class="ipNo">Koi member nahi mila</div>';
+    L.querySelectorAll('.ipMr').forEach(r=>r.onclick=()=>R.members[r.dataset.u]?userSheet(r.dataset.u):tst('Ye member abhi room mein nahi hai'));
   }
   function draw(){
     tabsEl.innerHTML=[['p','Profile'],['m','Members'],['o','Moments']].map(t=>'<button data-t="'+t[0]+'"'+(cur===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'<button class="ipX" aria-label="Close">'+XI+'</button>';
@@ -8988,23 +9194,26 @@ function infoPanel(tab){
       body.innerHTML=
        '<div class="ipc ipTop"><div class="ipL"><div class="ipId"><span>ID: '+E(rid)+'</span><button id="ipCp" aria-label="Copy ID">'+COPY+'</button></div><div class="ipAv"><span>'+rAv(R.meta)+'</span><i class="ipEd" id="ipEd">✏️</i></div></div>'+
        '<div class="ipR"><div class="ipNm" id="ipNm"><span class="ipFl">'+FLAG+'</span><b>'+E(nm)+'</b>'+TRI+'</div><div class="ipLg" id="ipLg"><span class="ipPill">English</span>'+TRI+'</div></div></div>'+
-       '<div class="ipc ipRow" id="ipLv"><b>Room Level</b><div class="ipLvB">'+SHD(0)+'<span>0/10000</span></div>'+TRI+'</div>'+
+       '<div class="ipc ipRow" id="ipLv"><b>Room Level</b><div class="ipLvB">'+SHD(lvOf(R.xp).l)+'<span>'+lvOf(R.xp).x+'/'+lvOf(R.xp).n+'</span></div>'+TRI+'</div>'+
        '<div class="ipc ipAn" id="ipAn"><div class="ipH"><b>Announcement</b>'+TRI+'</div><p>'+(an?E(an):'Add your room announcement here.')+'</p></div>'+
-       '<div class="ipc ipClub"><b>Member Club</b><div class="ipCl3"><div><span>Member</span><b>'+Object.keys(R.members).length+'</b></div><div><span>Club Name</span><b>Club</b></div><div><span>Club Tier</span><b>No Data</b></div></div></div>';
+       '<div class="ipc ipClub"><b>Member Club</b><div class="ipCl3"><div><span>Member</span><b>'+Object.keys(R.clubMem||{}).length+'</b></div><div><span>Club Name</span><b>'+E(R.clubName||R.meta.n||'Club')+'</b></div><div><span>Club Tier</span><b>No Data</b></div></div></div>'+(R.meta.o===ME()?'':'<button id="ipJn" style="display:block;margin:28px auto 8px;padding:13px 46px;border:0;border-radius:30px;background:linear-gradient(#3b82e0,#1d55a8);color:#fff;font:900 1.05rem system-ui">👤+ '+((R.clubMem||{})[ME()]?'Joined':'Join')+'</button>');
+      const jn=body.querySelector('#ipJn');if(jn)jn.onclick=async()=>{const u=ME(),redo=()=>{if(cur==='p')draw()};
+        if((R.clubMem||{})[u])return unjoinBox(rid,()=>{if(R.clubMem)delete R.clubMem[u];R.isMem=false;redo()});
+        try{await clubJoin(rid);R.isMem=true;R.clubMem=Object.assign({},R.clubMem,{[u]:{n:myName(),jt:Date.now()}});redo()}catch(x){tst('Join nahi hua (Rules check karein)')}};
       body.querySelector('#ipCp').onclick=()=>{try{navigator.clipboard.writeText(rid)}catch(e){}tst('ID copy ho gayi')};
       body.querySelector('#ipEd').onclick=()=>{if(isOwner())pickRoomDp(()=>{if(cur==='p')draw()});else tst('Room DP sirf room owner badal sakta hai')};
       body.querySelector('#ipNm').onclick=()=>{if(isOwner()){bg.remove();editRoom()}else tst('Room ka naam sirf owner badal sakta hai')};
       body.querySelector('#ipLg').onclick=()=>tst('Room language: English');
-      body.querySelector('#ipLv').onclick=()=>tst('🏅 Room Level jald aa raha hai');
+      body.querySelector('#ipLv').onclick=()=>lvPanel();
       body.querySelector('#ipAn').onclick=()=>{
         if(!canDo('notice')){tst('Announcement sirf owner/admin badal sakta hai');return}
         uiPrompt('Announcement (max 90 harf):',R.meta.an||'',v=>{if(v!=null){if(BADW.test(v)){tst('Theek zabaan use karein');return}DBr().ref('vr/rooms/'+R.id+'/an').set(v.slice(0,90)).then(()=>{R.meta.an=v.slice(0,90);if(cur==='p')draw()})}})};
     }else if(cur==='m'){
       body.innerHTML=
-       '<div class="ipMh"><div><b>Members:</b> <span>'+Object.keys(R.members).length+'/'+MAXM+'</span><button class="ipQ" id="ipQ" aria-label="Help">?</button></div><button class="ipMg" id="ipMg" aria-label="Admin">'+MG+'</button></div>'+
+       '<div class="ipMh"><div><b>Members:</b> <span>'+Object.keys(R.clubMem||{}).length+'/'+MAXM+'</span><button class="ipQ" id="ipQ" aria-label="Help">?</button></div><button class="ipMg" id="ipMg" aria-label="Admin">'+MG+'</button></div>'+
        '<div class="ipSr"><input id="ipSi" placeholder="Search by ID" autocomplete="off" value="'+E(q)+'"><button id="ipSb" aria-label="Search">'+SRCH+'</button></div><div id="ipMl"></div>';
       body.querySelector('#ipQ').onclick=()=>tst('Is room mein max '+MAXM+' members ja sakte hain');
-      body.querySelector('#ipMg').onclick=()=>{if(isOwner()){bg.remove();adminPerm()}else tst('Admin Permission sirf room owner badal sakta hai')};
+      body.querySelector('#ipMg').onclick=()=>{if(isOwner()){bg.remove();manageClub()}else tst('Manage Club sirf room owner ke liye hai')};
       const si=body.querySelector('#ipSi');
       si.oninput=()=>{q=si.value;memList()};
       body.querySelector('#ipSb').onclick=()=>{q=si.value;memList()};
@@ -9139,6 +9348,8 @@ function giftPanel(ctx){
       else{if((S.coins||0)>=total){S.coins-=total;save();try{homeStats()}catch(e){}ok=true}else tst('🪙 Coins kam hain ('+total+' chahiye)')}
     }catch(e){tst('Gift nahi gaya')}
     if(ok&&RR&&!ctx)lvAdd(RR.id,gf.t==='g'?'dg':'gc',total);
+    if(ok&&RR&&!ctx&&gf.t==='g'){const to={};recs.forEach(u=>{const m=RR.members[u]||{};to[u]={n:m.n||'Player',a:m.a||'🙂'}});
+      DBr().ref('vr/gifts/'+RR.id).push({f:ME(),fn:myName(),fa:(RR.members[ME()]||{}).a||'🙂',to,e:total/recs.length,ts:TS()}).catch(()=>tst('Rank save nahi hua (Rules check karein)'))}
     if(ok&&RR&&!ctx)clubAdd(RR.id,gf.t==='g'?'dg':'gg',gf.t==='g'?total:qty*recs.length);
     if(ok&&RR&&ctx){ctx.onSend(gf,qty,recs.map(u=>RR.members[u]));tst('🎁 '+gf.n+' ×'+qty+' bhej diya')}
     else if(ok&&RR){
@@ -9671,7 +9882,7 @@ function roomMenu(){
   on('mnDb',()=>{closePanel();try{openDailyRew()}catch(e){tst('Daily Bonus khul nahi saka')}});
   on('mnRs',()=>{closePanel();try{openShop()}catch(e){tst('Shop khul nahi saka')}});
   on('mnSt',()=>{if(own)editRoom();else tst('Room settings sirf owner badal sakta hai')});
-  on('mnMsg',()=>{closePanel();try{openSocial();try{tab('m')}catch(e){}}catch(e){tst('Messages khul nahi sake')}});
+  on('mnMsg',()=>{closePanel();try{openSocial('m')}catch(e){tst('Messages khul nahi sake')}});
   on('mnEr',()=>{let c=0;try{c=S.coins||0}catch(e){}tst('💰 Aapke coins: '+c)});
   on('mnRf',shareSheet);
   on('mnLs',leaveSeat);
@@ -9709,7 +9920,7 @@ function userSheet(u){
     on('uMute',()=>db.ref('vr/members/'+id+'/'+u+'/hm').set(m.hm?0:1));
     on('uDown',()=>{db.ref('vr/members/'+id+'/'+u+'/s').set(-1);db.ref('vr/seats/'+id+'/'+m.s).remove()});
     on('uKick',()=>db.ref('vr/kick/'+id+'/'+u).set(Date.now()));
-    on('uBan',()=>{db.ref('vr/ban/'+id+'/'+u).set(true);db.ref('vr/kick/'+id+'/'+u).set(Date.now())});
+    on('uBan',()=>{clubLog(id,'Block kiya: '+(m.n||'Player'));db.ref('vr/ban/'+id+'/'+u).set(true);db.ref('vr/kick/'+id+'/'+u).set(Date.now())});
     on('uAdm',()=>{if(!isAd&&Object.values(R.meta.adm||{}).filter(Boolean).length>=5){tst('Room mein sirf 5 admin ho sakte hain');return}db.ref('vr/rooms/'+id+'/adm/'+u).set(isAd?null:true)});
     on('uRep',()=>report(u,'user'));
   });
