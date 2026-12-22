@@ -50,6 +50,10 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
+      - name: App icon lagao
+        run: |
+          unzip -o ./*icon*.zip 'res/*' -d android/app/src/main/
+
       - name: Native back button handler
         run: |
           cat > android/app/src/main/java/com/ludo123/app/MainActivity.java << 'JAVA'
