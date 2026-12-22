@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <script id="buildGuard">
-(function(){var B='20261222t';try{var old=localStorage.getItem('123build');if(old===B)return;localStorage.setItem('123build',B);
+(function(){var B='20261223a';try{var old=localStorage.getItem('123build');if(old===B)return;localStorage.setItem('123build',B);
 if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
 navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;
 return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0}).then(function(){try{if(!sessionStorage.getItem('123rl')){sessionStorage.setItem('123rl','1');location.reload()}}catch(e){}})}).catch(function(){})}catch(e){}})();
@@ -1206,7 +1206,7 @@ html body #msu .hot .hin{animation:hotIn 1.1s ease-in-out infinite}
  <div class="tabs"><button id="shTc" class="on">🪙 Coins</button><button id="shTg">💎 Diamonds</button><button id="shTo">📋 Mere Orders</button></div><div id="shl"></div></div></div>
 <div class="ov" id="pay" style="z-index:7"><div class="card" id="payc"></div></div>
 <div class="ov" id="own"><div class="shw"><div class="evh">🛡 Owner Panel<button class="spx" id="owx" aria-label="Band">✖</button></div>
- <div class="tabs"><button id="owO" class="on">📥 Orders</button><button id="owG">🎁 Do</button><button id="owP">👥 Players</button><button id="owM">💬 Chat</button><button id="owC">💳 Payment</button><button id="owK">🏷 Prices</button><button id="owL">🔗 Links</button><button id="owS">🛟 Support</button><button id="owU">🎁 Gifts</button><button id="owT">🎨 Theme</button><button id="owR">🚫 Rooms</button></div><div id="owb"></div>
+ <div class="tabs"><button id="owO" class="on">📥 Orders</button><button id="owG">🎁 Do</button><button id="owP">👥 Players</button><button id="owM">💬 Chat</button><button id="owC">💳 Payment</button><button id="owK">🏷 Prices</button><button id="owL">🔗 Links</button><button id="owS">🛟 Support</button><button id="owU">🎁 Gifts</button><button id="owT">🎨 Theme</button><button id="owR">🚫 Rooms</button><button id="owZ">🚩 Reports</button></div><div id="owb"></div>
  <button class="b s" id="owOld" style="width:100%;margin-top:14px">⚙ Game settings (purana admin)</button></div></div>
 <div class="ov" id="lgo" style="z-index:8"><div class="card" style="align-items:center;text-align:center"><div class="lgIc">☁️</div><h2 style="margin:0">Login / Sign up</h2><p style="margin:0;font-size:.9rem">Account banayein taake coins aur diamonds phone badalne par bhi safe rahein.</p><input id="lgE" type="email" placeholder="Email" autocomplete="email"><input id="lgP" type="password" placeholder="Password (kam az kam 6 harf)" autocomplete="current-password"><div style="display:flex;gap:8px;width:100%"><button class="gb y" id="lgIn" style="flex:1">Login</button><button class="gb" id="lgUp" style="flex:1">Sign up</button></div><button id="lgFp" style="background:none;border:0;color:#ffe17a;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 6px">Password bhool gaye? (Reset Email)</button><div id="lgMsg" style="font-size:.8rem;min-height:1em;color:#9ff7c8;line-height:1.35"></div><button class="b s" id="lgG" style="width:100%">🔐 Google se Login</button><button class="b s" id="lgS" style="width:100%">Guest ke taur par khelein</button></div></div>
 <style>
@@ -1273,12 +1273,14 @@ html body #msu .hot .hin{animation:hotIn 1.1s ease-in-out infinite}
 </g></svg></div>
  <div class="wb">
   <div class="wr"><span class="rec" data-k="google">Recent</span><button class="wbtn wg" id="lgwG"><span class="ic"><i class="gc"><svg width="54" height="54" viewBox="0 0 48 48"><path fill="#ea4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285f4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#fbbc05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/><path fill="#34a853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.6-5.9c-2.1 1.4-4.8 2.3-7.6 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg></i></span><span class="tx">Login with Google</span></button></div>
+  <div class="wr"><span class="rec" data-k="facebook">Recent</span><button class="wbtn wf" id="lgwF" style="background:linear-gradient(#5b7bd5,#3b5998);color:#fff"><span class="ic"><svg width="38" height="38" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#fff"/><path fill="#1877f2" d="M27 47V30h6l1-7h-7v-4c0-3 1-4 4-4h3V9h-5c-6 0-9 3-9 9v5h-6v7h6v17z"/></svg></span><span class="tx">Login with Facebook</span></button></div>
   <div class="wr"><span class="rec" data-k="guest">Recent</span><button class="wbtn wy" id="lgwGu"><span class="ic"><svg class="gp" width="92" height="64" viewBox="0 0 64 44"><path fill="#fff" d="M16 2h32c8 0 12 6 14 18l1 14c1 6-3 10-8 10-4 0-6-3-9-8H18c-3 5-5 8-9 8-5 0-9-4-8-10l1-14C4 8 8 2 16 2z"/><path fill="#4259be" d="M14 15h4v-4h4v4h4v4h-4v4h-4v-4h-4z"/><circle cx="43" cy="16" r="3.4" fill="#4259be"/><circle cx="51" cy="23" r="3.4" fill="#4259be"/></svg></span><span class="tx">Play as Guest</span></button></div>
   <div class="wm" id="lgwMsg"></div>
  </div>
  <div class="wic"><button id="lgwE"><span class="rec" data-k="email" style="right:-14px;top:-12px">Recent</span><span class="sq"><svg width="40" height="32" viewBox="0 0 70 56"><rect x="3" y="4" width="64" height="48" rx="11" fill="#fff"/><path d="M13 19L35 36L57 19" fill="none" stroke="#f08a38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Email</button></div>
  <label class="wt"><input type="checkbox" id="lgwTc" checked><span id="lgwTcT">By continuing, you agree to 123 Ludo's <a id="lgwT">Terms of Service</a> and <a id="lgwP">Privacy Policy</a></span></label>
 </div>
+<style>#lgw .wl{flex-shrink:1;min-height:0}#lgw .wl svg{max-height:24vh;max-width:100%}#lgw .wb{flex-shrink:0;gap:12px}</style>
 <script id="bootSplashJs">
 (function(){
   try{
@@ -1686,11 +1688,8 @@ const LV_REW=(()=>{
   return m;
 })();
 /* diamonds app khud users/{uid}/gems mein jorti hai */
-function addGems(n){
-  if(!n||typeof fUser==='undefined'||!fUser)return Promise.resolve(false);
-  const fail=()=>{toast('💎 Save nahi hua (internet ya Firebase Rules check karein)');return false};
-  try{return getDb().ref('users/'+fUser.uid+'/gems').transaction(c=>Math.max(0,(+c||0)+n)).then(r=>r.committed||fail(),fail)}catch(e){return Promise.resolve(fail())}
-}
+/* diamonds sirf owner panel se barhte hain */
+function addGems(n){return Promise.resolve(false)}
 function claimGems(a,x){
   x=x||{};
   if(typeof fUser==='undefined'||!fUser){toast('Diamonds reward ke liye login karein');return}
@@ -2049,7 +2048,7 @@ function fin(i,q,cap){
   try{magicFx(p,i)}catch(e){}
   phase='wait';update();
   if(variant==='quick'?pos[p].some(v=>v===56):pos[p].every(v=>v===56)){
-    if(coinGame()){dtGame(p);S.games++;if(human.includes(p)){S.wins++;S.coins+=stake*2;try{lgAdd(stake)}catch(e){}}else S.losses++;save();update()}
+    if(coinGame()){dtGame(p);S.games++;if(human.includes(p)){S.wins++;S.coins+=stake*2;S.winC=(S.winC||0)+stake*2;try{lgAdd(stake)}catch(e){}}else S.losses++;save();update()}
     over=true;winSeat=p;S.sess=null;save();try{if(ONL&&curRoom&&isHost)getDb().ref('ludo/live/'+curRoom).remove()}catch(e){}showWin(p);$('win').style.display='flex';if(mode!==1||human.includes(p)){confetti();fanfare();emote('laugh',p)}else emote('sad',3);return}
   pendX=pendX||extra;setTimeout(()=>{if(pq.length)startQueue(false);else next(pendX)},110);
 }
@@ -2588,8 +2587,8 @@ function onMsg(m){
   if(m.t==='hb'){if(started&&absent)reqHand();return}
   if(m.t==='rejoin'){if(over)send({t:'over',w:winSeat});else if(started)reqHand();return}
   if(m.t==='snap'){if(Array.isArray(m.pos)&&m.pos.length===4)applySnap(m);return}
-  if(m.t==='over'&&!started){S.games++;if(m.w===mySeat){S.wins++;S.coins+=stake*2;try{lgAdd(stake)}catch(e){}}else S.losses++;S.sess=null;save();dropCh();showRj();toast('Game khatam ho chuki thi — '+(m.w===mySeat?'aap jeet gaye 🎉':'samne wala jeet gaya'));return}
-  if(m.t==='quit'&&started&&!over){over=true;winSeat=mySeat;clearInterval(hbT);clearInterval(wdT);if(coinGame()){try{dtGame(mySeat)}catch(e){}S.games++;S.wins++;S.coins+=stake*2;try{lgAdd(stake)}catch(e){}}S.sess=null;save();update();showWin(mySeat);$('win').style.display='flex';confetti();fanfare();emote('laugh',mySeat);toast('🏆 Samne wale ne game chhor di — Aap jeet gaye!');return}
+  if(m.t==='over'&&!started){S.games++;if(m.w===mySeat){S.wins++;S.coins+=stake*2;S.winC=(S.winC||0)+stake*2;try{lgAdd(stake)}catch(e){}}else S.losses++;S.sess=null;save();dropCh();showRj();toast('Game khatam ho chuki thi — '+(m.w===mySeat?'aap jeet gaye 🎉':'samne wala jeet gaya'));return}
+  if(m.t==='quit'&&started&&!over){over=true;winSeat=mySeat;clearInterval(hbT);clearInterval(wdT);if(coinGame()){try{dtGame(mySeat)}catch(e){}S.games++;S.wins++;S.coins+=stake*2;S.winC=(S.winC||0)+stake*2;try{lgAdd(stake)}catch(e){}}S.sess=null;save();update();showWin(mySeat);$('win').style.display='flex';confetti();fanfare();emote('laugh',mySeat);toast('🏆 Samne wale ne game chhor di — Aap jeet gaye!');return}
   if(m.t==='join'&&isHost&&!started){started=true;oppName=(m.n||'Dost').slice(0,12);window.__oppA=m.a||null;window.__rec&&window.__rec(m);send({t:'start',v:cfg.v,n:pubName(),u:(fUser&&fUser.uid)||null,a:A5[S.av]});startOnline(3,cfg.v)}
   else if(m.t==='start'&&!isHost&&!started){started=true;oppName=(m.n||'Dost').slice(0,12);window.__oppA=m.a||null;window.__rec&&window.__rec(m);startOnline(1,m.v)}
   else if(m.t==='roll'||m.t==='move'){if(!absent)oq.push(m)}
@@ -2917,7 +2916,7 @@ $('pePic').onclick=()=>$('peFile').click();
 $('peFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
     const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
-    x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);const d=c.toDataURL('image/jpeg',.8);toast('🔍 Photo check ho rahi hai...');dpUnsafe(d).then(u=>{if(u===true){toast('🚫 Ye photo allowed nahi hai. Dusri photo lagayein');return}window.__dpOK=(u===false)?d:null;dPh=d;drawEditAv();if(u===false)toast('✅ Photo theek hai')})};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+    x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);const d=c.toDataURL('image/jpeg',.8);toast('🔍 Photo check ho rahi hai...');Promise.race([dpUnsafe(d),new Promise(r=>setTimeout(()=>r(null),3000))]).then(u=>{if(u===true){toast('🚫 Ye photo allowed nahi hai. Dusri photo lagayein');return}window.__dpOK=d;dPh=d;drawEditAv();S.photo=d;save();homeStats();window.__dp&&window.__dp();toast('✅ Photo lag gayi')})};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
 /* ===== AUTO NSFW CHECK (DP) — nsfwjs browser mein khud check karta hai ===== */
 let NSFWP=null;
 function ldS(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('load '+u));document.head.appendChild(s)})}
@@ -2925,8 +2924,8 @@ function nsfwModel(){
   if(NSFWP)return NSFWP;
   NSFWP=(async()=>{
     if(!window.tf)await ldS('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
-    if(!window.nsfwjs){try{await ldS('https://unpkg.com/nsfwjs')}catch(e){await ldS('https://cdn.jsdelivr.net/npm/nsfwjs')}}
-    return await window.nsfwjs.load()})().catch(e=>{NSFWP=null;throw e});
+    if(!window.nsfwjs)await ldS('https://cdn.jsdelivr.net/npm/nsfwjs@2.4.2/dist/nsfwjs.min.js');
+    return await window.nsfwjs.load('https://cdn.jsdelivr.net/gh/infinitered/nsfwjs@master/models/mobilenet_v2/')})().catch(e=>{NSFWP=null;throw e});
   return NSFWP}
 /* true = ghair munasib, false = theek, null = check nahi ho saka (owner review par jayegi) */
 async function dpUnsafe(url){
@@ -3078,9 +3077,9 @@ function cloudPush(){
   if(!fUser||!cReady)return;clearTimeout(cT);
   cT=setTimeout(()=>{try{const d=cloudData();
     /* Server rule: coins ek write mein max 1.5M badh sakte hain aur do badhotri ke beech 15 sec; baaki agle push mein jata hai */
-    let tgt=Math.max(0,Math.floor(+S.coins||0));if(tgt>cpC+1400000)tgt=cpC+1400000;d.coins=tgt;
-    const j=JSON.stringify(d);if(j===cLast)return;cLast=j;d.ts=firebase.database.ServerValue.TIMESTAMP;if(tgt>cpC)d.cTs=firebase.database.ServerValue.TIMESTAMP;const prev=cpC;cpC=tgt;pushing=true;
-    getDb().ref('users/'+fUser.uid).update(d).then(()=>{pushing=false;reconCoins();if(S.coins>cpC)setTimeout(cloudPush,16000)}).catch(()=>{pushing=false;cLast='';cpC=prev;reconCoins();setTimeout(cloudPush,16000)})}catch(e){pushing=false}},1500)}
+    let tgt=Math.max(0,Math.floor(+S.coins||0));/* coins sirf match jeetne (winC) ya owner panel se barhte hain */const ok=Math.min(Math.max(0,tgt-cpC),S.winC||0,1500000);if(tgt>cpC+ok){tgt=cpC+ok;S.coins=tgt;save();homeStats()}const add=Math.max(0,tgt-cpC);if(tgt<cpC)d.coins=tgt;else delete d.coins;
+    const j=JSON.stringify(d);if(j===cLast)return;cLast=j;d.ts=firebase.database.ServerValue.TIMESTAMP;if(tgt>cpC)d.cTs=firebase.database.ServerValue.TIMESTAMP;const prev=cpC;cpC=tgt;pushing=true;S.winC=Math.max(0,(S.winC||0)-add);save();
+    getDb().ref('users/'+fUser.uid).update(d).then(()=>{pushing=false;reconCoins();if(S.coins>cpC)setTimeout(cloudPush,16000)}).catch(()=>{pushing=false;cLast='';cpC=prev;S.winC=(S.winC||0)+add;save();reconCoins();setTimeout(cloudPush,16000)})}catch(e){pushing=false}},1500)}
 function loadCloud(v){
   ['coins','gems','games','wins','losses','name','av','frAt','gender','country','bio','dob','ld','le','ls'].forEach(k=>{if(v[k]!==undefined)S[k]=v[k]});
   const cLv=Math.max(1,+v.lv||1),cXp=Math.max(0,+v.xp||0),lLv=Math.max(1,+S.lv||1),lXp=Math.max(0,+S.xp||0);
@@ -3100,7 +3099,7 @@ async function makePid(db,u){
   throw new Error('ID nahi ban saki')}
 function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#ffd180';m.textContent=tx||''}const m2=$('lgwMsg');if(m2){m2.style.color=ok?'#fff':'#ffe9a8';m2.textContent=tx||''}}
 /* ===== Robust Login helpers: timeout, busy state, clear error messages ===== */
-function lgBusy(b){['lgIn','lgUp','lgG','lgwG'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
+function lgBusy(b){['lgIn','lgUp','lgG','lgwG','lgwF'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
 const lgHttp=()=>/^https?:$/.test(location.protocol);
 const lgWebView=()=>/; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent||'');
 function lgErrMsg(er){
@@ -3141,7 +3140,17 @@ function lgReady(cb){
     if(!ok||!authOK()){setLgMsg('Login system load nahi hua. Internet check karein aur dobara dabayein',false);toast('Internet check karein');return}
     try{window.__authBoot()}catch(e){}cb()})}
 function gWait(on){const e=$('gwt');if(e)e.classList.toggle('on',!!on)}
+/* APK (Capacitor) ke andar: phone ki native account list */
+const lgNative=()=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.FirebaseAuthentication||null};
+function nativeLogin(kind){
+  const P=lgNative(),g=kind==='google';
+  lgReady(()=>{lgRun((g?'Google':'Facebook')+' se login ho raha hai',async()=>{
+    const r=await (g?P.signInWithGoogle():P.signInWithFacebook()),c=r&&r.credential;
+    if(!c)throw{code:'auth/popup-closed-by-user'};
+    const cred=g?firebase.auth.GoogleAuthProvider.credential(c.idToken):firebase.auth.FacebookAuthProvider.credential(c.accessToken);
+    return fbApp().auth().signInWithCredential(cred)},60000)})}
 function googleLogin(hint){
+  if(lgNative())return nativeLogin('google');
   if(lgHttp()&&!lgWebView()){gWait(1);let n=0;const iv=setInterval(()=>{n++;const b=$('lgwG');if((b&&!b.disabled&&n>2)||n>170){gWait(0);clearInterval(iv)}},400)}
   if(!lgHttp()){setLgMsg('Phone ke Gmail accounts wali list tab aati hai jab game https link par host ho. Abhi Email + Password se login ya sign up karein.',false);toast('Is mode mein Email+Password use karein');return}
   if(lgWebView()){setLgMsg('Google in-app browser/WebView mein block karta hai. Chrome mein kholein ya Email + Password use karein.',false);toast('Chrome mein kholein');return}
@@ -3151,6 +3160,17 @@ function googleLogin(hint){
     lgRun('Google se login ho raha hai',()=>au.signInWithPopup(pr).catch(e=>{
       const c=e&&e.code;
       if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')return au.signInWithRedirect(pr);
+      throw e}),60000)})}
+function facebookLogin(){
+  if(lgNative())return nativeLogin('facebook');
+  if(!lgHttp()){toast('Facebook login ke liye game https link par kholein');return}
+  if(lgWebView()){toast('Facebook login ke liye game Chrome mein kholein');return}
+  lgReady(()=>{
+    const au=fbApp().auth(),pr=new firebase.auth.FacebookAuthProvider();
+    lgRun('Facebook se login ho raha hai',()=>au.signInWithPopup(pr).catch(e=>{
+      const c=e&&e.code;
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')return au.signInWithRedirect(pr);
+      if(c==='auth/account-exists-with-different-credential')toast('Is email ka account pehle se hai, Google ya Email se login karein');
       throw e}),60000)})}
 function logout(){uiConfirm('Logout karein? Is phone se aapka data hat jayega (cloud mein safe rehta hai).',__logout)}
 function __logout(){
@@ -3394,7 +3414,7 @@ function renderAcct(){
     else{bLo.textContent='Login';bLo.className='gb y';bAc.textContent='Sign up';bAc.className='gb'}
   }
   $('stAdm').style.display=fAdm?'':'none'}
-$('lgG').onclick=googleLogin;
+$('lgG').onclick=()=>googleLogin();
 function emailAuth(up){
   const e=$('lgE').value.trim(),p=$('lgP').value;
   if(!/^\S+@\S+\.\S+$/.test(e)){setLgMsg('Email sahi likhein',false);toast('Email sahi likhein');return}
@@ -3454,7 +3474,8 @@ $('lgS').onclick=()=>{window.__lgSkipBack=true;try{sessionStorage.setItem('lgSki
     $('gacCard').scrollTop=0;gacBox.classList.add('on');try{front(gacBox)}catch(e){}}
   $('gacList').onclick=e=>{const r=e.target.closest('.gr');if(!r)return;const i=+r.dataset.i,a=gacGet()[i];gacGo(i>=0&&a?a.e:'')};
   gacBox.onclick=e=>{if(e.target===gacBox)gacClose()};
-  $('lgwG').onclick=()=>{if(!need())return;mark('google');window.eyOpen?window.eyOpen('lg'):showEmail()};
+  $('lgwG').onclick=()=>{if(!need())return;mark('google');googleLogin()};
+  $('lgwF').onclick=()=>{if(!need())return;mark('facebook');facebookLogin()};
   $('lgwE').onclick=()=>{if(!need())return;mark('email');window.eyOpen?window.eyOpen('lg'):showEmail()};
   $('lgwGu').onclick=()=>{if(!need())return;mark('guest');$('lgS').onclick()};
   $('lgwX').onclick=()=>$('lgS').onclick();
@@ -3481,7 +3502,7 @@ try{
  };
  $('stPp').onclick=()=>{if(LINKS.privacy&&/^https?:\/\//.test(LINKS.privacy))lnOpen(LINKS.privacy,'Privacy Policy');else showLegal('🔒 Privacy Policy','123 Ludo sirf game profile (Naam, Player ID, Email, Stats, aur optional Avatar) save karta hai taake aapka progress aur coins safe rahein.\n\nAapke passwords kabhi store ya share nahi kiye jate. Login aur cloud sync Firebase ke secure servers par chalta hai.')};
  $('stTs').onclick=()=>{if(LINKS.terms&&/^https?:\/\//.test(LINKS.terms))lnOpen(LINKS.terms,'Terms of Service');else showLegal('📜 Terms of Service','1) 123 Ludo sirf entertainment ke liye hai. Game ke Coins aur Diamonds virtual items hain aur inki koi real-world cash value nahi hai.\n2) Cheating, abuse, ya fake/offensive profile upload karne par account ban kiya ja sakta hai.\n3) Game rules aur features waqt ke sath update ho sakte hain.')};
- $('stCp').onclick=()=>showLegal('© Copyright & DMCA Notice','© 2026 123 Ludo. All Rights Reserved.\n\n• Is game ka board design, SVG graphics, sound effects, aur game code 123 Ludo ke liye custom-built hain aur kisi third-party Ludo brand se munsalik nahi hain.\n• User-uploaded profile photos Owner review (moderation) ke baad hi live hoti hain.\n• Agar kisi content par aapko copyright ya DMCA concern ho to neeche "Report / Contact Owner" button se foran rabta karein — report milne par content review kar ke hata diya jayega.');
+ $('stCp').onclick=()=>showLegal('© Copyright & DMCA Notice','© 2026 123 Ludo. All Rights Reserved.\n\n• Is game ka board design, SVG graphics, sound effects, aur game code 123 Ludo ke liye custom-built hain aur kisi third-party Ludo brand se munsalik nahi hain.\n• User-uploaded profile photos foran live hoti hain aur report hone par check hoti hain aur ghair munasib hon to hata di jati hain.\n• Agar kisi content par aapko copyright ya DMCA concern ho to neeche "Report / Contact Owner" button se foran rabta karein — report milne par content review kar ke hata diya jayega.');
  const openLgoFromStg=isUp=>{window.__retToStg=true;$('stg').style.display='none';$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}try{const b=$(isUp?'lgUp':'lgIn');if(b){b.style.outline='3px solid #fff';setTimeout(()=>{b.style.outline=''},1200)}$('lgE').focus()}catch(e){}};
  $('stLo').onclick=()=>{if(fUser){logout()}else{openLgoFromStg(false)}};
  $('stAc').onclick=()=>{if(fUser){renderAcct();$('acM').style.display='flex'}else{openLgoFromStg(true)}};
@@ -3498,7 +3519,7 @@ lgRw=(d,r)=>{const t=LGR[d];return r<=3?t[r-1]:r<=10?t[3]:0};
 function lgInit(){if(S.ld==null){S.ld=0;S.le=0;S.ls=lgSid();save()}if(S.ls==null){S.ls=lgSid();save()}}
 const LG_FLG={'pakistan':'🇵🇰','india':'🇮🇳','bangladesh':'🇧🇩','saudi arabia':'🇸🇦','uae':'🇦🇪','united arab emirates':'🇦🇪','canada':'🇨🇦','usa':'🇺🇸','united states':'🇺🇸','uk':'🇬🇧','united kingdom':'🇬🇧','iraq':'🇮🇶','turkey':'🇹🇷','afghanistan':'🇦🇫','iran':'🇮🇷','egypt':'🇪🇬','indonesia':'🇮🇩','malaysia':'🇲🇾','qatar':'🇶🇦','oman':'🇴🇲','kuwait':'🇰🇼','bahrain':'🇧🇭','nepal':'🇳🇵','sri lanka':'🇱🇰'};
 function lgFlag(c){const k=String(c||'').trim().toLowerCase();return LG_FLG[k]||(k?'🌍':'')}
-function lgPush(){try{const u=lgUid();if(!u||!getDb)return;lgInit();const ph=(typeof S.photo==='string'&&S.photo===window.__dpOK)?S.photo:null;
+function lgPush(){try{const u=lgUid();if(!u||!getDb)return;lgInit();const ph=(typeof S.photo==='string'&&!!S.photo)?S.photo:null;
  getDb().ref('league/d'+S.ld+'/'+u).set({n:String(S.name||'Player').slice(0,16),a:A5[S.av]||'🙂',p:ph,c:S.country||'',ld:S.ld||0,e:S.le||0,s:S.ls,pid:S.pid||0})}catch(e){}}
 function lgAdd(n){lgInit();const sid=lgSid();if(S.ls!==sid){S.ls=sid;S.le=0}S.le=(S.le||0)+Math.max(0,+n||0);save();lgPush()}
 window.lgAdd=lgAdd;window.lgUid=lgUid;window.LGD=LGD;
@@ -3526,10 +3547,10 @@ async function lgOpen(){try{lgInit()}catch(e){}const o=$('lgO');o.style.display=
  const u=lgUid(),M=['🥇','🥈','🥉'];let my=a.findIndex(z=>z.k===u);
  const row=(z,i,me,sticky)=>{const fl=lgFlag(z.c),pidTxt=z.pid?'ID '+esc(z.pid):'';const sub=[fl,pidTxt].filter(Boolean).join(' • ');return '<div class="lr'+(me?' me':'')+'" style="cursor:pointer" data-u="'+esc(z.k||'')+'"><div class="rk">'+(i<3&&!sticky?M[i]:i+1)+'</div>'+lgAv(z)+'<div class="nm"><b>'+esc(z.n||'Player')+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><div class="er">🪙 '+lgFmt(z.e)+'</div></div>'};
  window.__lgMy={r:my>=0?my+1:0};$('lgR').style.cssText='';$('lgR').innerHTML=a.slice(0,50).map((z,i)=>row(z,i,i===my,0)).join('')||'<p style="text-align:center">Abhi koi player nahi. Match jeet kar rank banayein!</p>';
- if(my<0||my>=50)$('lgL').insertAdjacentHTML('beforeend',row({k:u||'',pid:S.pid||0,n:S.name,a:A5[S.av],p:S.photo===window.__dpOK?S.photo:null,c:S.country||'',e:S.le||0},my>=0?my:a.length,1,1));
+ if(my<0||my>=50)$('lgL').insertAdjacentHTML('beforeend',row({k:u||'',pid:S.pid||0,n:S.name,a:A5[S.av],p:!!S.photo?S.photo:null,c:S.country||'',e:S.le||0},my>=0?my:a.length,1,1));
  $('lgL').querySelectorAll('.lr').forEach(r=>{r.onclick=()=>{const k=r.dataset.u||'';if(r.classList.contains('me')||!k||(lgUid&&k===lgUid())){if(typeof openProfile==='function'){openProfile();try{front($('pfv'))}catch(e){}$('pfv').style.zIndex='30'}return}const z=a.find(x=>x.k===k)||{k,n:'Player',a:'🙂',p:null,pid:0};if(typeof openPlayerProfile==='function')openPlayerProfile(k,z)}})}
 function lgModal(h,c){const m=$('lgM');m.style.display='flex';m.innerHTML='<div class="bx '+(c||'')+'">'+h+(c==='dv'?'':'<button class="gb" id="lgMx" style="width:100%;margin-top:8px">Back</button>')+'</div>'+(c==='dv'?'<button class="hexx" id="lgMx">✖</button>':'');$('lgMx').onclick=()=>m.style.display='none'}
-function lgDivs(){const my=window.__lgMy||{},d=S.ld||0,ph=(typeof S.photo==='string'&&S.photo===window.__dpOK)?S.photo:null;
+function lgDivs(){const my=window.__lgMy||{},d=S.ld||0,ph=(typeof S.photo==='string'&&!!S.photo)?S.photo:null;
  const mk=(c,n)=>'<i class="md '+c+'">'+n+'</i>';
  const card=i=>{const t=LGR[i],L=i===5,cols=L?5:4;
   const me='<div class="dvme">'+(ph?'<img src="'+ph+'" alt="">':'<span>'+esc(A5[S.av]||'🙂')+'</span>')+'</div>';
@@ -4113,7 +4134,7 @@ function openOwner(){
     a.sort((p,q)=>(q.ts||0)-(p.ts||0));owOrd=a;if(owTab==='o')renderOwner()},()=>toast('Permission nahi'));
   renderOwner()}
 $('owx').onclick=()=>{$('own').style.display='none';if(owRef){owRef.off();owRef=null}if(window.owMRef){owMRef.off();owMRef=null}};
-[['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r']].forEach(([a,b])=>$('ow'+a).onclick=()=>{owTab=b;renderOwner()});
+[['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r'],['Z','z']].forEach(([a,b])=>$('ow'+a).onclick=()=>{owTab=b;renderOwner()});
 $('owOld').onclick=()=>{if(!fAdm)return;$('own').style.display='none';$('pin').value=S.pin;$('adm').style.display='flex';$('pgo').click()};
 async function owRooms(b){
   b.innerHTML='<p style="color:#d6fff0">AGPS load ho raha hai…</p>';
@@ -4141,12 +4162,44 @@ async function owRooms(b){
   };
   $('orQ').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};draw();
 }
+/* ---- Owner panel: Reports ---- */
+async function owReports(b){
+  b.innerHTML='<p style="color:#d6fff0">Loading...</p>';
+  const db=getDb(),val=p=>db.ref(p).once('value').then(x=>x.val()).catch(()=>null);
+  let list=[];
+  try{(await db.ref('vr/reports').limitToLast(100).once('value')).forEach(c=>{list.push(Object.assign({key:c.key},c.val()))})}
+  catch(e){if(owTab==='z')b.innerHTML='<p style="color:#ff8080">Reports load nahi hui (Rules check karein)</p>';return}
+  list.reverse();
+  const cards=await Promise.all(list.map(async r=>{
+    const room=r.k==='room';
+    const [to,by,img]=await Promise.all([val('profiles/'+r.to),val('profiles/'+r.by),room?(r.rid?val('vr/rooms/'+r.rid+'/dp'):null):val('dp/'+r.to)]);
+    const nm=p=>esc((p&&p.n)||'Player')+(p&&p.pid?' (ID '+esc(String(p.pid))+')':'');
+    const ok=typeof img==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(img);
+    return {k:r.k,h:'<div style="background:#0004;border-radius:12px;padding:10px;margin:8px 0;color:#d6fff0">'+
+      (ok?'<img alt="" src="'+img+'" style="width:96px;height:96px;border-radius:10px;display:block;margin-bottom:6px">':'')+
+      '<b>'+nm(to)+'</b><br>Wajah: '+esc(String(r.w||''))+'<br>Report karne wala: '+nm(by)+'<br><small>'+(r.ts?new Date(r.ts).toLocaleString():'')+'</small>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+      (ok?'<button class="gb y" data-rm="'+esc(r.key)+'">🗑 Photo hatao</button>':'')+
+      '<button class="gb y" data-bn="'+esc(r.key)+'">🚫 Ban</button><button class="gb" data-ok="'+esc(r.key)+'">✅ Done</button></div></div>'};
+  }));
+  if(owTab!=='z')return;
+  const sec=(t,f)=>{const a=cards.filter(f);return '<h3 style="color:#fff04a;margin:12px 0 4px">'+t+' ('+a.length+')</h3>'+(a.map(c=>c.h).join('')||'<p style="color:#d6fff0">Koi report nahi</p>')};
+  b.innerHTML=sec('👤 Profile',c=>c.k==='user')+sec('🏠 Room',c=>c.k==='room')+sec('📋 Other',c=>c.k!=='user'&&c.k!=='room');
+  const find=k=>list.find(r=>r.key===k),fail=()=>toast('Permission nahi');
+  const done=k=>db.ref('vr/reports/'+k).remove().then(()=>owReports(b));
+  b.querySelectorAll('[data-ok]').forEach(x=>x.onclick=()=>done(x.dataset.ok).catch(fail));
+  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const r=find(x.dataset.rm);uiConfirm('Ye photo hata dein?',()=>{
+    (r.k==='room'?db.ref('vr/rooms/'+r.rid+'/dp').remove():db.ref('dp/'+r.to).remove().then(()=>db.ref('dpReview/'+r.to+'/st').set('no')))
+    .then(()=>{toast('✅ Photo hata di');return done(r.key)}).catch(fail)})});
+  b.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{const r=find(x.dataset.bn);uiConfirm('Is user ko ban karein?',()=>{setBan(r.to,true).then(()=>{toast('🚫 Ban ho gaya');return done(r.key)}).catch(fail)})});
+}
 function renderOwner(){
-  [['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r']].forEach(([a,b])=>$('ow'+a).classList.toggle('on',owTab===b));
+  [['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r'],['Z','z']].forEach(([a,b])=>$('ow'+a).classList.toggle('on',owTab===b));
   const b=$('owb');
   if(owTab!=='m'&&window.owMRef){owMRef.off();owMRef=null}
   try{spOwOff()}catch(e){}
-  if(owTab==='r'){owRooms(b)}
+  if(owTab==='z'){owReports(b)}
+  else if(owTab==='r'){owRooms(b)}
   else if(owTab==='o'){
     const pend=owOrd.filter(o=>o.status==='pending'),done=owOrd.filter(o=>o.status!=='pending').slice(0,20);
     b.innerHTML='<h3 style="color:#fff04a;margin:4px 0 8px">⏳ Pending ('+pend.length+')</h3>'+(pend.map(o=>ordHtml(o,true)).join('')||'<p style="color:#d6fff0">Koi pending order nahi</p>')+
@@ -4944,8 +4997,8 @@ function sendM(t){t=(t||$$('fxCt').value).trim().slice(0,200);if(!t||!CH)return;
 $$('fxCs').onclick=()=>sendM();$$('fxCt').onkeydown=e=>{if(e.key==='Enter')sendM()};
 /* sync + listeners */
 function stop(){RF.forEach(r=>r.off());RF=[];FR={};RQ={};IB={};ST=null;draw()}
-function start(){const u=me();stop();ST=u;const d=DB(),set=(p,f)=>{const r=d.ref(p);r.on('value',s=>{f(s.val()||{});draw()},()=>{});RF.push(r)};set('friends/'+u,v=>FR=v);set('friendReq/'+u,v=>RQ=v);set('inbox/'+u,v=>IB=v);const rr=d.ref('dpReview/'+u+'/st');rr.on('value',x=>{if(x.val()==='no'){S.photo='';lastSub='';save();homeStats();toast('Aap ki DP reject ho gayi. Dusri photo lagayein');d.ref('dpReview/'+u).remove()}},()=>{});RF.push(rr)}
-let lastSub='';window.__dp=()=>{try{const u=me();if(!u)return;if(!S.photo){lastSub='';DB().ref('dpReview/'+u).remove();DB().ref('dp/'+u).remove();return}if(S.photo!==lastSub&&JPG.test(S.photo)){lastSub=S.photo;const ok=S.photo===window.__dpOK;(ok?DB().ref('dp/'+u).set(S.photo):DB().ref('dp/'+u).remove()).then(()=>DB().ref('dpReview/'+u).set({img:S.photo,n:String(S.name||'Player').slice(0,16),pid:S.pid||0,ts:SV(),st:ok?'ok':'p'})).then(()=>toast(ok?'✅ DP lag gayi':'DP review ke liye bhej di. Owner approve karega to dosto ko dikhegi')).catch(()=>{lastSub=''})}}catch(e){}};
+function start(){const u=me();stop();ST=u;const d=DB(),set=(p,f)=>{const r=d.ref(p);r.on('value',s=>{f(s.val()||{});draw()},()=>{});RF.push(r)};set('friends/'+u,v=>FR=v);set('friendReq/'+u,v=>RQ=v);set('inbox/'+u,v=>IB=v);const rr=d.ref('dpReview/'+u+'/st');rr.on('value',x=>{if(x.val()==='no'){S.photo='';lastSub='';save();homeStats();toast('Aap ki DP reject ho gayi. Dusri photo lagayein');d.ref('dpReview/'+u).remove()}},()=>{});RF.push(rr);const rp=d.ref('dpRep/'+u);rp.on('value',async x=>{if(!x.val())return;const p=S.photo;rp.remove().catch(()=>{});if(!p||await dpUnsafe(p)!==true||S.photo!==p)return;S.photo='';lastSub='';save();homeStats();d.ref('dp/'+u).remove().catch(()=>{});d.ref('dpReview/'+u).remove().catch(()=>{});toast('Aap ki photo check ke baad hata di gayi')},()=>{});RF.push(rp)}
+let lastSub='';window.__dp=()=>{try{const u=me();if(!u)return;if(!S.photo){lastSub='';DB().ref('dpReview/'+u).remove();DB().ref('dp/'+u).remove();return}if(S.photo!==lastSub&&JPG.test(S.photo)){lastSub=S.photo;const ok=true;(ok?DB().ref('dp/'+u).set(S.photo):DB().ref('dp/'+u).remove()).then(()=>DB().ref('dpReview/'+u).set({img:S.photo,n:String(S.name||'Player').slice(0,16),pid:S.pid||0,ts:SV(),st:ok?'ok':'p'})).then(()=>toast(ok?'✅ DP lag gayi':'DP review ke liye bhej di. Owner approve karega to dosto ko dikhegi')).catch(()=>{lastSub=''})}}catch(e){}};
 setInterval(()=>{try{const u=me();if(u!==ST)u?start():stop();if(u){const j=JSON.stringify(meo());if(j!==lastP){lastP=j;DB().ref('profiles/'+u).update(Object.assign(meo(),{ts:SV()})).catch(()=>{lastP=''})}}}catch(e){}},3000);
 window.__rec=m=>{try{if(!m||!m.u||m.u===me())return;S.rec=[{u:m.u,n:String(m.n||'Player').slice(0,16),a:m.a||'🙂'}].concat((S.rec||[]).filter(x=>x.u!==m.u)).slice(0,20);save()}catch(e){}};
 /* Rooms isi panel mein khulte hain */
@@ -8280,9 +8333,8 @@ function pickRoomDp(done){
       const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
       x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);
       const d=c.toDataURL('image/jpeg',.72);
-      tst('🔍 Photo check ho rahi hai...');let u=null;try{u=await dpUnsafe(d)}catch(e){}
+      tst('🔍 Photo check ho rahi hai...');let u=null;try{u=await Promise.race([dpUnsafe(d),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(e){}
       if(u===true){tst('🚫 Ye photo allowed nahi hai. Dusri photo lagayein');return}
-      if(u!==false){tst('Photo check nahi ho saki, dobara koshish karein');return}
       if(!R||d.length>20000){tst('Photo process nahi hui');return}
       DBr().ref('vr/rooms/'+R.id+'/dp').set(d).then(()=>{if(R)R.meta.dp=d;tst('✅ Room DP laga di gayi');if(done)done()}).catch(()=>tst('DP save nahi hui (Rules check karein)'));
     };im.src=rd.result};rd.readAsDataURL(f)};
@@ -9485,6 +9537,38 @@ async function serverGift(data){
   if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||'Server error');
 }
 window.__gfDef=GF_DEF;
+/* Diamond gift ke 3 hissay: 1 lene wale ko, 1 room owner ko, 1 khatm */
+async function splitGift(rid,recs,amt){
+  const db=DBr(),me=ME();if(!db||!me)return false;
+  const o=(await db.ref('vr/rooms/'+rid+'/o').once('value')).val();
+  const have=+(await db.ref('users/'+me+'/gems').once('value')).val()||0;
+  if(!o||have<amt*recs.length){tst('💎 Diamonds kam hain ('+amt*recs.length+' chahiye)');return false}
+  let sent=0;
+  for(const to of recs){
+    if(to===me){if(await spendGems(amt))sent++;continue}
+    const id=db.ref('gsplit').push().key,cur=+(await db.ref('users/'+me+'/gems').once('value')).val()||0,u={};
+    u['users/'+me+'/gems']=cur-amt;u['users/'+me+'/lg']=id;
+    u['gsplit/'+id]={f:me,to,o,r:rid,a:amt,s:Math.floor(amt/3),ts:firebase.database.ServerValue.TIMESTAMP};
+    try{await db.ref().update(u);sent++}catch(e){tst('Gift nahi gaya (Rules check karein)');break}
+  }
+  return sent>0;
+}
+let gsBusy=false;
+async function claimSplit(){
+  const db=DBr(),me=ME();if(gsBusy||!db||!me||!window.__cReady())return;gsBusy=true;
+  try{
+    for(const [key,flag] of [['to','ct'],['o','co']]){
+      const v=(await db.ref('gsplit').orderByChild(key).equalTo(me).once('value')).val()||{};
+      for(const id in v){const x=v[id];if(x[flag]||!x.s)continue;
+        const cur=+(await db.ref('users/'+me+'/gems').once('value')).val()||0,u={};
+        u['users/'+me+'/gems']=cur+x.s;u['users/'+me+'/lc']=id;u['gsplit/'+id+'/'+flag]=true;
+        await db.ref().update(u);
+      }
+    }
+  }catch(e){console.warn('gift claim',e)}
+  gsBusy=false;
+}
+setInterval(claimSplit,15000);
 let GF=null,GFT=0;
 function gfMerge(v){
   const src=Object.assign({},GF_DEF);
@@ -9558,7 +9642,7 @@ function giftPanel(ctx,pre){
     const gr=$('gfGr');
     if(tab==='b')gr.innerHTML='<div class="gfEm">🎒<b>Bag khali hai</b></div>';
     else{
-      const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false&&(SERVER_GIFT||!GF_SPLIT[x.id]));
+      const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false&&true);
       gr.innerHTML=a.map(x=>'<div class="gfIt'+(x.id===sel?' on':'')+'" data-g="'+E(x.id)+'"><div class="gfIc">'+gfIc(x.ic,56)+'</div>'+((x.hv||x.vu)?'<i class="gfBd">🎬</i>':'')+(x.nw?'<i class="gfNw">NEW</i>':'')+'<b>'+E(x.n)+'</b><small class="'+(x.t==='g'?'g':'c')+'">'+(x.id==='k_giftbox'?'Select gift':'<i class="'+(x.t==='g'?'gfGem':'gfCoin')+'"></i>'+(+x.p||0))+'</small></div>').join('')||'<div class="gfEm"><b>Is tab mein koi gift nahi</b></div>';
     }
     const rm=RR&&RR.members&&RR.members[rec];
@@ -9603,7 +9687,7 @@ function giftPanel(ctx,pre){
     const viaServer=SERVER_GIFT&&!ctx&&!!GF_SPLIT[gf.id];
     try{
       if(viaServer){try{await serverGift({room:RR.id,gift:gf.id,qty,to:recs});ok=true}catch(e){tst(e.message)}}
-      else if(gf.t==='g'){ok=await spendGems(total);if(!ok)tst('💎 Diamonds kam hain ('+total+' chahiye)')}
+      else if(gf.t==='g'){ok=ctx?await spendGems(total):await splitGift(RR.id,recs,total/recs.length);if(!ok)tst('💎 Diamonds kam hain ('+total+' chahiye)')}
       else{if((S.coins||0)>=total){S.coins-=total;save();try{homeStats()}catch(e){}ok=true}else tst('🪙 Coins kam hain ('+total+' chahiye)')}
     }catch(e){tst('Gift nahi gaya')}
     if(ok&&RR&&!ctx)lvAdd(RR.id,gf.t==='g'?'dg':'gc',total);
@@ -10192,6 +10276,7 @@ function userSheet(u){
 function report(target,kind){
   sheet('<h3>🚩 Report</h3><label>Wajah</label><div class="vrRow" id="rpW">'+['Gali / abuse','Spam','Fake / scam','Ghalat content'].map(x=>'<button class="vrChip" data-v="'+x+'">'+x+'</button>').join('')+'</div>',(sh,close)=>{
     sh.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+      if(kind==='user'){DBr().ref('dpRep/'+target+'/'+ME()).set(TS()).catch(()=>{});}{const ref=DBr().ref(kind==='user'?'dp/'+target:R?'vr/rooms/'+R.id+'/dp':'');ref.once('value').then(async x=>{const v=x.val();if(typeof v==='string'&&/^data:image\/jpeg;base64,/.test(v)&&await dpUnsafe(v)===true)await ref.remove()}).catch(()=>{})}
       DBr().ref('vr/reports').push({rid:R?R.id:'',by:ME(),to:target,k:kind,w:b.dataset.v,ts:TS()}).then(()=>tst('✅ Report bhej di gayi')).catch(()=>tst('Report nahi gayi'));close();
     });
   });
