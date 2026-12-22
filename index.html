@@ -3172,7 +3172,13 @@ function facebookLogin(){
       if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')return au.signInWithRedirect(pr);
       if(c==='auth/account-exists-with-different-credential')toast('Is email ka account pehle se hai, Google ya Email se login karein');
       throw e}),60000)})}
-function logout(){uiConfirm('Logout karein? Is phone se aapka data hat jayega (cloud mein safe rehta hai).',__logout)}
+/* Guest ka bhi cloud record banta hai taake Owner Panel mein ID aur coins nazar aayein */
+function guestCloud(){
+  if(!lgHttp())return;
+  window.__ensureFb(ok=>{if(!ok)return;try{window.__authBoot()}catch(e){}if(!authOK())return;
+    const au=fbApp().auth(),off=au.onAuthStateChanged(u=>{off();if(!u)au.signInAnonymously().catch(e=>console.warn('guest',e))})})}
+setTimeout(()=>{try{if(localStorage.getItem('lgSkipP')==='1')guestCloud()}catch(e){}},3000);
+function logout(){if(fUser&&fUser.isAnonymous){openLgoFromStg(false);return}uiConfirm('Logout karein? Is phone se aapka data hat jayega (cloud mein safe rehta hai).',__logout)}
 function __logout(){
   try{if(fUser)getDb().ref('users/'+fUser.uid).update({online:false,lastOff:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
   try{fbApp().auth().signOut()}catch(e){}
@@ -3410,7 +3416,7 @@ function renderAcct(){
   if(!fUser&&authOK())$('acIn').onclick=()=>{window.__retToStg=true;$('stg').style.display='none';$('acM').style.display='none';$('lgo').style.display='flex'};
   const bLo=$('stLo'),bAc=$('stAc');
   if(bLo&&bAc){
-    if(fUser){bLo.textContent='Log Out';bLo.className='gb';bAc.textContent='Account Center';bAc.className='gb y'}
+    if(fUser&&!fUser.isAnonymous){bLo.textContent='Log Out';bLo.className='gb';bAc.textContent='Account Center';bAc.className='gb y'}
     else{bLo.textContent='Login';bLo.className='gb y';bAc.textContent='Sign up';bAc.className='gb'}
   }
   $('stAdm').style.display=fAdm?'':'none'}
@@ -3441,7 +3447,7 @@ $('lgFp').onclick=()=>{
     });
   }catch(ex){setM('Error: '+(ex.message||ex),false)}
 };
-$('lgS').onclick=()=>{window.__lgSkipBack=true;try{sessionStorage.setItem('lgSkip','1');localStorage.setItem('lgSkipP','1')}catch(e){}S.skipD=todayK();save();$('lgo').style.display='none';$('lgw').style.display='none';if(window.__retToStg){window.__retToStg=false;$('stg').style.display='flex'}};
+$('lgS').onclick=()=>{window.__lgSkipBack=true;try{sessionStorage.setItem('lgSkip','1');localStorage.setItem('lgSkipP','1')}catch(e){}S.skipD=todayK();save();guestCloud();$('lgo').style.display='none';$('lgw').style.display='none';if(window.__retToStg){window.__retToStg=false;$('stg').style.display='flex'}};
 /* ===== Welcome screen: 1 click Google / Email / Guest ===== */
 (function(){
   const w=$('lgw'),o=$('lgo');let emailMode=false;
@@ -3504,7 +3510,7 @@ try{
  $('stTs').onclick=()=>{if(LINKS.terms&&/^https?:\/\//.test(LINKS.terms))lnOpen(LINKS.terms,'Terms of Service');else showLegal('📜 Terms of Service','1) 123 Ludo sirf entertainment ke liye hai. Game ke Coins aur Diamonds virtual items hain aur inki koi real-world cash value nahi hai.\n2) Cheating, abuse, ya fake/offensive profile upload karne par account ban kiya ja sakta hai.\n3) Game rules aur features waqt ke sath update ho sakte hain.')};
  $('stCp').onclick=()=>showLegal('© Copyright & DMCA Notice','© 2026 123 Ludo. All Rights Reserved.\n\n• Is game ka board design, SVG graphics, sound effects, aur game code 123 Ludo ke liye custom-built hain aur kisi third-party Ludo brand se munsalik nahi hain.\n• User-uploaded profile photos foran live hoti hain aur report hone par check hoti hain aur ghair munasib hon to hata di jati hain.\n• Agar kisi content par aapko copyright ya DMCA concern ho to neeche "Report / Contact Owner" button se foran rabta karein — report milne par content review kar ke hata diya jayega.');
  const openLgoFromStg=isUp=>{window.__retToStg=true;$('stg').style.display='none';$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}try{const b=$(isUp?'lgUp':'lgIn');if(b){b.style.outline='3px solid #fff';setTimeout(()=>{b.style.outline=''},1200)}$('lgE').focus()}catch(e){}};
- $('stLo').onclick=()=>{if(fUser){logout()}else{openLgoFromStg(false)}};
+ $('stLo').onclick=()=>{if(fUser&&!fUser.isAnonymous){logout()}else{openLgoFromStg(false)}};
  $('stAc').onclick=()=>{if(fUser){renderAcct();$('acM').style.display='flex'}else{openLgoFromStg(true)}};
  $('acX').onclick=()=>$('acM').style.display='none';
 }catch(e){console.error(e)}
