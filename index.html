@@ -1563,16 +1563,34 @@ const LV_REW=(()=>{
   m[100]={c:1200000,g:4000,p:'Legend Frame'};
   return m;
 })();
-let gQ=Promise.resolve();
-function grantGems(n){
-  if(!(n>0))return;
-  S.gems=Math.max(0,(S.gems||0)+n);
-  /* Server rules: ek write mein max 5000 💎 aur do write ke beech 10 sec; isliye queue mein bhejte hain */
-  try{if(typeof fUser!=='undefined'&&fUser){const u=fUser.uid,wr=m=>getDb().ref('users/'+u).update({gems:firebase.database.ServerValue.increment(m),gT:firebase.database.ServerValue.TIMESTAMP});
-    for(let r=Math.floor(n);r>0;r-=200){const m=Math.min(r,200);
-      gQ=gQ.then(()=>wr(m).catch(()=>new Promise(z=>setTimeout(z,31000)).then(()=>wr(m)).catch(()=>{}))).then(()=>new Promise(z=>setTimeout(z,30500)))}}}catch(e){}
+/* Diamonds sirf server (Cloud Function) deta hai; app khud balance barha nahi sakti */
+const GEM_URL='https://asia-southeast1-ludo-ffa02.cloudfunctions.net/gemClaim';
+let gBusy=false;
+const gemQ=()=>{try{return JSON.parse(localStorage.getItem('gemQ')||'[]')}catch(e){return[]}};
+const gemQSet=q=>{try{localStorage.setItem('gemQ',JSON.stringify(q.slice(-60)))}catch(e){}};
+const gemDay=()=>new Date(Date.now()+18000000).toISOString().slice(0,10);
+function claimGems(a,x){
+  const u=(typeof fUser!=='undefined'&&fUser)?fUser.uid:'';
+  if(!u){toast('Diamonds reward ke liye login karein');return}
+  gemQSet(gemQ().concat(Object.assign({a,u,d:gemDay()},x||{})));gemFlush();
 }
-window.grantGems=grantGems;window.saveGame=()=>save();
+async function gemFlush(){
+  if(gBusy||typeof fUser==='undefined'||!fUser)return;gBusy=true;
+  try{
+    for(;;){
+      const it=gemQ().find(k=>k.u===fUser.uid);if(!it)break;
+      const drop=()=>gemQSet(gemQ().filter(k=>JSON.stringify(k)!==JSON.stringify(it)));
+      if((it.a==='daily'||it.a==='bot')&&it.d!==gemDay()){drop();continue}
+      const r=await fetch(GEM_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await fUser.getIdToken()},body:JSON.stringify(it)});
+      if(!r.ok)break;
+      const j=await r.json();drop();
+      if(!j.ok)toast('💎 '+j.msg);else if(j.g)toast('💎 +'+j.g+' diamonds mil gaye');
+    }
+  }catch(e){}
+  gBusy=false;
+}
+setInterval(gemFlush,60000);
+window.claimGems=claimGems;window.saveGame=()=>save();
 function addXp(kind,n){
   if(!coinGame()||over||window.__myAuto)return;
   if(!S.lv||S.lv<1)S.lv=1;if(!S.xp||S.xp<0)S.xp=0;
@@ -3101,7 +3119,7 @@ async function ivMsClaim(m){
   try{
     const r=await getDb().ref('refs/ms/'+fUser.uid+'/m'+m.n).transaction(c=>c?undefined:true);
     if(!r.committed){toast('Ye reward pehle hi mil chuka hai');return}
-    S.coins=(S.coins||0)+m.c;save();homeStats();grantGems(m.g);
+    S.coins=(S.coins||0)+m.c;save();homeStats();claimGems('ms',{n:m.n});
     toast('🎉 '+m.n+' invite reward: +'+fmtK(m.c)+' coins +'+m.g+' 💎')
   }catch(e){toast('Network masla, dobara try karein')}}
 function ivText(){return '🎲 123 Ludo khelo aur jeeto! Mera Invite Code: '+S.pid+' — game mein Invite section mein ye code daalo aur '+fmtK(CLM_C)+' coins + '+CLM_G+' 💎 free pao!'}
@@ -3151,7 +3169,7 @@ async function ivClaim(){
     if(!tr.committed){ivClaimed=tr.snapshot.val()||{pid:raw};ivRender();toast('Aap pehle hi code laga chuke hain');return}
     ivClaimed={by:inv,pid:String(raw)};
     try{await db.ref('refs/by/'+inv+'/'+me).set({n:S.name||'Player',p:S.pid||0,paid:false,ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
-    S.coins=(S.coins||0)+CLM_C;save();homeStats();grantGems(CLM_G);
+    S.coins=(S.coins||0)+CLM_C;save();homeStats();claimGems('code');
     toast('🎉 Code lag gaya! +'+fmtK(CLM_C)+' coins +'+CLM_G+' 💎');ivRender()
   }catch(e){toast('Network masla, dobara try karein')}
   finally{ivBusy=false;const b2=$('ivGo');if(b2){b2.disabled=false;b2.style.opacity=''}}}
@@ -4889,7 +4907,7 @@ window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeSta
 (function(){var R={},g=function(k,f){try{R[k]=f()}catch(e){}};
  g('S',function(){return S});g('$',function(){return $});g('esc',function(){return esc});
  g('save',function(){return save});g('toast',function(){return toast});g('fanfare',function(){return fanfare});
- g('homeStats',function(){return homeStats});g('grantGems',function(){return grantGems});g('front',function(){return front});
+ g('homeStats',function(){return homeStats});g('claimGems',function(){return claimGems});g('front',function(){return front});
  g('LV_REW',function(){return LV_REW});g('LV_COL',function(){return LV_COL});g('lvTier',function(){return lvTier});
  g('renderLvInfo',function(){return renderLvInfo});
  window.__RW=R})();
@@ -6877,7 +6895,7 @@ if(!gl||!startWebGLFire()){
 </div></div>
 <script id="lvRewJs">
 (function(){
-const {S,$,esc,save,toast,fanfare,homeStats,grantGems,front,LV_REW,LV_COL,lvTier,renderLvInfo}=window.__RW||{};
+const {S,$,esc,save,toast,fanfare,homeStats,claimGems,front,LV_REW,LV_COL,lvTier,renderLvInfo}=window.__RW||{};
 function fmtCoinRew(n){
   if(n>=1e6)return (n/1e6).toFixed(1)+'M';
   if(n>=10000)return (n/1000).toFixed(1)+'K';
@@ -6947,7 +6965,7 @@ function claimLvRew(L){
   if(S.lr[L]){toast('Pehle hi collect ho chuka hai');return}
   S.lr[L]=1;
   if(r.c)S.coins=(S.coins||0)+r.c;
-  if(r.g)grantGems(r.g);
+  if(r.g)claimGems('level',{level:L});
   save();try{homeStats()}catch(e){}
   try{fanfare()}catch(e){}
   toast('🎁 Lv '+L+' Reward: '+(r.c?'+'+fmtCoinRew(r.c)+' 🪙 ':'')+(r.g?'+'+r.g+' 💎':''));
@@ -7260,7 +7278,7 @@ schedulePkMidnight();
 </div></div>
 <script id="dailyRewJs">
 (function(){
-const {S,$,esc,save,toast,fanfare,homeStats,grantGems,front,LV_REW,LV_COL,lvTier,renderLvInfo}=window.__RW||{};
+const {S,$,esc,save,toast,fanfare,homeStats,claimGems,front,LV_REW,LV_COL,lvTier,renderLvInfo}=window.__RW||{};
 const DR_DAYS=[
   {d:1,c:500,g:0,ic:'🪙',lb:'🪙 500'},
   {d:2,c:800,g:0,ic:'🪙',lb:'🪙 800'},
@@ -7326,7 +7344,7 @@ $('drCollect').onclick=()=>{
   const st=drState();if(!st.can)return;
   const rw=DR_DAYS[st.curIdx];
   if(rw.c)S.coins=(S.coins||0)+rw.c;
-  if(rw.g)grantGems(rw.g);
+  if(rw.g)claimGems('daily',{day:rw.d});
   S.dr={day:(st.curIdx+1)%7,last:st.tk,mon:S.dr.mon||''};
   try{localStorage.setItem('drLast',JSON.stringify(S.dr))}catch(e){}
   try{const fu=window.__getFUser&&window.__getFUser();if(fu&&window.getDb)window.getDb().ref('users/'+fu.uid+'/dr').set(S.dr).catch(()=>{})}catch(e){}
@@ -8292,6 +8310,9 @@ async function joinRoom2(id,pwGiven,isNew){
   const n=Object.keys((mem&&mem.val())||{}).length;
   if(n>=MAXM&&meta.o!==me){tst('Room full hai ('+MAXM+'/'+MAXM+')');return}
   stopList();
+  /* room khali hai to purani chat aur video saaf karein */
+  const cur=await get('vr/members/'+id);
+  if(cur&&!Object.keys(cur.val()||{}).some(u=>u!==me))await db.ref('vr/chat/'+id).remove().catch(()=>{});
   R={id,meta,members:{},pcs:{},seat:-1,muted:false,deaf:false,hm:false,track:null,stream:null,refs:[],ice:ICE_DEF,live:false,lastMsg:0,spk:0,ctx:null,an:null,anT:0,audioBox:document.createElement('div')};
   R.audioBox.style.cssText='position:fixed;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none';document.body.appendChild(R.audioBox);
   const rr=R;db.ref('config/ice').once('value').then(s=>{const v=s.val();if(Array.isArray(v)&&v.length)rr.ice=v;else if(v&&typeof v==='object'){const a=Object.values(v);if(a.length)rr.ice=a}}).catch(()=>{});
@@ -8306,8 +8327,11 @@ async function joinRoom2(id,pwGiven,isNew){
   rm(db.ref('vr/rooms/'+id),'value',s=>{const v=s.val();if(!v){if(R&&R.id===id)leaveRoom(false,'Room band ho gaya');return}R.meta=v;applyTheme();if(g('vrSeats'))renderSeats()});
   rm(db.ref('vr/kick/'+id+'/'+me),'value',s=>{if(s.exists()&&R&&R.id===id){db.ref('vr/kick/'+id+'/'+me).remove();leaveRoom(false,'Aapko room se hata diya gaya')}});
   rm(db.ref('config/roomBlock/'+id),'value',s=>{if(s.exists()&&R&&R.id===id)leaveRoom(false,'🚫 Ye room block kar diya gaya')});
-  const chat=db.ref('vr/chat/'+id).limitToLast(60);
-  rm(chat,'child_added',s=>{const m=s.val();if(!m||m.k!=='m'||!R||R.id!==id||!vCtl(m.u))return;if(m.t===VSTOP){vidOff();return}const v=window.__ytId(m.t);if(v){R.vid={id:v,k:s.key};vidShow()}});
+  /* sirf is baar room mein aane ke baad wale messages dikhayein */
+  const fromKey=db.ref('vr/chat/'+id).push().key;
+  const chat=db.ref('vr/chat/'+id).orderByKey().startAt(fromKey).limitToLast(60);
+  const vidQ=db.ref('vr/chat/'+id).limitToLast(60);
+  rm(vidQ,'child_added',s=>{const m=s.val();if(!m||m.k!=='m'||!R||R.id!==id||!vCtl(m.u))return;if(m.t===VSTOP){vidOff();return}const v=window.__ytId(m.t);if(v){R.vid={id:v,k:s.key};vidShow()}});
   rm(chat,'child_added',s=>onChat(s.val()));
   chat.once('value').then(()=>{if(R)R.live=true});
   if(!isNew)sysMsg(myName()+' aa gaya 👋');
@@ -9120,7 +9144,7 @@ function applyTheme(t){
 }
 function showRoom(){
   if(!R)return;
-  R.kept=0;
+  if(R.kept)R.hist=[]; /* bahar ja kar wapas aaye: purani chat saaf */R.kept=0;
   root.querySelectorAll('.vrSheetBg').forEach(x=>x.remove());
   const p=g('agpsP');if(p)p.classList.add('inRoom');
   navSync();
@@ -11344,8 +11368,8 @@ function open(r){
     const b=pick(r.bots),key='botGift'+r.i,day=new Date().toDateString();let got;
     try{got=localStorage.getItem(key)===day}catch(e){}
     if(got){say('🎶 '+b.n+': Welcome back! Aaj ka gift aap le chuke hain.');return}
-    if(typeof window.grantGems!=='function')return;
-    window.grantGems(3);try{localStorage.setItem(key,day)}catch(e){}
+    if(typeof window.claimGems!=='function')return;
+    window.claimGems('bot');try{localStorage.setItem(key,day)}catch(e){}
     const gm=document.getElementById('gm');if(gm&&window.S)gm.textContent=window.S.gems||0;
     try{window.saveGame()}catch(e){}
     say('🎁 '+b.f+' '+b.n+' ne aap ko 💎 3 ka gift diya!');
