@@ -1187,9 +1187,12 @@ html body #msu .hot .hin{animation:hotIn 1.1s ease-in-out infinite}
 </style>
 </head>
 <body>
-<div id="bootSp" style="position:fixed;inset:0;z-index:2147483646;background:#0b1538;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#ffd93d;font:900 30px system-ui,sans-serif"><style>#bootSp i{width:42px;height:42px;border-radius:50%;border:5px solid #ffffff33;border-top-color:#ffd93d;animation:bsp .8s linear infinite}@keyframes bsp{to{transform:rotate(360deg)}}</style>123 LUDO<i></i></div>
+<style>.ld3{display:flex;gap:10px;justify-content:center;align-items:flex-end;padding:14px 0 6px}.ld3 b{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 -3px 5px #0004,inset 0 2px 2px #fff8,0 5px 8px #0006;animation:ld3 .75s ease-in-out infinite}.ld3 b:nth-child(1){background:radial-gradient(circle at 50% 50%,#fff 4px,#0000 4.6px),linear-gradient(145deg,#ff6b6b,#c71f2e);animation-delay:0.00s}.ld3 b:nth-child(2){background:radial-gradient(circle at 28% 28%,#5a3600 3px,#0000 3.6px),radial-gradient(circle at 72% 72%,#5a3600 3px,#0000 3.6px),linear-gradient(145deg,#ffe25a,#e8a817);animation-delay:0.13s}.ld3 b:nth-child(3){background:radial-gradient(circle at 27% 27%,#fff 2.8px,#0000 3.4px),radial-gradient(circle at 50% 50%,#fff 2.8px,#0000 3.4px),radial-gradient(circle at 73% 73%,#fff 2.8px,#0000 3.4px),linear-gradient(145deg,#5ea2ff,#1c4fb8);animation-delay:0.26s}@keyframes ld3{0%,100%{transform:none}45%{transform:translateY(-14px) rotate(180deg)}70%{transform:rotate(360deg)}}#dlx{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;pointer-events:none}#bootSplash{justify-content:center!important}#bootSplash>:not(.ld3){display:none!important}</style>
+<div id="dlx"><div class="ld3"><b></b><b></b><b></b></div></div>
+<script>window.dl=function(on){var e=document.getElementById('dlx');clearTimeout(window.__dlT);e.style.display=on?'flex':'none';if(on)window.__dlT=setTimeout(function(){e.style.display='none'},30000)};</script>
+<div id="bootSp" style="position:fixed;inset:0;z-index:2147483646;background:#0b1538;display:flex;align-items:center;justify-content:center"><div class="ld3"><b></b><b></b><b></b></div></div>
 <script>(function(){var done=function(){var e=document.getElementById('bootSp');if(e)e.remove()};document.addEventListener('DOMContentLoaded',function(){setTimeout(done,700)});setTimeout(done,45000)})();</script>
-<div id="bootSplash" role="status" aria-live="polite">
+<div id="bootSplash" role="status" aria-live="polite"><div class="ld3"><b></b><b></b><b></b></div>
   <div></div>
   <div class="bs-mid">
     <div class="bs-moon">
@@ -1256,7 +1259,7 @@ html body #msu .hot .hin{animation:hotIn 1.1s ease-in-out infinite}
 <div id="gacList"></div></div></div>
 <div class="ov" id="lgw" style="z-index:8">
  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
- <div id="gwt"><i class="gsp"></i><b>Google account chooser khul raha hai...</b><small>Apna Gmail account chunein</small></div>
+ <div id="gwt"><div class="ld3"><b></b><b></b><b></b></div><b>Google account chooser khul raha hai...</b><small>Apna Gmail account chunein</small></div>
  <button class="wx" id="lgwX" aria-label="Band">✕</button>
  <div class="wl"><svg class="wlsvg" width="320" height="194" viewBox="0 0 560 340" aria-label="123 Ludo"><defs>
 <linearGradient id="gl_c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ffaff"/><stop offset=".55" stop-color="#2fd0e2"/><stop offset="1" stop-color="#0f93ad"/></linearGradient>
@@ -2077,7 +2080,7 @@ function begin(m){try{window.__gameFrom=($('onl')&&$('onl').style.display==='fle
   mode=m;act=m===4?[0,1,2,3]:[3,1];human=m===1?[3]:act.slice();variant=cfg.v;magic=(cfg.mg&&!ONL)?1:0;gold=[0,0,0,0];NT=4;capd=[0,0,0,0];mg=[1,1,1,1];kills=[0,0,0,0];over=false;winSeat=-1;
   pos=[0,1,2,3].map(()=>Array(NT).fill(-1).map((v,i)=>variant==='quick'&&i===0?0:v));cur=act[0];phase='roll';busy=false;mv=[];
   $('setup').style.display='none';$('ttl').style.display='none';$('game').style.display='flex';$('win').style.display='none';
-  document.body.classList.add('gm');buildPanels();try{$('game').classList.toggle('lcl',!ONL&&(m===2||m===4))}catch(e){}drawBoard();say('Dice phenkein');update();
+  document.body.classList.add('gm');try{window.__vrLeaveKept&&window.__vrLeaveKept()}catch(e){}buildPanels();try{$('game').classList.toggle('lcl',!ONL&&(m===2||m===4))}catch(e){}drawBoard();say('Dice phenkein');update();
 }
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openSetup(+b.dataset.m));
 $('again').onclick=()=>{
@@ -2818,7 +2821,7 @@ function evAct(e){if(e.k==='dailyrew'){openDailyRew();return}if(e.k==='lvrew'){o
   if(e.k==='link'&&/^https:\/\//.test(e.v||'')){window.open(e.v,'_blank');return}
   if(e.img){$('evde').innerHTML='<div class="evbig">'+e.img+'</div>'}else $('evde').textContent=e.e||'🎲';$('evdt').textContent=e.t;$('evdb').textContent=e.d||'';$('evd').style.display='flex'}
 window.renderEvents=renderEvents;window.updateDot=updateDot;
-function openEvents(){dtAdd('ev',1);S.evSeen=Date.now();save();updateDot();renderEvents();$('evp').style.display='flex';loadEvents(()=>{renderEvents();S.evSeen=Date.now();save();updateDot()})}
+function openEvents(){dtAdd('ev',1);S.evSeen=Date.now();save();updateDot();renderEvents();$('evp').style.display='flex';window.dl(true);setTimeout(()=>window.dl(false),3000);loadEvents(()=>{setTimeout(()=>window.dl(false),600);renderEvents();S.evSeen=Date.now();save();updateDot()})}
 $('navEv').onclick=openEvents;
 $('evx').onclick=()=>$('evp').style.display='none';
 $('evdo').onclick=()=>$('evd').style.display='none';
@@ -3109,7 +3112,7 @@ async function makePid(db,u){
   throw new Error('ID nahi ban saki')}
 function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#ffd180';m.textContent=tx||''}const m2=$('lgwMsg');if(m2){m2.style.color=ok?'#fff':'#ffe9a8';m2.textContent=tx||''}}
 /* ===== Robust Login helpers: timeout, busy state, clear error messages ===== */
-function lgBusy(b){['lgIn','lgUp','lgG','lgwG','lgwF'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
+function lgBusy(b){window.dl(!!b);['lgIn','lgUp','lgG','lgwG','lgwF'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
 const lgHttp=()=>/^https?:$/.test(location.protocol);
 const lgWebView=()=>/; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent||'');
 function lgErrMsg(er){
@@ -3183,6 +3186,7 @@ function facebookLogin(){
       if(c==='auth/account-exists-with-different-credential')toast('Is email ka account pehle se hai, Google ya Email se login karein');
       throw e}),60000)})}
 /* Guest ka bhi cloud record banta hai taake Owner Panel mein ID aur coins nazar aayein */
+window.__guestCloud=function(){guestCloud()};
 function guestCloud(){
   if(!lgHttp())return;
   window.__ensureFb(ok=>{if(!ok)return;try{window.__authBoot()}catch(e){}if(!authOK())return;
@@ -3283,7 +3287,7 @@ function ivRender(){
     h+='<div class="ivBox"><p style="margin:0 0 12px;text-align:center">Invite code lene ke liye pehle Login karein.</p><button class="gb y" id="ivLg" style="width:100%">Login karein</button></div>'
   }else{
     h+='<div class="ivBox"><small>Aap ka Invite Code</small><div class="ivCode" id="ivCd">'+esc(S.pid)+'</div><div class="ivRow"><button class="gb" id="ivCp">📋 Copy</button><button class="gb y" id="ivSh">📤 Share</button></div><button class="gb ivWa" id="ivWa">💬 WhatsApp par bhejein</button></div>';
-    if(ivClaimed===null){h+='<div class="ivBox"><small>Loading…</small></div>'}
+    if(ivClaimed===null){h+='<div class="ivBox"><small><div class="ld3"><b></b><b></b><b></b></div></small></div>'}
     else if(ivClaimed){h+='<div class="ivBox ivOk">✔ Aap ne dost ka code laga diya hai (ID '+esc(ivClaimed.pid||'')+')</div>'}
     else{h+='<div class="ivBox"><small>Kisi dost ne code diya hai?</small><div class="ivRow"><input id="ivIn" inputmode="numeric" maxlength="10" placeholder="Dost ka Invite Code"><button class="gb y" id="ivGo" style="flex:none">Claim</button></div><div class="ivNote">Ye sirf naye account (7 din ke andar) par ek hi dafa lagta hai.</div></div>'}
     h+='<div class="ivBox"><div class="ivStat"><div><b>'+cnt+'</b><small>Dost join hue</small></div></div>'+
@@ -3422,7 +3426,7 @@ function renderAcct(){
     b.innerHTML='<div>✅ '+esc(fUser.email||'Login')+'</div><div class="acid">ID: '+esc(S.pid||'...')+'</div><small>UID: '+esc(fUser.uid)+'</small><div style="display:flex;gap:8px;margin-top:8px"><button class="gb" id="acCp">📋 ID copy</button><button class="gb y" id="acOut">Logout</button></div>';
     $('acCp').onclick=()=>{try{navigator.clipboard.writeText(String(S.pid||''))}catch(e){}toast('ID copy ho gayi')};
     $('acOut').onclick=logout}
-  else b.innerHTML=authOK()?(!window.__authReady?'<div style="margin-bottom:8px">⏳ Account check ho raha hai...</div><button class="gb y" id="acIn" style="width:100%">🔐 Login / Sign up</button>':'<div style="margin-bottom:8px">⚠ Guest mode — coins sirf is phone mein hain</div><button class="gb y" id="acIn" style="width:100%">🔐 Login / Sign up</button>'):'<div>⚠ Login abhi set nahi hua (code mein Firebase key daalni hai)</div>';
+  else b.innerHTML=authOK()?(!window.__authReady?'<div style="margin-bottom:8px"><div class="ld3"><b></b><b></b><b></b></div>Account check ho raha hai...</div><button class="gb y" id="acIn" style="width:100%">🔐 Login / Sign up</button>':'<div style="margin-bottom:8px">⚠ Guest mode — coins sirf is phone mein hain</div><button class="gb y" id="acIn" style="width:100%">🔐 Login / Sign up</button>'):'<div>⚠ Login abhi set nahi hua (code mein Firebase key daalni hai)</div>';
   if(!fUser&&authOK())$('acIn').onclick=()=>{window.__retToStg=true;$('stg').style.display='none';$('acM').style.display='none';$('lgo').style.display='flex'};
   const bLo=$('stLo'),bAc=$('stAc');
   if(bLo&&bAc){
@@ -3552,7 +3556,7 @@ function lgFmt(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).to
 function lgAv(o){return '<div class="av">'+((typeof o.p==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p))?'<img src="'+o.p+'" alt="">':esc(o.a||'🙂'))+'</div>'}
 function lgTime(){const t=LGE+(lgSid()+1)*LGW-Date.now();return Math.floor(t/864e5)+'Days '+Math.floor(t%864e5/36e5)+'Hrs'}
 async function lgOpen(){try{lgInit()}catch(e){}const o=$('lgO');o.style.display='flex';
- o.innerHTML='<div class="lh"><button id="lgH">❓</button><span>League</span><button id="lgC">✖</button></div><div id="lgB"><div style="font-size:3rem">🏆</div><div><div class="dv">'+LGD[S.ld].toUpperCase()+'</div><div class="se">Season ends in<b>'+lgTime()+'</b></div></div><button class="va" id="lgV">VIEW ALL<br>DIVISIONS</button></div><div id="lgL"><div class="hd"><span style="width:44px">Rank</span><span style="flex:1;padding-left:56px">Name</span><span>Earnings</span></div><div id="lgR" style="padding:20px;text-align:center">Loading...</div></div>';
+ o.innerHTML='<div class="lh"><button id="lgH">❓</button><span>League</span><button id="lgC">✖</button></div><div id="lgB"><div style="font-size:3rem">🏆</div><div><div class="dv">'+LGD[S.ld].toUpperCase()+'</div><div class="se">Season ends in<b>'+lgTime()+'</b></div></div><button class="va" id="lgV">VIEW ALL<br>DIVISIONS</button></div><div id="lgL"><div class="hd"><span style="width:44px">Rank</span><span style="flex:1;padding-left:56px">Name</span><span>Earnings</span></div><div id="lgR" style="padding:20px;text-align:center"><div class="ld3"><b></b><b></b><b></b></div></div></div>';
  $('lgC').onclick=()=>o.style.display='none';$('lgH').onclick=lgRules;$('lgV').onclick=lgDivs;try{lgRoll();lgPush()}catch(e){}
  const sid=lgSid();let a=[];try{
   const snaps=await Promise.all([0,1,2,3,4,5].map(d=>getDb().ref('league/d'+d).once('value').catch(()=>null)));
@@ -3675,7 +3679,7 @@ try{
   b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>send(QR[+x.dataset.q]));
   $('owBk').onclick=()=>owSupport(b)}
  spOwSupport=function(b){
-  spOwOff();b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
+  spOwOff();b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
   getDb().ref('supportIdx').orderByChild('ts').limitToLast(50).once('value').then(x=>{
    const a=[];x.forEach(c=>{a.push(Object.assign({k:c.key},c.val()))});a.reverse();
    b.innerHTML='<h3 style="color:#fff04a;margin:4px 0 8px">🛟 Support chats ('+a.length+')</h3>'+(a.map(o=>'<div class="ordr spr" data-k="'+esc(o.k)+'" data-n="'+esc(o.n||'Player')+'" style="cursor:pointer"><b>'+esc(o.n||'Player')+'</b> • ID '+esc(o.pid||'-')+(o.uu>0?' <span class="st" style="background:#ff4d4d;color:#fff">'+o.uu+' naya</span>':'')+'<br>'+esc(o.last||'')+'<br><small style="opacity:.7">'+(o.ts?new Date(o.ts).toLocaleString():'')+'</small></div>').join('')||'<p style="color:#d6fff0">Abhi koi support message nahi</p>');
@@ -4101,7 +4105,7 @@ function renderShop(){
   ['c','g','o'].forEach(k=>$('shT'+k).classList.toggle('on',shTab===k));
   const l=$('shl');
   if(shTab==='o'){
-    l.innerHTML='<p style="color:#d6fff0;text-align:center">Load ho raha hai...</p>';
+    l.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
     getDb().ref('orders/'+fUser.uid).once('value').then(x=>{
       const a=[],v=x.val()||{};for(const k in v)a.push(v[k]);a.sort((p,q)=>(q.ts||0)-(p.ts||0));
       l.innerHTML=a.length?a.map(o=>ordHtml(o,false)).join(''):'<p style="color:#d6fff0;text-align:center">Abhi koi order nahi</p>'}).catch(()=>{l.innerHTML='<p style="color:#ffd0d0;text-align:center">Orders load nahi hue</p>'});
@@ -4160,7 +4164,7 @@ $('owx').onclick=()=>{$('own').style.display='none';if(owRef){owRef.off();owRef=
 [['O','o'],['G','g'],['P','p'],['M','m'],['C','c'],['K','k'],['L','l'],['S','s'],['T','t'],['U','u'],['R','r'],['Z','z']].forEach(([a,b])=>$('ow'+a).onclick=()=>{owTab=b;renderOwner()});
 $('owOld').onclick=()=>{if(!fAdm)return;$('own').style.display='none';$('pin').value=S.pin;$('adm').style.display='flex';$('pgo').click()};
 async function owRooms(b){
-  b.innerHTML='<p style="color:#d6fff0">AGPS load ho raha hai…</p>';
+  b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
   let rs,bl,q='';
   try{const db=getDb();rs=(await db.ref('vr/rooms').once('value')).val()||{};bl=(await db.ref('config/roomBlock').once('value')).val()||{}}catch(e){b.innerHTML='<p style="color:#fff">Permission nahi (Firebase rules check karein)</p>';return}
   if(owTab!=='r')return;
@@ -4187,7 +4191,7 @@ async function owRooms(b){
 }
 /* ---- Owner panel: Reports ---- */
 async function owReports(b){
-  b.innerHTML='<p style="color:#d6fff0">Loading...</p>';
+  b.innerHTML='<p style="color:#d6fff0"><div class="ld3"><b></b><b></b><b></b></div></p>';
   const db=getDb(),val=p=>db.ref(p).once('value').then(x=>x.val()).catch(()=>null);
   let list=[];
   try{(await db.ref('vr/reports').limitToLast(100).once('value')).forEach(c=>{list.push(Object.assign({key:c.key},c.val()))})}
@@ -4236,14 +4240,14 @@ function renderOwner(){
   else if(owTab==='u'){window.__owGifts&&window.__owGifts(b)}
   else if(owTab==='s'){owSupport(b)}
   else if(owTab==='l'){
-    b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
+    b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
     lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)']];
       b.innerHTML='<div class="ofm">'+F.map(f=>'<label style="color:#d6fff0;font-weight:800;font-size:.85rem">'+f[1]+'<input data-k="'+f[0]+'" maxlength="300" value="'+esc(LINKS[f[0]]||'')+'" autocomplete="off"></label>').join('')+'<button class="gb y" id="lnSv" style="flex:none">💾 Save</button></div>';
       $('lnSv').onclick=()=>{const v={};let bad=false;b.querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,x=i.value.trim();if(['support','home','share','privacy','terms'].includes(k)&&x&&!/^https?:\/\//.test(x)){bad=true}v[k]=x});
         if(bad){toast('Links https:// se shuru hon');return}
         getDb().ref('config/links').set(v).then(()=>{LINKS=v;lnApply();toast('✅ Links save ho gaye')}).catch(()=>toast('Permission nahi'))}})}
   else if(owTab==='k'){
-    b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
+    b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
     loadPacks(()=>{
       const row=id=>{const k=PACKS[id],isC=k.t==='c';
         return '<div class="pkedit"><span class="pke">'+(isC?'🪙':'💎')+'</span><label>'+(isC?'Coins':'Diamonds')+'<input data-f="a" data-id="'+id+'" inputmode="numeric" value="'+(isC?k.c:k.g)+'"></label><label>Price ('+CUR+')<input data-f="p" data-id="'+id+'" inputmode="decimal" value="'+k.pk+'"></label></div>'};
@@ -4260,7 +4264,7 @@ function renderOwner(){
       $('pkRs').onclick=()=>{uiConfirm('Sab prices default par wapas?',()=>{
         getDb().ref('config/packs').remove().then(()=>{for(const id in PACKS)Object.assign(PACKS[id],PACK_DEF[id]);toast('✅ Default ho gaya');renderOwner()}).catch(()=>toast('Permission nahi'))})}})}
   else if(owTab==='c'){
-    b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
+    b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
     loadPay(()=>{
       b.innerHTML='<div class="ofm"><b>Easypaisa</b><input id="cfEn" inputmode="numeric" maxlength="11" placeholder="Number" value="'+esc(PAYCFG.ep.n)+'"><input id="cfEa" maxlength="30" placeholder="Account naam" value="'+esc(PAYCFG.ep.name)+'">'+
        '<b>JazzCash</b><input id="cfJn" inputmode="numeric" maxlength="11" placeholder="Number" value="'+esc(PAYCFG.jc.n)+'"><input id="cfJa" maxlength="30" placeholder="Account naam" value="'+esc(PAYCFG.jc.name)+'">'+
@@ -4312,7 +4316,7 @@ function renderOwner(){
     };
   }
   else{
-    b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
+    b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
     getDb().ref('users').orderByChild('ts').limitToLast(300).once('value').then(async x=>{
       if(owTab!=='p')return;
       const bs=(await getDb().ref('bans').once('value')).val()||{};
@@ -4480,7 +4484,7 @@ function soRender(v){const a=Object.keys(v||{}).map(k=>Object.assign({id:k},v[k]
   $('soL').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(!fUser){toast('Like ke liye login karein');return}
     const r=getDb().ref('ludo/posts/'+b.dataset.l+'/lk/'+fUser.uid);r.once('value').then(x=>x.exists()?r.remove():r.set(true)).catch(()=>toast('Permission nahi'))});
   $('soL').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{uiConfirm('Post delete karein?',()=>{getDb().ref('ludo/posts/'+b.dataset.d).remove().catch(()=>toast('Permission nahi'))})})}
-function openSocial(){$('socP').style.display='flex';front($('socP'));
+function openSocial(){window.dl(true);setTimeout(()=>window.dl(false),700);$('socP').style.display='flex';front($('socP'));
   if(!authOK()){$('soL').innerHTML='<p style="color:#d6fff0;text-align:center">Social ke liye Firebase set hona chahiye</p>';return}
   if(!soRef){try{soRef=getDb().ref('ludo/posts').orderByKey().limitToLast(40);soRef.on('value',x=>soRender(x.val()),()=>{$('soL').innerHTML='<p style="color:#ffb0b0;text-align:center">Posts load nahi hue (Firebase Rules check karein)</p>'})}catch(e){}}}
 $('navSo').onclick=openSocial;$('soX').onclick=()=>$('socP').style.display='none';
@@ -4601,7 +4605,16 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   setupBar();setInterval(fillMe,3000);
   let stT=0;window.__mySt=function(h,txt){st.innerHTML=txt?'<div class="tx">'+esc(txt)+'</div>':h;st.classList.add('on');clearTimeout(stT);const m=!txt&&String(h).match(/ e-([a-z]+)/);stT=setTimeout(()=>st.classList.remove('on'),m&&window.XD?XD(m[1]):3500)};
   /* my emoji/chat show only in my sticker bubble (like the reference game); others unchanged */
-  const _r=react;react=function(e,p){p=p==null?3:p;if(p===me()){try{tone(520,.07,'sine',.2,2)}catch(x){}window.__mySt(typeof FC==='function'?FC(e):e);return}_r.apply(this,arguments)};
+  /* har player ka emoji us ki DP ke upar; dusri cheezein pehle jaisi */
+  const _r=react,dpL={};
+  document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.dpE{position:fixed;z-index:20;pointer-events:none}.dpE .xs{display:block;width:100%;height:100%;animation:dpIn .32s cubic-bezier(.25,1.3,.5,1) both;filter:drop-shadow(0 3px 5px #0006)}@keyframes dpIn{from{transform:scale(.4);opacity:0}}body.nochat .dpE{display:none}'}));
+  react=function(e,p){p=p==null?3:p;const av=document.querySelector('#pl'+p+' .av'),h=FC(e),m=String(h).match(/ e-([a-z]+)/);
+    if(!av||!m){if(p===me()){window.__mySt(h);return}_r.apply(this,arguments);return}
+    if(dpL[p])dpL[p].remove();
+    const r=av.getBoundingClientRect(),z=r.width*1.35,el=document.createElement('div');el.className='dpE';el.innerHTML=h;
+    el.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(r.left+r.width/2-z/2)+'px;top:'+(r.top+r.height/2-z/2)+'px';
+    document.body.appendChild(el);dpL[p]=el;setTimeout(()=>el.remove(),window.XD?XD(m[1]):3960);
+    try{tone(520,.07,'sine',.2,2)}catch(x){}};
   const _b=bubble;bubble=function(tx,p){if(p===me()){window.__mySt('',tx);return}_b.apply(this,arguments)};
 })();
 /* ===== ADMIN DICE CONTROL (sirf offline / bot game; online me band) ===== */
@@ -4959,7 +4972,7 @@ function draw(){const L=$$('fxL'),q=($$('fxq').value||'').toLowerCase(),u=me(),f
  if(T==='f'){const a=ar(FR);h='<div class="fxh">Friends: '+Object.keys(FR).length+'/300</div>'+(window.__frPriv?window.__frPriv():'')+(a.map(o=>{const x=window.__frExtra?window.__frExtra(o.u):'';return row(o,'ID '+(o.pid||'-'),x+'<button class="fxb" data-m="'+E(o.u)+'">'+(x?'💬':'💬 Message')+'</button><button class="fxb r" data-rm="'+E(o.u)+'" aria-label="Remove">🗑</button>',x?' data-busy="1"':'')}).join('')||'<div class="fxe">Abhi koi dost nahi.</div>')}
  else if(T==='m'){const a=ar(IB).sort((x,y)=>(y.ts||0)-(x.ts||0));h='<div class="fxr" data-go="r"><div class="fxa"><span class="i3 k-adduser"></span></div><div class="fxn"><b>Friend Requests</b>'+(rq?'<small>'+rq+' nayi request</small>':'')+'</div>'+(rq?'<b class="nb2">'+rq+'</b>':'')+'</div>'+(a.map(o=>row(o,E(o.last||''),'<div class="fxt2">'+ago(o.ts||Date.now())+(+o.u>0?'<b class="nb2">'+o.u+'</b>':'')+'</div>',' data-m="'+E(o.u)+'"')).join('')||'<div class="fxe">Abhi koi message nahi. Dost se chat shuru karein</div>')}
  else if(T==='r'){const a=ar(RQ);h='<div class="fxr" data-go="m"><div class="fxa"><span class="i3 k-back"></span></div><div class="fxn"><b>Friend Requests</b><small>Wapas Messages par</small></div></div><div class="fxr" data-ad="1"><div class="fxa"><span class="i3 k-plus"></span></div><div class="fxn"><b>Dost add karein</b><small>Player ID ya naam se</small></div></div>'+a.map(o=>row(o,'Dost banna chahta hai','<button class="fxb g" data-acc="'+E(o.u)+'">✅</button><button class="fxb r" data-rej="'+E(o.u)+'">✖</button>')).join('')||'<div class="fxe">Koi nayi request nahi</div>'}
- else if(T==='o'){h=!fAdm?'<div class="fxe">Sirf owner ke liye</div>':(OH||'<div class="fxe">Loading...</div>');if(fAdm&&Date.now()-OT>5000){OT=Date.now();loadO()}}
+ else if(T==='o'){h=!fAdm?'<div class="fxe">Sirf owner ke liye</div>':(OH||'<div class="fxe"><div class="ld3"><b></b><b></b><b></b></div></div>');if(fAdm&&Date.now()-OT>5000){OT=Date.now();loadO()}}
  else{const a=(S.rec||[]).filter(f);h=a.map(o=>row(o,'Recent player',FR[o.u]?'<button class="fxb" data-m="'+E(o.u)+'">💬</button>':'<button class="fxb g" data-add="'+E(o.u)+'">➕ Add</button>')).join('')||'<div class="fxe">Online match khelne ke baad players yahan dikhenge</div>'}
  L.innerHTML=h;Object.keys(Object.assign({},FR,IB,RQ)).forEach(x=>{if(!(x in PH)){PH[x]='';DB().ref('dp/'+x).once('value').then(v=>{const z=v.val();if(typeof z==='string'&&JPG.test(z)){PH[x]=z;draw()}}).catch(()=>{})}})}
 function tab(t){T=t;draw()}window.__soDraw=draw;
@@ -5758,7 +5771,7 @@ html,body{overscroll-behavior-y:none!important;overscroll-behavior-x:none}
  var busy=false,DUR=[4800,5000,5200],DEL=[0,180,360];
  window.__d3Starts=[];
  function run(){
-  if(busy)return;
+  if(busy||on)return;
   if(RM){settle();return}
   var setup=document.getElementById('setup');
   if(setup&&setup.style.display==='none')return;
@@ -5773,12 +5786,12 @@ html,body{overscroll-behavior-y:none!important;overscroll-behavior-x:none}
  }
  function tick(){try{if(typeof tone==='function'&&window.__d3User){[0,.16,.3,.5,.62,.86].forEach(function(dl,i){tone(150+i*22,.04,'square',.035,0,dl)})}}catch(e){}}
  /* ===== dice sirf mobile hilane par girti hain ===== */
- var B=cubes.map(function(){return {x:0,y:0,vx:0,vy:0,r:0,vr:0}}),on=false,until=0,last=0,G={x:0,y:9.8},avg=null,box=[];
+ var B=cubes.map(function(){return {x:0,y:0,vx:0,vy:0,r:0,vr:0}}),on=false,until=0,shaken=0,last=0,G={x:0,y:9.8},avg=null,box=[];
  var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
  function homeVisible(){var st=document.getElementById('setup');return !!st&&st.style.display!=='none'&&!document.hidden&&root.offsetParent!==null}
  function measure(){
   var nav=document.querySelector('.nav'),floor=nav&&nav.getBoundingClientRect().height?nav.getBoundingClientRect().top:innerHeight;
-  box=cubes.map(function(c,i){var r=c.w.getBoundingClientRect();return {l:-r.left,r:innerWidth-r.right,t:-r.top,b:floor-r.bottom,cx:r.left+r.width/2,cy:r.top+r.height/2,s:r.width}})}
+  box=cubes.map(function(c,i){var r=c.w.getBoundingClientRect(),q=svgEl.getBoundingClientRect();return {pt:Math.max(0,q.top+q.height*.09-r.bottom),pl:q.left,pr:q.right,l:-r.left,r:innerWidth-r.right,t:-r.top,b:floor-r.bottom,cx:r.left+r.width/2,cy:r.top+r.height/2,s:r.width}})}
  function draw(c,p){
   var d=c.d;
   c.w.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0)';
@@ -5798,7 +5811,13 @@ html,body{overscroll-behavior-y:none!important;overscroll-behavior-x:none}
     p.vx+=(-p.x*70-p.vx*12)*dt;p.vy+=(-p.y*70-p.vy*12)*dt;
     var near=Math.round(p.r/360)*360;p.vr+=((near-p.r)*60-p.vr*11)*dt;
    }
-   p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+   var py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+   /* upar se girti dice LUDO par uchal kar tik jati hai */
+   if(free&&py<=m.pt+.5&&p.y>m.pt&&m.cx+p.x>m.pl&&m.cx+p.x<m.pr){
+    p.y=m.pt;p.vy=Math.abs(p.vy)<110?0:-Math.abs(p.vy)*.45;
+    p.vx*=Math.pow(.02,dt);if(Math.abs(G.x)<2.5&&Math.abs(p.vx)<60)p.vx=0;
+    if(!p.vy){p.vr=0;p.r+=(Math.round(p.r/360)*360-p.r)*Math.min(1,dt*12);until=Math.max(until,shaken+5000)}
+    else p.vr*=.7}
    if(p.x<m.l){p.x=m.l;p.vx=Math.abs(p.vx)*.62;p.vr=p.vy*2}
    if(p.x>m.r){p.x=m.r;p.vx=-Math.abs(p.vx)*.62;p.vr=-p.vy*2}
    if(p.y<m.t){p.y=m.t;p.vy=Math.abs(p.vy)*.62;p.vr=-p.vx*2}
@@ -5815,6 +5834,7 @@ html,body{overscroll-behavior-y:none!important;overscroll-behavior-x:none}
   cubes.forEach(function(c,i){draw(c,B[i])});
   requestAnimationFrame(step)}
  function wake(ms){
+  shaken=performance.now();
   until=Math.max(until,performance.now()+ms);
   if(!on&&homeVisible()){measure();on=true;last=performance.now();requestAnimationFrame(step)}}
  function kick(x,y){B.forEach(function(p){p.vx+=x+(Math.random()-.5)*220;p.vy+=y+(Math.random()-.5)*220;p.vr+=(Math.random()-.5)*900})}
@@ -5825,10 +5845,10 @@ html,body{overscroll-behavior-y:none!important;overscroll-behavior-x:none}
   if(!avg){avg={x:x,y:y,z:a.z*k};return}
   var dx=x-avg.x,dy=y-avg.y,dz=a.z*k-avg.z,m=Math.hypot(dx,dy,dz);
   avg.x+=dx*.15;avg.y+=dy*.15;avg.z+=dz*.15;
-  if(m>1.1&&!RM&&homeVisible()){
+  if(m>3&&!RM&&homeVisible()){
    var fresh=!on;wake(2200);
    var f=Math.min(m,25)/25;
-   kick(-dx*22,dy*22-(fresh?260:0)-f*120)}}
+   kick(-dx*13,dy*13-(fresh?180:0)-f*80)}}
  var listening=false;
  function listen(){if(listening||!window.DeviceMotionEvent)return;listening=true;window.addEventListener('devicemotion',motion,{passive:true})}
  var ask=window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission;
@@ -8215,6 +8235,7 @@ const g=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tst=t=>{try{toast(t)}catch(e){}};
 const DBr=()=>{try{return getDb()}catch(e){return null}};
+const isGuest=()=>{try{const u=window.__getFUser&&window.__getFUser();return !u||!!u.isAnonymous}catch(e){return true}};
 const ME=()=>{try{const u=window.__getFUser&&window.__getFUser();return (u&&u.uid)||''}catch(e){return ''}};
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 const TAGS=['Chat','Ludo','Fun','Music','Friends','Learn','Night'];
@@ -8239,6 +8260,7 @@ function build(){
 }
 function openRooms(){
   build();
+  if(!ME()){try{window.__guestCloud()}catch(e){}}
   ['evp','vdP','socP'].forEach(x=>{const e=g(x);if(e)e.style.display='none'});
   const p=g('agpsP');if(!p)return;
   try{p.querySelectorAll('video').forEach(v=>v.pause())}catch(e){}
@@ -8281,14 +8303,34 @@ function vidOff(){if(R)R.vid=null;vidKill();vidTab()}
 /* Video: sirf room owner aur admin chala sakte hain. Player body par rehta hai taake Keep par band na ho. */
 const VID={el:null,t:0};
 function vidKill(){if(VID.el){VID.el.remove();VID.el=null}clearInterval(VID.t);VID.t=0}
+/* point par video box ke upar koi nazar aane wali cheez hai? (halka/transparent backdrop ignore) */
+function vidCovered(x,y,sl,w){
+  for(const e of document.elementsFromPoint(x,y)){
+    if(w.contains(e))continue;
+    if(e===sl||sl.contains(e))return false;
+    if(e.contains(sl))return true;
+    if(/^(IMG|BUTTON|INPUT|CANVAS|VIDEO|IFRAME|svg)$/.test(e.tagName))return true;
+    const c=getComputedStyle(e),m=c.backgroundColor.match(/[\d.]+/g);
+    if(c.backgroundImage!=='none'||(m&&(m.length<4||+m[3]>.35)))return true;
+  }
+  return true;
+}
 function vidPlace(){
   const w=VID.el;if(!w)return;
   if(!R||!R.vid){vidKill();return}
   const sl=g('rvVid');let on=false,q=null;
   if(sl){q=sl.getBoundingClientRect();
     if(q.width&&q.height){
-      const top=document.elementsFromPoint(q.left+q.width/2,q.top+q.height/2).find(x=>!w.contains(x));
-      on=!!top&&(top===sl||sl.contains(top))}}
+      /* 20 rows check karo, sab se bara khula hissa dikhao: gift box khule to bhi video chalti nazar aaye */
+      const N=20;let st=0,len=0,bs=0,bl=0;
+      for(let i=0;i<N;i++){const y=q.top+q.height*(i+.5)/N;
+        if([.12,.5,.88].some(f=>vidCovered(q.left+q.width*f,y,sl,w)))len=0;
+        else{if(!len)st=i;len++;if(len>bl){bl=len;bs=st}}}
+      on=bl>=4;
+      const t=bs?q.height*bs/N+'px':'-12px',d=bs+bl<N?q.height*(N-bs-bl)/N+'px':'0px';
+      w.style.clipPath=on?'inset('+t+' -6px '+d+' -6px)':'none';
+    }
+    if(sl.firstChild&&sl.firstChild.nodeValue)sl.firstChild.nodeValue='';}
   if(on){w.style.left=q.left+'px';w.style.top=q.top+'px';w.style.width=q.width+'px';w.style.height=q.height+'px'}
   const can=on&&!!isAdmin();w.style.opacity=on?'1':'0';w.style.pointerEvents=on?'auto':'none';
   const x=w.querySelector('button');if(x){x.style.display=isAdmin()?'':'none';x.style.pointerEvents=can?'auto':'none'}
@@ -8318,6 +8360,8 @@ function vidShow(){
   vidPlace();
 }
 window.__vrLeave=()=>{if(R)return leaveRoom(true)};
+/* game shuru hote hi Keep wala room exit */
+window.__vrLeaveKept=()=>{if(R&&R.kept){leaveRoom(false);updMini()}};
 window.__giftPanel=giftPanel;window.__gfVid=gfVidSrc;window.__gfPlay=(h,src)=>gfPlayIn(h,src);
 window.__rvKit=()=>({share:SHAREI,pow:POWI,pers:PERSI,mic:MICI,spk:SPKI,pad:PADI,chat:CHATI,disc:DISCI,clap:CLAPI,star:STARI,gift:GIFTI,bg:art('city')});
 
@@ -8390,7 +8434,7 @@ function listArr(){
   const byId=ids=>ids.map(id=>all.find(r=>r.id===id)).filter(Boolean);
   let a;
   if(top==='hot')a=all.filter(r=>r.c>0);
-  else if(top==='exp')a=all.filter(r=>r.c>0||(now-(r.la||r.ts||0))<12*3600e3);
+  else if(top==='exp')a=all.slice(); /* Explore: har room, khali bhi */
   else if(sub==='rec')a=byId(LS.get(lk('vrRec')));
   else if(sub==='joined')a=byId(LS.get(lk('vrJoin')));
   else if(sub==='fol')a=byId(LS.get(lk('vrFol')));
@@ -8466,12 +8510,17 @@ async function needUser(){
   let had='';try{had=S.uid||''}catch(e){}
   try{window.__ensureFb(()=>{})}catch(e){}
   if(had){tst('⏳ Ek second...');for(let i=0;i<50&&!ME();i++)await new Promise(r=>setTimeout(r,200));if(ME())return ME()}
+  /* login nahi: guest ke taur par andar aane do */
+  try{window.__guestCloud()}catch(e){}
+  for(let i=0;i<40&&!ME();i++)await new Promise(r=>setTimeout(r,200));
+  if(ME())return ME();
   tst('Room mein jane ke liye login karein');closePanel();
   const o=g('lgo');if(o){o.style.display='flex';try{front(o)}catch(e){}}
   return '';
 }
 async function createSheet(){
   const me=await needUser();if(!me)return;
+  if(isGuest()){tst('Room banane ke liye login karein');return}
   const mine=Object.keys(rooms).find(id=>rooms[id].o===me);
   if(mine){tst('Aapka room pehle se hai, usme ja rahe hain');joinRoom(mine);return}
   const db=DBr();if(!db){tst('Internet/Firebase abhi load nahi hua');return}
@@ -8487,8 +8536,8 @@ async function createSheet(){
 let blk={};
 let joining='';
 async function joinRoom(id,pwGiven,isNew){
-  if(joining===id)return;joining=id;
-  try{await joinRoom2(id,pwGiven,isNew)}finally{joining=''}
+  if(joining===id)return;joining=id;if(!R||R.id!==id)window.dl(true);
+  try{await joinRoom2(id,pwGiven,isNew)}finally{joining='';window.dl(false)}
 }
 async function joinRoom2(id,pwGiven,isNew){
   const me=await needUser();if(!me)return;
@@ -8497,7 +8546,7 @@ async function joinRoom2(id,pwGiven,isNew){
   const db=DBr();if(!db){tst('Internet/Firebase abhi load nahi hua');return}
   const get=p=>db.ref(p).once('value').catch(()=>null);
   let meta=rooms[id];const own=!!meta&&meta.o===me;
-  if(!own)tst('⏳ Room khul raha hai...');
+  
   /* apna room: list wale data se foran; doosra room: sab checks ek saath */
   let blocked=null,banned=null,mem=null;
   if(!own){
@@ -8671,7 +8720,7 @@ async function clubPanel(){
    '#clubP .tb{display:flex;gap:8px;margin:12px 0}#clubP .tb button{flex:1;padding:9px;border-radius:10px;border:1px solid #6fa8ff;background:none;color:#8fc0ff;font-weight:800}#clubP .tb button.on{background:linear-gradient(#2a4fa8,#2fa8c8);color:#fff;border-color:#f5c451}'+
    '#clubP .tk{display:flex;align-items:center;gap:10px;margin:8px 0}#clubP .tk>i{font-style:normal;font-size:1.6rem}#clubP .tk>span{flex:1}#clubP .tk>b{color:#ffe08a}#clubP input{width:100%;padding:10px;border-radius:8px;border:0;margin:6px 0}';document.head.appendChild(c)}
   const old=g('clubP');if(old)old.remove();
-  const w=document.createElement('div');w.id='clubP';w.innerHTML='<div><p class="c">Loading...</p></div>';document.body.appendChild(w);
+  const w=document.createElement('div');w.id='clubP';w.innerHTML='<div><p class="c"><div class="ld3"><b></b><b></b><b></b></div></p></div>';document.body.appendChild(w);
   w.onclick=e=>{if(e.target===w)w.remove()};
   let tab='d',back=0,view='',C={},all={};const cyc=dKey(cCyc());
   const load=async()=>{try{C=(await db.ref('vr/club/'+rid).once('value')).val()||{};all=(await db.ref('vr/clubPts/'+cyc).once('value')).val()||{}}catch(e){tst('Club load nahi hua (Firebase Rules check karein)')}};
@@ -8991,7 +9040,7 @@ function inviteSheet(i){
   });
 }
 function inviteIn(v){
-  if(!R||R.seat>=0)return;
+  if(!R||R.seat>=0||isGuest())return;
   const f=v.f,ok=R.meta.o===f||(R.meta.adm&&R.meta.adm[f]);if(!ok)return;
   const i=+v.i;if(!(i>=0))return;
   const sm=seatMap();if(sm[i]){return}
@@ -9011,6 +9060,7 @@ function seatTap(i,u){
 }
 async function takeSeat(i){
   if(!R||R.taking)return;
+  if(isGuest()){tst('🔒 Guest mic par nahi baith sakte, login karein');return}
   R.taking=1;const r0=R;
   try{await takeSeat0(i)}catch(e){tst('Mic seat nahi mili ('+((e&&(e.code||e.name||e.message))||'error')+')')}
   finally{r0.taking=0}
@@ -9388,7 +9438,7 @@ function applyTheme(t){
 }
 function showRoom(){
   if(!R)return;
-  if(R.kept)R.hist=[]; /* bahar ja kar wapas aaye: purani chat saaf */R.kept=0;
+  R.kept=0; /* Keep se wapas: chat barqarar rahe, sirf Exit par saaf */
   root.querySelectorAll('.vrSheetBg').forEach(x=>x.remove());
   const p=g('agpsP');if(p)p.classList.add('inRoom');
   navSync();
@@ -9705,13 +9755,13 @@ function giftPanel(ctx,pre){
   if(!ME()){tst('Pehle login karein');return}
   RT.querySelectorAll('.gfLy').forEach(x=>x.remove());
   const ly=document.createElement('div');ly.className='gfLy';
-  ly.innerHTML='<div class="gfBk"></div><div class="gfBal"><span class="gfPill"><i class="gfGem"></i><b id="gfBg">0</b><button id="gfPl" aria-label="Add diamonds">+</button></span><span class="gfPill"><i class="gfCoin"></i><b id="gfBc">0</b></span></div>'+
+  ly.innerHTML='<div class="gfBk"></div><div class="gfBal"><span class="gfHp"><i class="ic3 coin"></i><b id="gfBc">0</b><button id="gfPc" aria-label="Coins kharidein">+</button></span><span class="gfHp"><i class="ic3 gem"></i><b id="gfBg">0</b><button id="gfPl" aria-label="Diamonds kharidein">+</button></span></div>'+
    '<div class="gfPn"><div class="gfTb" id="gfTb"></div><div class="gfGr" id="gfGr"></div><div class="gfBt"><button class="gfRc" id="gfRc"><span id="gfRn">--</span><em></em></button><button class="gfAl" id="gfAl" aria-label="All on mic"></button><button class="gfQt" id="gfQt"><span id="gfQn">1</span><em></em></button><button class="gfSd" id="gfSd">Send</button></div></div>';
   RT.appendChild(ly);
   const $=id=>ly.querySelector('#'+id);
   let tab='c',sel='',qty=1,rec='',all=false,busy=false,pop=null,tm=0;
   const close=()=>{clearInterval(tm);ly.remove()};
-  const bal=()=>{let gm=0,cn=0;try{gm=S.gems||0;cn=S.coins||0}catch(e){}$('gfBg').textContent=gm;$('gfBc').textContent=cn};
+  const bal=()=>{let gm=0,cn=0;try{gm=S.gems||0;cn=S.coins||0}catch(e){}const k=n=>{n=Math.max(0,Math.floor(+n||0));for(const [v,x] of [[1e12,'t'],[1e9,'b'],[1e6,'m'],[1e3,'k']])if(n>=v){const q=Math.floor(n/v*10)/10;return (q%1?q.toFixed(1):String(q))+x}return String(n)};$('gfBg').textContent=k(gm);$('gfBc').textContent=k(cn)};
   tm=setInterval(()=>{if(!ly.isConnected){clearInterval(tm);return}bal()},800);
   const closePop=()=>{if(pop){pop.remove();pop=null}};
   function draw(){
@@ -9746,6 +9796,7 @@ function giftPanel(ctx,pre){
     const tb=t.closest('#gfTb button');if(tb){tab=tb.dataset.t;draw();return}
     const it=t.closest('.gfIt');if(it&&it.dataset.g==='k_giftbox'){popup(gfList().filter(x=>['g3','k_avocado','k_tar','k_honey','g5','k_chick','k_beat','k_csnow'].includes(x.id)).map(x=>[x.id,E(x.n)+' · '+(x.t==='g'?'💎':'🪙')+x.p]),it,v=>{sel=v});return}
     if(it){sel=it.dataset.g;draw();try{gfVidSrc(gfById(sel))}catch(x){}return}
+    if(t.closest('#gfPc')){close();if(ctx){tst('Coins ke liye room se bahar Shop kholein');return}closePanel();try{$('plC').click()}catch(x){tst('Shop khul nahi saka')}return}
     if(t.closest('#gfPl')){close();if(ctx){tst('Diamonds ke liye room se bahar Shop kholein');return}closePanel();try{openShop('g')}catch(x){tst('Shop khul nahi saka')}return}
     if(t.closest('#gfAl')){all=!all;draw();return}
     if(t.closest('#gfRc')){popup(others().map(u=>[u,E(RR.members[u].a||'🙂')+' '+E(RR.members[u].n||'Player')+(RR.members[u].s>=0?' 🎤':'')]),$('gfRc'),v=>{rec=v;all=false});return}
@@ -9850,7 +9901,7 @@ async function gfNext(){
 /* ---- Owner panel: Gifts editor ---- */
 window.__owGifts=function(b){
   const db=DBr();if(!db){b.innerHTML='<p style="color:#ffd0d0">Firebase abhi load nahi hua</p>';return}
-  b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
+  b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
   db.ref('config/gifts').once('value').then(s=>{
     const v=s.val(),src=gfMerge(v);
     let A=Object.keys(src).map(id=>Object.assign({id},src[id])).filter(x=>!x.off).sort((x,y)=>(x.o||0)-(y.o||0));
@@ -11961,7 +12012,7 @@ setInterval(function(){
       if(d!==d0){h+='<div class="ocD">'+E(d)+'</div>';d0=d}else if(gap>=5)h+='<div class="ocD">'+(gap<60?gap+' minute':Math.round(gap/60)+' ghante')+' baad</div>';
       t0=m.ts;
       h+='<div class="ocM'+(m.f===c.p[1]?' me':'')+'"><b>'+E(nm(c,m.f))+'</b>'+E(m.t)+'<small>'+E(time(m.ts))+'</small></div>'});
-    b.innerHTML=h||'<div class="ocD">Load ho raha hai...</div>';
+    b.innerHTML=h||'<div class="ocD"><div class="ld3"><b></b><b></b><b></b></div></div>';
     v.style.display='flex';if(atEnd)b.scrollTop=b.scrollHeight;
   }
   function openChat(k){
@@ -11984,7 +12035,7 @@ setInterval(function(){
     box.querySelectorAll('.ocR').forEach(function(r){r.onclick=function(){openChat(r.dataset.k)}});
   }
   window.owChats=function(b,database){
-    db=database;box=b;dmErr=mErr=false;b.innerHTML='<input id="ocQ" type="search" autocomplete="off" placeholder="🔍 Player ID ya naam likhein"><div class="ocW"><p>Load ho raha hai...</p></div>';
+    db=database;box=b;dmErr=mErr=false;b.innerHTML='<input id="ocQ" type="search" autocomplete="off" placeholder="🔍 Player ID ya naam likhein"><div class="ocW"><div class="ld3"><b></b><b></b><b></b></div></div>';
     b.querySelector('#ocQ').oninput=paint;
     if(window.owMRef)window.owMRef.off();
     var g=db.ref('gameChats').limitToLast(300),i=db.ref('chatIdx').orderByChild('ts').limitToLast(300);
@@ -11994,16 +12045,8 @@ setInterval(function(){
   };
 })();
 </script>
-<script>/* sab players ka emoji DP ke upar */
-(function(){var old=react,live={};
-var st=document.createElement('style');st.textContent='.dpE{position:fixed;z-index:20;pointer-events:none}.dpE .xs{display:block;width:100%;height:100%;animation:dpIn .32s cubic-bezier(.25,1.3,.5,1) both;filter:drop-shadow(0 3px 5px #0006)}@keyframes dpIn{from{transform:scale(.4);opacity:0}}body.nochat .dpE{display:none}';document.head.appendChild(st);
-window.react=function(e,p){p=p==null?3:p;var av=document.querySelector('#pl'+p+' .av'),h=FC(e),m=String(h).match(/ e-([a-z]+)/);
-if(!av||!m)return old.apply(this,arguments);
-if(live[p])live[p].remove();
-var r=av.getBoundingClientRect(),z=r.width*1.35,el=document.createElement('div');el.className='dpE';el.innerHTML=h;
-el.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(r.left+r.width/2-z/2)+'px;top:'+(r.top+r.height/2-z/2)+'px';
-document.body.appendChild(el);live[p]=el;setTimeout(function(){el.remove()},window.XD?XD(m[1]):3960);
-try{tone(520,.07,'sine',.2,2)}catch(x){}}})();
-</script>
+<style>/* gift box balance = home screen jaisa */
+.gfBal{gap:22px!important;padding:4px 10px 10px 20px!important}.gfHp{position:relative;display:flex;align-items:center;width:112px;height:28px;padding:0 3px 0 24px;box-sizing:border-box;border-radius:16px;background:linear-gradient(#1b7e62,#0f5a45);border:1.5px solid #8dffd555;box-shadow:0 4px 10px #0005,inset 0 1px 0 #ffffff2a;color:#fff}.gfHp .ic3{position:absolute;left:-12px;top:50%;width:35px;height:35px;transform:translateY(-50%);filter:drop-shadow(0 2px 2px #0007)}.gfHp b{flex:1;text-align:center;font-weight:800;font-size:.86rem}.gfHp button{flex:none;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:linear-gradient(#ffe26a,#f0a020);color:#5a3a00;font:900 1.05rem/1 sans-serif;box-shadow:0 2px 0 #9a6410;cursor:pointer}
+</style>
 </body>
 </html>
