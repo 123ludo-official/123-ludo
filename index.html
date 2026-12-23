@@ -3738,7 +3738,7 @@ const QP=['Hello','Hehehe','Oops','Good luck','Nice move','Play fast','Bravo','I
 function chatSend(t){t=String(t||'').trim().slice(0,200);if(!t)return;
   if(BAD.test(t)){toast('Please chat decently');return}
   bubble(t.slice(0,40),ONL?mySeat:3);
-  if(ONL){send({t:'chat',x:t.slice(0,60)});try{if(S.uid&&typeof getDb==='function')getDb().ref('gameChats').push({u:S.uid,pid:S.pid||'',n:(S.name||'Player').slice(0,12),o:oppName||'',t:t.slice(0,200),ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}}
+  if(ONL){send({t:'chat',x:t.slice(0,60)});try{if(S.uid&&typeof getDb==='function'){const gm={u:S.uid,pid:S.pid||'',n:(S.name||'Player').slice(0,12),o:oppName||'',t:t.slice(0,200),ts:firebase.database.ServerValue.TIMESTAMP},gr=getDb().ref('gameChats'),old=()=>gr.push(gm).catch(()=>{});if(curRoom)gr.push(Object.assign({r:String(curRoom)},gm)).catch(old);else old()}}catch(e){}}
   else if(mode===1){
     const rep=aiGirlReply(t);
     setTimeout(()=>{
@@ -4233,14 +4233,7 @@ function renderOwner(){
     b.innerHTML='<div class="ofm"><b>Player ID par Coins / Diamonds / Level do</b><input id="ogId" inputmode="numeric" placeholder="Player ID (jaise 100001)"><button class="gb" id="ogFind" style="flex:none">🔍 Dhoondo</button><div id="ogInfo" style="min-height:1.3em"></div>'+
       '<input id="ogC" inputmode="numeric" placeholder="Coins"><input id="ogG" inputmode="numeric" placeholder="Diamonds"><input id="ogLv" inputmode="numeric" placeholder="Level barhayein (jaise 10) — ya Set karne ke liye =50 likhein"><div style="display:flex;gap:8px"><button class="gb y" id="ogSend" style="flex:1">🎁 Do / Barhao (+)</button><button class="gb" id="ogTake" style="flex:1">➖ Kam karo</button></div><button class="gb" id="ogLvSet" style="background:#1c6d8a;color:#fff">⭐ Sirf Level Set / Barhao</button><button class="gb y" id="ogBan" style="flex:none">🚫 Ban / ✅ Unban</button></div>';
     $('ogFind').onclick=ogFind;$('ogSend').onclick=()=>ogSend(1);$('ogTake').onclick=()=>ogSend(-1);$('ogLvSet').onclick=()=>ogLevelOnly();$('ogBan').onclick=ogBan}
-  else if(owTab==='m'){
-    b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
-    if(window.owMRef)owMRef.off();
-    owMRef=getDb().ref('gameChats').limitToLast(300);
-    owMRef.on('value',x=>{
-      if(owTab!=='m')return;
-      const a=[];x.forEach(c=>{a.push(c.val())});a.reverse();
-      b.innerHTML='<h3 style="color:#fff04a;margin:4px 0 8px">💬 Match chat (live, '+a.length+')</h3>'+(a.map(m=>'<div class="ordr"><b>'+esc(m.n||'Player')+'</b> • ID '+esc(m.pid||'?')+(m.o?' → '+esc(m.o):'')+'<br>'+esc(m.t||'')+'<br><small style="opacity:.7">'+(m.ts?new Date(m.ts).toLocaleString():'')+'</small></div>').join('')||'<p style="color:#d6fff0">Abhi koi match chat nahi</p>')},()=>{b.innerHTML='<p style="color:#ffd0d0">Permission nahi (gameChats rule chahiye)</p>'})}
+  else if(owTab==='m'){window.owChats(b,getDb())}
   else if(owTab==='u'){window.__owGifts&&window.__owGifts(b)}
   else if(owTab==='s'){owSupport(b)}
   else if(owTab==='l'){
@@ -11833,6 +11826,107 @@ setInterval(function(){
   window.__dhPop=function(){if(owner!==null)H[owner].pop();paint()};
   var b=begin;begin=function(){H=[[],[],[],[]];owner=null;var o=b.apply(this,arguments);paint();return o};
   setInterval(paint,500);
+})();
+</script>
+
+<style id="ocCss">
+.ocH{color:#fff04a;margin:4px 0 8px;font-size:1.05rem}
+.ocR{display:flex;gap:10px;align-items:center;background:#fff;color:#123;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 3px 0 #0a3a2c;cursor:pointer}
+.ocA{width:40px;height:40px;flex:none;border-radius:50%;background:#1c6d5a;display:grid;place-items:center;font-size:1.4rem;overflow:hidden;border:2px solid #7fe0b8}
+.ocA img{width:100%;height:100%;object-fit:cover}
+.ocA+.ocA{margin-left:-24px}
+.ocN{flex:1;min-width:0}.ocN b{display:block;overflow-wrap:anywhere}.ocN span{display:block;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
+.ocT{font-size:.72rem;text-align:right;opacity:.65;flex:none}
+#ocV{position:fixed;inset:0;z-index:2147483000;display:none;flex-direction:column;background:linear-gradient(#0b4634,#083024);color:#fff;font-family:system-ui,sans-serif}
+#ocHd{display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px;background:#0a3a2c}
+#ocBk{width:44px;height:44px;flex:none;border:0;border-radius:14px;background:linear-gradient(#ff7a66,#d5362a);color:#fff;font-size:1.4rem;font-weight:900}
+.ocP{flex:1;min-width:0;display:flex;gap:6px;align-items:center;font-size:.82rem;overflow-wrap:anywhere}
+.ocP:last-child{flex-direction:row-reverse;text-align:right}
+#ocB{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:5px}
+.ocD{align-self:center;background:#0006;border-radius:10px;padding:3px 10px;font-size:.72rem;margin:6px 0}
+.ocM{max-width:78%;align-self:flex-start;background:#e9fff6;color:#10372a;border-radius:16px 16px 16px 4px;padding:7px 12px;overflow-wrap:anywhere}
+.ocM.me{align-self:flex-end;background:linear-gradient(#ffe36a,#f5ad00);border-radius:16px 16px 4px 16px}
+.ocM b{display:block;font-size:.72rem;color:#0b7f63}.ocM small{display:block;text-align:right;font-size:.66rem;opacity:.6}
+#ocQ{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:2px solid #2f8f72;background:#fff;color:#123;font:inherit}
+</style>
+<script id="ocJs">
+(function(){
+  var db=null,box=null,G=[],D=[],open=null,dmRef=null,U={},dmErr=false,mErr=false;
+  var AV=['🦁','🐯','🐼','🦊','🐸'];
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function dp(u){var x=U[u]||{};return '<div class="ocA">'+(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x.photo||'')?'<img alt="" src="'+x.photo+'">':(AV[x.av]||'🙂'))+'</div>'}
+  function need(u){if(!u||U[u]||u.indexOf('name:')===0)return;U[u]={};db.ref('users/'+u).once('value').then(function(s){var v=s.val()||{};U[u]={photo:v.photo,av:v.av,pid:v.pid,name:v.name};paint()}).catch(function(){})}
+  function time(ts){return ts?new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}
+  function day(ts){return ts?new Date(ts).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}):''}
+
+  /* match chat: har message ko uski jori (dono players) ki conversation mein daalo */
+  function matchList(){
+    var uidOf={},nameOf={},pidOf={},alias={};
+    G.forEach(function(m){uidOf[m.n]=m.u;nameOf[m.u]=m.n;pidOf[m.u]=m.pid});
+    /* owner ka farzi naam (Player1234) asal sender se jorein */
+    G.forEach(function(m){
+      if(!m.o||uidOf[m.o]||!/^Player\d{4}$/.test(m.o))return;
+      var r=G.filter(function(x){return x.o===m.n&&x.u!==m.u&&Math.abs((x.ts||0)-(m.ts||0))<6e5})[0];
+      if(r)alias[m.o]=r.u});
+    var C={},rooms={};
+    G.forEach(function(m){
+      var other=alias[m.o]||uidOf[m.o]||('name:'+(m.o||'?'));
+      var k=[m.u,other].sort().join('|');
+      var c=C[k]||(C[k]={k:'g:'+k,p:[m.u,other],names:{},pid:{},msgs:[]});
+      c.names[m.u]=nameOf[m.u];c.names[other]=nameOf[other]||m.o||'Player';c.pid[m.u]=pidOf[m.u];c.pid[other]=pidOf[other];
+      c.msgs.push({f:m.u,t:m.t,ts:m.ts})});
+    return Object.keys(C).map(function(k){var c=C[k];c.msgs.sort(function(a,b){return (a.ts||0)-(b.ts||0)});var l=c.msgs[c.msgs.length-1];c.last=l.t;c.ts=l.ts;c.p=[c.msgs[0].f,c.p[0]===c.msgs[0].f?c.p[1]:c.p[0]];return c}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  }
+  function dmList(){return D.map(function(o){var p=Object.keys(o.n||{});return {k:'d:'+o.k,key:o.k,p:[p[0],p[1]],names:o.n||{},pid:{},last:o.last,ts:o.ts}})}
+  function nm(c,u){return (c.names[u]||(U[u]||{}).name||'Player')}
+  function pid(c,u){return c.pid[u]||(U[u]||{}).pid||'-'}
+  function row(c){need(c.p[0]);need(c.p[1]);
+    return '<div class="ocR" data-k="'+E(c.k)+'">'+dp(c.p[0])+dp(c.p[1])+'<div class="ocN"><b>'+E(nm(c,c.p[0]))+' ↔ '+E(nm(c,c.p[1]))+'</b><span>'+E(c.last)+'</span></div><div class="ocT">'+E(day(c.ts))+'<br>'+E(time(c.ts))+(c.msgs?'<br>'+c.msgs.length+' msg':'')+'</div></div>'}
+
+  function view(){var v=document.getElementById('ocV');if(!v){v=document.createElement('div');v.id='ocV';v.innerHTML='<div id="ocHd"></div><div id="ocB"></div>';document.body.appendChild(v)}return v}
+  function close(){open=null;if(dmRef){dmRef.off();dmRef=null}var v=document.getElementById('ocV');if(v)v.style.display='none'}
+  function thread(){
+    if(!open)return;var c=open,v=view(),b=v.querySelector('#ocB');
+    var head=function(u){return '<div class="ocP">'+dp(u)+'<div><b>'+E(nm(c,u))+'</b><br>ID '+E(pid(c,u))+'</div></div>'};
+    v.querySelector('#ocHd').innerHTML='<button id="ocBk" aria-label="Wapas">‹</button>'+head(c.p[0])+head(c.p[1]);
+    v.querySelector('#ocBk').onclick=close;
+    var atEnd=b.scrollHeight-b.scrollTop-b.clientHeight<60||!b.childElementCount,h='',d0='',t0=0;
+    (c.msgs||[]).forEach(function(m){
+      var d=day(m.ts),gap=t0?Math.round((m.ts-t0)/60000):0;
+      if(d!==d0){h+='<div class="ocD">'+E(d)+'</div>';d0=d}else if(gap>=5)h+='<div class="ocD">'+(gap<60?gap+' minute':Math.round(gap/60)+' ghante')+' baad</div>';
+      t0=m.ts;
+      h+='<div class="ocM'+(m.f===c.p[1]?' me':'')+'"><b>'+E(nm(c,m.f))+'</b>'+E(m.t)+'<small>'+E(time(m.ts))+'</small></div>'});
+    b.innerHTML=h||'<div class="ocD">Load ho raha hai...</div>';
+    v.style.display='flex';if(atEnd)b.scrollTop=b.scrollHeight;
+  }
+  function openChat(k){
+    close();
+    var c=matchList().concat(dmList()).filter(function(x){return x.k===k})[0];if(!c)return;
+    open=c;view().querySelector('#ocB').innerHTML='';
+    if(c.key){c.msgs=[];dmRef=db.ref('chats/'+c.key).limitToLast(500);
+      dmRef.on('value',function(s){var a=[];s.forEach(function(x){a.push(x.val())});if(open===c){c.msgs=a;thread()}},function(){var b=view().querySelector('#ocB');b.innerHTML='<div class="ocD">Permission nahi (chats rule check karein)</div>'})}
+    thread();
+  }
+  function paint(){
+    if(open){if(!open.key){var f=matchList().filter(function(x){return x.k===open.k})[0];if(f)open=f}thread()}
+    if(!box||!box.isConnected||!box.querySelector('.ocW'))return;
+    var d=dmList(),m=matchList(),inp=box.querySelector('#ocQ'),q=(inp?inp.value:'').trim().toLowerCase();
+    d.concat(m).forEach(function(c){need(c.p[0]);need(c.p[1])});
+    if(q){var hit=function(c){return c.p.some(function(u){return /^\d+$/.test(q)?String(pid(c,u)).indexOf(q)>=0:nm(c,u).toLowerCase().indexOf(q)>=0})};d=d.filter(hit);m=m.filter(hit)}
+    box.querySelector('.ocW').innerHTML=
+      '<h3 class="ocH">✉️ Private chats ('+d.length+')</h3>'+(dmErr?'<p>Permission nahi (chatIdx rule check karein)</p>':d.map(row).join('')||'<p>Abhi koi private chat nahi</p>')+
+      '<h3 class="ocH">🎲 Match chats ('+m.length+')</h3>'+(mErr?'<p>Permission nahi (gameChats rule chahiye)</p>':m.map(row).join('')||'<p>Abhi koi match chat nahi</p>');
+    box.querySelectorAll('.ocR').forEach(function(r){r.onclick=function(){openChat(r.dataset.k)}});
+  }
+  window.owChats=function(b,database){
+    db=database;box=b;dmErr=mErr=false;b.innerHTML='<input id="ocQ" type="search" autocomplete="off" placeholder="🔍 Player ID ya naam likhein"><div class="ocW"><p>Load ho raha hai...</p></div>';
+    b.querySelector('#ocQ').oninput=paint;
+    if(window.owMRef)window.owMRef.off();
+    var g=db.ref('gameChats').limitToLast(300),i=db.ref('chatIdx').orderByChild('ts').limitToLast(300);
+    g.on('value',function(x){var a=[];x.forEach(function(c){a.push(c.val())});G=a.filter(function(m){return m&&m.u});paint()},function(){mErr=true;paint()});
+    i.on('value',function(x){var a=[];x.forEach(function(c){a.push(Object.assign({k:c.key},c.val()))});D=a.reverse();paint()},function(){dmErr=true;paint()});
+    window.owMRef={off:function(){g.off();i.off()}};
+  };
 })();
 </script>
 </body>
