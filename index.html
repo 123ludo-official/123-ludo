@@ -1956,7 +1956,7 @@ function update(){
 const say=t=>$('msg').textContent=t;
 function doRoll(fv){
   rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||((magic&&!ONL&&gold[cur])?(gold[cur]=0,6):1+(Math.random()*6|0));face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
-  const iv=setInterval(()=>{diceTick(n);if(++n>3){clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;update();after()}},70);
+  const iv=setInterval(()=>{diceTick(n);if(++n>3){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;update();after()}},70);
 }
 function after(){
   /* Naya rule: 6 aaye to goti nahi chalti, dobara dice. 3 six lagatar = sab 6 khatam. Warna jama hui chaalen chali jati hain */
@@ -2027,16 +2027,13 @@ function move(i){
   if(ONL&&human.includes(cur))send({t:'move',i,r:roll});
   const p=cur,q=pos[p][i],cap=captures(p,i),tgt=q<0?0:advQ(q,roll);let k=q;
   phase='wait';update();
-  const tkEl=$('t'+p+i),HOP_MS=230;
+  const tkEl=$('t'+p+i),HOP_MS=185;
   /* chalti goti sab ke upar */
   if(tkEl){tkEl.parentNode.appendChild(tkEl);void tkEl.getBoundingClientRect();tkEl.classList.add('mv')}
   const step=()=>{
     if(k<tgt){
       k=k<0?0:k+1;if(variant==='arrow'&&k===49)k=51;pos[p][i]=k;hop2(k);layout();
-      try{tkEl.animate([{translate:'0 0',easing:'cubic-bezier(.33,.66,.66,1)'},{translate:'0 -.42px',easing:'cubic-bezier(.33,0,.66,.33)'},{translate:'0 0'}],{duration:HOP_MS})}catch(e){}
-      /* utarte waqt halka dabao (squash), aakhri khane par ziada */
-      try{tkEl.style.transformBox='fill-box';tkEl.style.transformOrigin='50% 80%';tkEl.animate([{scale:'1'},{scale:'1.22',offset:.45},{scale:k>=tgt?'.94':'1'},{scale:'1'}],{duration:HOP_MS})}catch(e){}
-      setTimeout(()=>requestAnimationFrame(step),HOP_MS-12);
+      setTimeout(()=>requestAnimationFrame(step),HOP_MS-8);
     }else{
       if(tkEl)setTimeout(()=>tkEl.classList.remove('mv'),60);
       fin(i,q,cap);
@@ -3871,7 +3868,7 @@ $('brr').onclick=()=>{
   const cost=undoCost();spendGems(cost).then(ok=>{
     if(!ok){toast('Diamond kam hain');flushRoll();return}
     undoLeft--;undoCnt++;pendRoll=null;clearTimeout(nxT);clearTimeout(mvT);sc[cur]=sixPrev;bank=bankSnap.slice();pq=[];pendX=false;pickMulti=false;selV=null;hidePop();shown=0;mv=[];rollingF=false;busy=false;phase='roll';
-    (function(){var h=$('vhist');if(h&&h.lastChild)h.lastChild.remove()})();toast('Undo! −'+cost+' 💎');update();undoUI();doRoll()})};
+    (function(){var h=$('vhist');if(h&&h.lastChild)h.lastChild.remove()})();try{window.__dhPop()}catch(e){}toast('Undo! −'+cost+' 💎');update();undoUI();doRoll()})};
 undoUI();
 
 /* ===== ONLINE VOICE (WebRTC + low-latency Relay fallback, direct mobile mic) ===== */
@@ -11782,5 +11779,61 @@ html body #game #rq:not(:has(.rqc:not([style]))){display:none!important}
 html body #game:has(#rq .rqc:not([style])) #vhist{display:none}
 html body #game .frame.frame{width:100%!important;max-width:min(100%,calc(100svh - min(100vw,520px)*.8333))!important;padding:calc(var(--k)*22)!important;box-sizing:border-box;border-radius:calc(var(--k)*34)!important;background:repeating-linear-gradient(100deg,#8f5233 0 22px,#834a2e 22px 25px)!important;box-shadow:0 calc(var(--k)*10) 0 #4d2a18,0 14px 30px #0008!important}
 html body #game #bw{border-radius:calc(var(--k)*44);overflow:hidden}
-</style></body>
+</style>
+<script id="noBlankBtn">
+/* game screen par khali (bina icon/text) gol button chhupao */
+setInterval(function(){
+  var g=document.getElementById('game');if(!g||getComputedStyle(g).display==='none')return;
+  document.querySelectorAll('#game button,#game .eb,body>button').forEach(function(e){
+    if(e.classList.contains('dice'))return;
+    var blank=!e.textContent.trim()&&!e.children.length&&getComputedStyle(e).backgroundImage.indexOf('url(')<0
+      &&['::before','::after'].every(function(q){var c=getComputedStyle(e,q).content;return c==='none'||c==='normal'});
+    if(blank||e.classList.contains('eb'))e.style.setProperty('visibility','hidden','important');
+  });
+},500);
+</script>
+
+<style id="dhCss">
+/* purana dice history / last dice hatao */
+#game #rq,#game #lastD,#game #vhist{display:none!important}
+#game .prow{position:relative}
+#game .dh{position:absolute;display:flex;gap:1.1vw;pointer-events:none;z-index:6}
+#pt .dh{bottom:-9px}#pb .dh{top:2px}
+#game .dh.l{left:6px}#game .dh.r{right:6px;flex-direction:row-reverse}
+.dh i{width:min(5.6vw,28px);height:min(5.6vw,28px);border-radius:22%;background:linear-gradient(#fff 75%,#dfe1e8);box-shadow:0 2px 0 #9da0ab,0 3px 5px #0007;padding:1px;box-sizing:border-box;animation:dhIn .22s cubic-bezier(.2,1.5,.4,1)}
+@keyframes dhIn{from{transform:scale(.3);opacity:0}}
+/* goti: chalte waqt thori bari, smooth phislan */
+#bd .tk.mv{transition:transform .17s cubic-bezier(.45,.05,.55,.95)!important}
+#bd .tk.mv>*{transform-box:fill-box;transform-origin:50% 75%;scale:1.3;transition:scale .15s ease-out}
+</style>
+<script id="dhJs">
+(function(){
+  var H=[[],[],[],[]],owner=null;
+  var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function face(v){var o='<svg viewBox="0 0 30 30" width="100%" height="100%">';P[v].forEach(function(n){o+='<circle cx="'+(6+n%3*9)+'" cy="'+(6+(n/3|0)*9)+'" r="3.3" fill="#15151c"/>'});return o+'</svg>'}
+  function paint(){
+    for(var p=0;p<4;p++){
+      var pl=document.getElementById('pl'+p);if(!pl)continue;
+      var row=pl.parentNode,d=document.getElementById('dh'+p);
+      if(!d){d=document.createElement('div');d.id='dh'+p}
+      if(d.parentNode!==row)row.appendChild(d);
+      var cls='dh '+(pl.classList.contains('r')?'r':'l');if(d.className!==cls)d.className=cls;
+      var k=H[p].join('');
+      if(d.dataset.k!==k){
+        var old=d.dataset.k||'';
+        if(k.indexOf(old)!==0){d.innerHTML='';old=''}
+        H[p].slice(old.length).forEach(function(v){var i=document.createElement('i');i.innerHTML=face(v);d.appendChild(i)});
+        d.dataset.k=k;
+      }
+      /* jab dice dikh rahe hon to naam ki jagah le lete hain */
+      var n=document.getElementById('nm'+p);if(n)n.style.visibility=k?'hidden':'';
+    }
+  }
+  window.__dhAdd=function(p,v){if(owner!==p){H=[[],[],[],[]];owner=p}H[p].push(v);paint()};
+  window.__dhPop=function(){if(owner!==null)H[owner].pop();paint()};
+  var b=begin;begin=function(){H=[[],[],[],[]];owner=null;var o=b.apply(this,arguments);paint();return o};
+  setInterval(paint,500);
+})();
+</script>
+</body>
 </html>
