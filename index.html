@@ -3137,7 +3137,8 @@ const TASKS=[
  {id:'t_undo',t:'Undo dice 1 baar use karein',n:1,r:50,f:d=>d.undo||0,go:'online',ch:'🧰'},
  {id:'t_kill4',t:'Kill 4 tokens (Ludo)',n:4,r:150,f:d=>d.kills||0,go:'any',ch:'🎁',cl:'b'},
  {id:'t_online',t:'2 online match khelo',n:2,r:120,f:d=>d.online||0,go:'online',ch:'🧰'},
- {id:'t_win3',t:'3 game jeeto',n:3,r:200,f:d=>d.wins||0,go:'any',ch:'🧰'}
+ {id:'t_win3',t:'3 game jeeto',n:3,r:200,f:d=>d.wins||0,go:'any',ch:'🧰'},
+ {id:'t_ad',t:'Ad dekho (1 ad)',n:1,r:80,f:d=>d.ads||0,go:'ad',ch:'📺'}
 ];
 function dtGet(){const k=todayK();if(!S.dt||S.dt.k!==k)S.dt={k:k,played:0,wins:0,coins:0,online:0,ev:0,ads:0,x2:0,cl:{},all:0};return S.dt}
 function dtAdd(f,n){const d=dtGet();d[f]=(d[f]||0)+n;save();try{updateDot()}catch(e){}}
@@ -10699,6 +10700,7 @@ function mxPlay(id){
   a.play().catch(()=>tst('Play nahi hua, play button dabayein'));
   if(!MX.tick)MX.tick=setInterval(mxMix,500);
   mxMix();mxUI();
+  clearTimeout(MX.chk);MX.chk=setTimeout(()=>{if(!R||!MX.cur||!MX.share)return;const all=Object.keys(R.members||{}).filter(u=>u!==ME()).length,ok=Object.values(R.pcs).filter(P=>P.pc.connectionState==='connected').length;if(all)tst(ok?'🎵 Gana '+ok+'/'+all+' logon tak pohanch raha hai':'⚠️ Gana kisi tak nahi pohanch raha: voice connection nahi bana')},8000);
 }
 function mxToggle(){
   const a=mxAu();
@@ -14034,6 +14036,5 @@ html body #admP#admP#admP>button{flex:none!important;box-sizing:border-box!impor
 html body #admP#admP#admP>button[data-n="0"],html body #admP#admP#admP>#admK,html body #admP#admP#admP>#admX{width:auto!important;padding:0 8px!important;font-size:11px!important}
 </style>
 <style id="turnArrowCss">html body #game#game.noRollTurn .pl.me .dw::before{content:none!important;display:none!important}</style>
-<style id="noTaskAd">html body #dtp#dtp #dtUp,html body #dtp#dtp .dtnote{display:none!important}html body #dtp#dtp #dtAll{flex:1 1 100%!important;grid-column:1/-1!important}</style>
 </body>
 </html>
