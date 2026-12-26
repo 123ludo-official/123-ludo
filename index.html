@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>window.fmtN=function(n){n=Math.max(0,Math.floor(+n||0));var u=[[1e12,'t'],[1e9,'b'],[1e6,'m'],[1e3,'k']];for(var i=0;i<4;i++)if(n>=u[i][0])return Math.floor(n/u[i][0]*10)/10+u[i][1];return String(n)};</script>
 <script id="phoneFrame">(function(){
 if(window.name==='phoneView'||innerWidth<=600||!/^(https?|file):$/.test(location.protocol))return;
 window.stop();
@@ -3325,7 +3326,7 @@ function pfSkin(self,uid,v){
   x.innerHTML='<div class="xn">'+esc(name)+'</div>'+(bot?'<div class="xm">🤖 Computer player</div>':
    '<div class="xm"><button id="xLv">'+Math.max(1,+v.lv||1)+'</button>'+(co?'<span>'+co[0].split(' ')[0]+'</span>':'')+'<span>'+gd+'</span><span>| ID: '+esc(String(pid))+'</span><button id="xCp">📋</button></div>'+
    (v.bio?'<div class="xb">'+esc(v.bio)+'</div>':'')+
-   (self?'<div class="xc"><span>🪙 '+(+S.coins||0)+'</span><span>💎 '+(+S.gems||0)+'</span></div>':'')+
+   (self?'<div class="xc"><span>🪙 '+window.fmtN(S.coins)+'</span><span>💎 '+window.fmtN(S.gems)+'</span></div>':'')+
    '<div class="xbox xl"><b>League</b><span>🏆 '+lg+'<small>Current</small></span></div>'+
    '<div class="xbox"><div class="pxr pxh"><span></span><span>Wins</span><span>Win Rate</span></div><div class="pxr"><span>🎲 LUDO</span><span>'+w+'/'+g+'</span><span>'+(g?(w/g*100).toFixed(1):'0.0')+'%</span></div></div>')+
    (!self&&uid?'<button id="xAdd">👥 Add Friend</button>':'');
@@ -9233,6 +9234,7 @@ function entryNext(r){
   try{if(u===ME())dp(S.photo);else DBr().ref('dp/'+u).once('value').then(x=>dp(x.val())).catch(()=>{})}catch(e){}
   d.style.top=(seats.getBoundingClientRect().bottom-rv.getBoundingClientRect().top+4)+'px';
   window.__entStyle&&window.__entStyle(d,u===ME()?S.entFx:m.en);
+  d.style.setProperty('position','absolute','important');d.style.zIndex='30';
   rv.appendChild(d);
   setTimeout(()=>{d.remove();r.entBusy=0;entryNext(r)},3000);
 }
@@ -9804,7 +9806,7 @@ function entryShow(){
 function onChat(v){
   if(!v||!R)return;
   const ent=v.k==='s'&&/^(.*) aa gaya 👋$/.exec(String(v.t||''));
-  if(ent){if(Date.now()-(v.ts||0)<15000&&entQ.length<5){entQ.push(ent[1]);setTimeout(entryShow,300)}return}
+  if(ent){return}
   if(v.k==='r'){if(R.live){if(typeof v.e==='string'&&v.e.slice(0,2)==='x:'){if(v.u!==ME())xRx(v.u,v.e)}else floatRx(v.e)}return}
   (R.hist=R.hist||[]).push(v);if(R.hist.length>80)R.hist.shift();
   const box=g('vrChat');if(box)addMsg(box,v);
@@ -12147,7 +12149,7 @@ function open(r){
     if(got){say('🎶 '+b.n+': Welcome back! Aaj ka gift aap le chuke hain.');return}
     if(typeof window.claimGems!=='function')return;
     return;try{localStorage.setItem(key,day)}catch(e){}
-    const gm=document.getElementById('gm');if(gm&&window.S)gm.textContent=window.S.gems||0;
+    const gm=document.getElementById('gm');if(gm&&window.S)gm.textContent=window.fmtN(window.S.gems);
     try{window.saveGame()}catch(e){}
     say('🎁 '+b.f+' '+b.n+' ne aap ko 💎 3 ka gift diya!');
   },10000);
@@ -14992,7 +14994,7 @@ function draw(){
  d.textContent='';const w=add(d,'div','w'),hd=add(w,'div','hd');
  [[22,26,74,78,'History',()=>{hist=!hist;draw()}],[430,40,48,48,'Diamonds kharidein',()=>{d.style.display='none';document.getElementById('cst').style.display='none';openShop('g')}],[496,32,72,72,'Coupon',()=>toast('Coupon jaldi aa raha hai')],[662,26,74,74,'Band karein',()=>{d.style.display='none'}]].forEach(([x,y,W,h,label,f])=>{const b=add(hd,'button','',null,f);b.setAttribute('aria-label',label);
   [['left',x],['top',y],['width',W],['height',h]].forEach(([p,v])=>b.style.setProperty(p,'calc(var(--k)*'+v+')','important'))});
- add(hd,'b','',String(S.gems|0));
+ add(hd,'b','',window.fmtN(S.gems));
  const photo=document.querySelector('#lva img');if(photo)add(hd,'span','av').appendChild(photo.cloneNode());
  const fl=add(w,'div','fl');['All','Diamonds','Activity','Premium','Featured'].forEach(n=>add(fl,'button',flt===n&&!hist?'on':'',n,()=>{flt=n;hist=false;draw()}));
  if(hist)return add(w,'p','',(S.hist||[]).join('<br>')||'Abhi koi khareedari nahi.');
@@ -15049,7 +15051,7 @@ function add(p,tag,c,html,f){const e=p.appendChild(document.createElement(tag));
 function set(i){S.thm=i<0?'':NAME[i];if(i<0)S.hbg=0;save();window.__applyCst();toast(i<0?'Asli theme wapas lag gayi':NAME[i]+' theme lag gayi');draw()}
 function draw(){d.textContent='';const s=add(d,'div','s');add(s,'img').src=IMG[tab];
  const btn=(r,label,f)=>pos(add(s,'button','',null,f),r).setAttribute('aria-label',label);
- const gm=pos(add(s,'span','gm',String(S.gems|0)),[337,45,90,36]);gm.style.background=GEM[tab];
+ const gm=pos(add(s,'span','gm',window.fmtN(S.gems)),[337,45,90,36]);gm.style.background=GEM[tab];
  btn([28,28,84,82],'Mine',()=>{mine=!mine;draw()});
  btn([430,40,48,48],'Diamonds kharidein',()=>{d.style.display='none';document.getElementById('cst').style.display='none';openShop('g')});
  btn([496,32,74,72],'Coupon',()=>toast('Coupon jaldi aa raha hai'));
@@ -15094,7 +15096,7 @@ function info(no){const s=slots[no];if(!s)return toast('No.'+no+': abhi tak koi 
 function draw(){if(d.style.display!=='block')return;const top=d.scrollTop;d.textContent='';const w=add(d,'div','w'),hd=add(w,'div','hd');
  [[26,34,58,58,'Madad',()=>toast('Buy dabayein: aap ka voice room 2 ghante tak room list mein sab se upar rehta hai.')],[430,40,48,48,'Diamonds kharidein',()=>{close();document.getElementById('cst').style.display='none';openShop('g')}],[662,26,74,74,'Band karein',()=>close()]].forEach(([x,y,W,h,label,f])=>{const b=add(hd,'button','',null,f);b.setAttribute('aria-label',label);
   [['left',x],['top',y],['width',W],['height',h]].forEach(([p,v])=>b.style.setProperty(p,'calc(var(--k)*'+v+')','important'))});
- add(hd,'span','gm',String(S.gems|0));
+ add(hd,'span','gm',window.fmtN(S.gems));
  NOS.forEach(no=>{const s=slots[no],sold=live(s),r=add(w,'div','r');add(r,'div','tab','No.'+no);const c=add(r,'div','cd');add(c,'div','fr',CP.price('pin',0)?'💎 '+CP.price('pin',0).toLocaleString():'Free');
   if(sold){add(c,'div','st','Sold (buy)');const l=add(c,'div','dl');add(l,'b','','Deal |');const a=add(l,'span','av');
    if(/^(https?:|data:image)/.test(s.av||'')){add(a,'img').src=s.av}else a.textContent=s.av||'🙂';
@@ -15221,7 +15223,7 @@ function cards(q){const g=box.querySelector('.g');g.textContent='';
 function draw(){box.textContent='';const w=add(box,'div','w'),hd=add(w,'div','hd');
  [[22,26,90,76,'Meri IDs',()=>toast('Aap ki IDs: '+((S.uqs||[]).join(', ')||'abhi koi nahi'))],[430,40,48,48,'Diamonds kharidein',()=>{box.style.display='none';document.getElementById('cst').style.display='none';openShop('g')}],[578,30,66,66,'Madad',()=>toast('Diamonds se ID khareedein: card do dafa dabayein. ✏️ se asli ID wapas lagti hai.')],[662,26,74,74,'Band karein',()=>{box.style.display='none'}],[574,180,58,58,'Asli ID lagayein',()=>own('')]].forEach(([x,y,W,h,label,f])=>{const b=add(hd,'button','',null,f);b.setAttribute('aria-label',label);
   [['left',x],['top',y],['width',W],['height',h]].forEach(([p,v])=>b.style.setProperty(p,'calc(var(--k)*'+v+')','important'))});
- add(hd,'span','gm',String(S.gems|0));
+ add(hd,'span','gm',window.fmtN(S.gems));
  add(hd,'div','id','ID: <b></b>').lastChild.textContent=S.uq||S.pid||'—';
  const photo=document.querySelector('#lva img');if(photo){const c=add(hd,'img','av');c.src=photo.src;c.alt=''}
  const sb=add(w,'div','usb'),se=add(sb,'div','se','<span>🔍</span>'),inp=add(se,'input');inp.inputMode='numeric';inp.maxLength=8;inp.placeholder='Search your favorite ID';inp.oninput=()=>cards(inp.value.replace(/\D/g,''));
@@ -15592,7 +15594,7 @@ window.__vehDrive=()=>play(S.veh|0);
 function add(p,x,y,w,h,tag,html,f){const e=p.appendChild(document.createElement(tag));[['left',x],['top',y],['width',w],['height',h]].forEach(([k,v])=>e.style.setProperty(k,'calc(var(--k)*'+v+')','important'));if(html!=null)e.innerHTML=html;if(f){e.type='button';e.onclick=f}return e}
 function equip(i){S.veh=i;save();toast(i?N[i]+' lag gayi':'Vehicle hata di');draw();play(i)}
 function draw(){d.textContent='';const w=d.appendChild(document.createElement('div'));w.className='w';w.style.backgroundImage='url('+D.bg+')';
- add(w,340,42,86,44,'b',String(S.gems|0)).style.cssText+=';background:#14263f;line-height:1.5';
+ add(w,340,42,86,44,'b',window.fmtN(S.gems)).style.cssText+=';background:#14263f;line-height:1.5';
  add(w,430,40,48,48,'button',null,()=>{d.style.display='none';document.getElementById('cst').style.display='none';openShop('g')}).setAttribute('aria-label','Diamonds kharidein');
  add(w,662,26,74,74,'button',null,()=>{d.style.display='none'}).setAttribute('aria-label','Band karein');
  add(w,22,30,76,72,'button','📜<br>History',()=>{hist=!hist;draw()}).style.cssText+=';font-size:calc(var(--k)*24);line-height:1.2';
@@ -15615,7 +15617,7 @@ function preview(i){const o=document.getElementById('efPv');if(o)o.remove();cons
 function add(x,y,w,h,tag,html,f,label){const e=d.firstChild.appendChild(document.createElement(tag));[['left',x],['top',y],['width',w],['height',h]].forEach(([k,v])=>e.style.setProperty(k,'calc(var(--k)*'+v+')','important'));if(html!=null)e.innerHTML=html;if(f){e.type='button';e.onclick=f}if(label)e.setAttribute('aria-label',label);return e}
 function equip(i){S.entFx=i;save();toast(N[i]+' lag gaya');draw();preview(i);}
 function draw(){d.textContent='';const w=d.appendChild(document.createElement('div'));w.className='w';w.style.backgroundImage='url('+D.bg+')';
- add(340,42,86,44,'b',String(S.gems|0)).style.cssText+=';background:#14263f;line-height:1.5';
+ add(340,42,86,44,'b',window.fmtN(S.gems)).style.cssText+=';background:#14263f;line-height:1.5';
  add(22,34,58,58,'button',null,()=>toast('Effect chunein: room me enter hote waqt sab ko yahi nazar aayega'),'Madad');
  add(430,40,48,48,'button',null,()=>{d.style.display='none';document.getElementById('cst').style.display='none';openShop('g')},'Diamonds kharidein');
  add(498,34,70,70,'button',null,()=>toast('Coupon jaldi aa raha hai'),'Coupon');
