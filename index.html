@@ -3182,6 +3182,7 @@ window.__q4start=function(){
     Promise.all(picks.map(k=>c.db.ref('ludo/mq/'+(cfg.v+'_'+stake+(cfg.mg?'_mg':'')+'_4')+'/'+k).transaction(x=>{if(!x||x.st!=='wait')return x;x.st='matched';x.room=room;return x}))).then(()=>join(room,true,picks.length));
   },700);
 };
+window.__vipJoin4=(r,h,x)=>{window.__q4=null;window.__q4stake=stake;join(r,h,x)};
 function join(room,host,expect){
   const c=sbReady();curRoom=room;isHost=host;started=false;oq=[];
   const got=[];const q={host,g:3,bot:{},ids:{}};
@@ -4419,6 +4420,7 @@ function ensureAudioEl(){
   document.body.appendChild(rAud);
   return rAud;
 }
+function vqSdp(d){return {type:d.type,sdp:d.sdp.replace(/a=fmtp:(\d+) ([^\r\n]*minptime[^\r\n]*)/g,(m,pt,p)=>'a=fmtp:'+pt+' '+p.replace(/;?(useinbandfec|usedtx|stereo|maxaveragebitrate)=\d+/g,'')+';useinbandfec=1;usedtx=0;stereo=0;maxaveragebitrate=40000')}}
 function ensurePc(){
   if(pc)return;
   pc=new RTCPeerConnection({iceCandidatePoolSize:4,iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]});
@@ -4426,7 +4428,7 @@ function ensurePc(){
   pc.addTransceiver('audio',{direction:'sendrecv'});
   pc.onicecandidate=e=>{if(e.candidate)send({t:'vc',k:'ice',d:e.candidate.toJSON()})};
   pc.ontrack=e=>{const el=ensureAudioEl();el.srcObject=e.streams[0]||new MediaStream([e.track]);el.play().catch(()=>{})}}
-async function vcOffer(r){ensurePc();const o=await pc.createOffer(r?{iceRestart:true}:undefined);await pc.setLocalDescription(o);send({t:'vc',k:'sdp',d:pc.localDescription.toJSON()})}
+async function vcOffer(r){ensurePc();const o=await pc.createOffer(r?{iceRestart:true}:undefined);await pc.setLocalDescription(o);send({t:'vc',k:'sdp',d:vqSdp(pc.localDescription)})}
 async function vcMsg(m){
   try{
     if(!window.RTCPeerConnection)return;
@@ -4434,7 +4436,7 @@ async function vcMsg(m){
     else if(m.k==='ready'&&isHost){ensurePc();const re=vcOfferSent&&!vcLinked;if(!vcOfferSent||re){vcOfferSent=true;await vcOffer(re)}}
     else if(m.k==='sdp'&&m.d){ensurePc();await pc.setRemoteDescription(m.d);
       for(const c of icq.splice(0))await pc.addIceCandidate(c).catch(()=>{});
-      if(m.d.type==='offer'){const a=await pc.createAnswer();await pc.setLocalDescription(a);send({t:'vc',k:'sdp',d:pc.localDescription.toJSON()})}}
+      if(m.d.type==='offer'){const a=await pc.createAnswer();await pc.setLocalDescription(a);send({t:'vc',k:'sdp',d:vqSdp(pc.localDescription)})}}
     else if(m.k==='ice'&&m.d){if(pc&&pc.remoteDescription)await pc.addIceCandidate(m.d).catch(()=>{});else icq.push(m.d)}
   }catch(e){}}
 function micUI(){$('bmic').textContent=vcOn?'🎙':'🔇'}
@@ -4599,7 +4601,7 @@ function vcRelayStart(){
     for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.max(a+1,Math.floor((i+1)*ratio));let t=0;for(let j=a;j<b&&j<inp.length;j++)t+=inp[j];pend.push(t/(b-a))}
     if(pend.length<1600)return;
     const f=pend;pend=[];let r=0;for(let i=0;i<f.length;i++)r+=f[i]*f[i];r=Math.sqrt(r/f.length);
-    const now=Date.now();if(r>0.004)vcHang=now+700;if(now>vcHang)return;
+    const now=Date.now();if(r>0.0025)vcHang=now+900;if(now>vcHang)return;
     let bin='';for(let i=0;i<f.length;i+=1)bin+=String.fromCharCode(mu(f[i]));
     send({t:'va',d:btoa(bin)});
   };
@@ -4613,7 +4615,7 @@ function vcPlay(m){
     const f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=um(bin.charCodeAt(i));
     const b=c.createBuffer(1,n,VR);b.copyToChannel(f,0);
     const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);
-    const now=c.currentTime;if(vcNext<now+0.02||vcNext>now+0.45)vcNext=now+0.06;
+    const now=c.currentTime;if(vcNext<now+0.02||vcNext>now+0.7)vcNext=now+0.15;
     s.start(vcNext);vcNext+=b.duration;
   }catch(e){}}
 document.addEventListener('pointerdown',()=>{try{ensureAudioEl();rAud&&rAud.paused&&rAud.srcObject&&rAud.play().catch(()=>{});vcCtx&&vcCtx.state==='suspended'&&vcCtx.resume()}catch(e){}},{passive:true});
@@ -9781,7 +9783,7 @@ function reconcile(){
   Object.keys(R.pcs).forEach(u=>{if(!R.members[u]||!want(u))closePeer(u,R)});
 }
 /* awaaz: mono, kharab internet par packet recovery, khamoshi mein data bachat */
-function tuneSdp(s){return s.replace(/a=fmtp:(\d+) ([^\r\n]*minptime[^\r\n]*)/g,(m,pt,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.trim().split('=');if(k)o[k]=v});Object.assign(o,{useinbandfec:1,usedtx:1,stereo:0,maxaveragebitrate:32000});return 'a=fmtp:'+pt+' '+Object.entries(o).map(x=>x.join('=')).join(';')})}
+function tuneSdp(s){return s.replace(/a=fmtp:(\d+) ([^\r\n]*minptime[^\r\n]*)/g,(m,pt,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.trim().split('=');if(k)o[k]=v});Object.assign(o,{useinbandfec:1,usedtx:0,stereo:0,maxaveragebitrate:40000});return 'a=fmtp:'+pt+' '+Object.entries(o).map(x=>x.join('=')).join(';')})}
 function sendSig(to,o){if(o.sdp)o.sdp=tuneSdp(o.sdp);o.f=ME();o.ts=Date.now();DBr().ref('vr/sig/'+R.id+'/'+to).push(o).catch(()=>{})}
 function mkPeer(uid,init){
   const pc=new RTCPeerConnection({iceServers:R.ice});
@@ -16774,6 +16776,119 @@ addEventListener('load',function(){setTimeout(fit,800)});
 new MutationObserver(function(){setTimeout(fit,30)}).observe(document.getElementById('stg'),{attributes:true});
 document.addEventListener('click',function(){setTimeout(fit,60);setTimeout(fit,450)},true);
 addEventListener('resize',fit);
+})();</script>
+<style id="vipCss">
+html body #setup#setup#setup .tb:not(#_v0#_v1#_v2#_v3#_v4#_v5#_v6#_v7#_v8#_v9#_v10#_v11#_v12#_v13#_v14#_v15#_v16#_v17#_v18#_v19#_v20#_v21#_v22#_v23#_v24#_v25#_v26#_v27#_v28#_v29#_v30#_v31#_v32#_v33#_v34#_v35#_v36#_v37#_v38#_v39#_v40#_v41#_v42#_v43#_v44){height:calc(var(--nv)*130)!important;padding-top:calc(var(--nv)*6)!important}
+#vipR{--k:calc(min(100vw,520px)/756);position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;background:#0d2342;color:#fff;font-family:Roboto,system-ui,sans-serif;font-weight:800;padding-top:env(safe-area-inset-top,0px)}
+#vipR>*{width:calc(var(--k)*756);box-sizing:border-box;flex:none}
+#vipR button{font:inherit;color:inherit;cursor:pointer;border:calc(var(--k)*3) solid #d9b66a;border-radius:calc(var(--k)*16);background:#173a63;padding:0}
+.vh{display:flex;align-items:center;gap:calc(var(--k)*18);height:calc(var(--k)*125);padding:0 calc(var(--k)*26);border-bottom:calc(var(--k)*3) solid #d9b66a}
+.vh button{width:calc(var(--k)*58);height:calc(var(--k)*58);font-size:calc(var(--k)*28)!important}
+.vh h2{flex:1;margin:0;text-align:center;font:900 calc(var(--k)*44)/calc(var(--k)*74) Georgia,serif;color:#f6d58b;background:#1d4591;border-block:calc(var(--k)*3) solid #d9b66a}
+#vipR .vx{background:#c5302b;border-radius:50%}
+#vipR .vnew{width:auto;align-self:flex-end;margin:calc(var(--k)*14) max(0px,calc(50vw - var(--k)*378)) 0 0;padding:calc(var(--k)*8) calc(var(--k)*20);font-size:calc(var(--k)*24)}
+#vipR .vl{flex:1;overflow:auto;padding:calc(var(--k)*14) calc(var(--k)*38)}
+.vc{height:calc(var(--k)*190);margin-bottom:calc(var(--k)*21);border:calc(var(--k)*3) solid #b99758;border-radius:calc(var(--k)*18);background:#12324f;overflow:hidden}
+.vt{height:calc(var(--k)*54);line-height:calc(var(--k)*54);padding:0 calc(var(--k)*24);font-size:calc(var(--k)*30);background:#1b4064;white-space:nowrap}
+.vt b{color:#f1c96b;margin-right:calc(var(--k)*12)}.vt b+span{margin-right:calc(var(--k)*32)}
+.vb{display:flex;align-items:center;gap:calc(var(--k)*20);height:calc(var(--k)*130);padding:0 calc(var(--k)*24)}
+.vs{width:calc(var(--k)*86);text-align:center;font-size:calc(var(--k)*20)}
+.vs i,#vipR .vp{display:grid;place-items:center;width:calc(var(--k)*76);height:calc(var(--k)*76);margin:auto;border-radius:50%;font-style:normal;font-size:calc(var(--k)*44);background:#dfe6f0;border:calc(var(--k)*6) solid #e9a23b}
+.vs:nth-child(2) i{border-color:#5cc8ff}
+#vipR .vp{margin:0 calc(var(--k)*5);background:#ffffff14;border:calc(var(--k)*3) solid #ffffff33;color:#9fb0c4}
+.vm{margin-left:auto;text-align:center;font-size:calc(var(--k)*31)}
+#vipR .vw{display:block;background:#158a78;padding:calc(var(--k)*6) calc(var(--k)*24);font-size:calc(var(--k)*27)}
+.vf{display:flex;gap:calc(var(--k)*30);padding:calc(var(--k)*22) calc(var(--k)*38) calc(var(--k)*22 + env(safe-area-inset-bottom,0px));border-top:calc(var(--k)*3) solid #d9b66a}
+#vipR .vf button{flex:1;height:calc(var(--k)*72);font-size:calc(var(--k)*31)}
+#vipR .vf .g{background:#158a78}#vipR .vf .y{background:#e79a16}
+</style>
+<div id="vipR"><div class="vh"><button data-a="filter" aria-label="Filter">▼</button><button data-a="search" aria-label="Search">🔍</button><h2>VIP ROOM</h2><button class="vx" data-a="close" aria-label="Close">✕</button></div>
+<button class="vnew" data-a="new">🔄 New rooms</button><div class="vl" id="vipL"></div>
+<div class="vf"><button class="g" data-a="seat">🛋 Seat</button><button data-a="host">🏠 Host</button><button class="y" data-a="join">➕ Join</button></div></div>
+<script>(function(){
+const el=document.getElementById('vipR'),list=document.getElementById('vipL'),FEES=[100000,250000,500000,1000000],MODES=['classic','arrow','quick','master'];
+let ref=null,rooms={},mine=null,flt='',q='',going=false;
+const esc=t=>String(t||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const seats=r=>Object.entries(r.p||{}).sort((a,b)=>a[1].t-b[1].t);
+const me=()=>({n:pubName(),a:A5[S.av]||'🙂',t:Date.now()});
+function render(){
+ const ids=Object.keys(rooms).filter(k=>{const r=rooms[k];return r&&r.fee&&Date.now()-r.ts<1800000&&(!flt||r.mode===flt)&&(!q||(k+' '+seats(r).map(x=>x[1].n).join(' ')).toLowerCase().includes(q))});
+ list.innerHTML=ids.map(k=>{const r=rooms[k],p=seats(r);let h='';for(let i=0;i<r.max;i++)h+=p[i]?'<div class="vs"><i>'+esc(p[i][1].a)+'</i>'+esc(p[i][1].n).slice(0,9)+'</div>':'<button class="vp" data-sit="'+k+'" aria-label="Join room">+</button>';
+  return '<div class="vc"><div class="vt"><b>Coins</b><span>'+fmtK(r.fee)+'</span><b>ID</b><span>'+k.slice(-5)+'</span></div><div class="vb">'+h+'<div class="vm">'+(r.go?'<button class="vw" data-w="1">Watch</button>':cap(esc(r.mode)))+'</div></div></div>'}).join('')||'<p style="text-align:center">Abhi koi room nahi. Host dabayein.</p>';
+}
+function open_(){if(!fUser){needLogin();return}const c=sbReady();if(!c){toast('Server se connect nahi hua');return}el.style.display='flex';going=false;listen(c);render()}
+function listen(c){if(ref)ref.off();ref=c.db.ref('ludo/vip');ref.on('value',s=>{rooms=s.val()||{};if(mine&&rooms[mine])check(mine,rooms[mine]);render()},()=>toast('Firebase Rules check karein (ludo/vip)'))}
+function leave(){if(mine&&ref&&!going){const r=rooms[mine];const c=ref.child(mine);if(r&&r.host===myId)c.remove();else c.child('p/'+myId).remove()}mine=null}
+function check(k,r){
+ const n=seats(r).length,host=r.host===myId;
+ if(host&&!r.go&&n>=r.max){ref.child(k).child('go').set(true);return}
+ if(!r.go||going||!(r.p||{})[myId])return;
+ going=true;stake=r.fee;cfg.v=r.mode;cfg.mg=0;stopSearch();dropCh();el.style.display='none';
+ fillMp();mpState(0);$('onCfg').style.display='none';$('onGo').style.display='none';$('onl').style.display='flex';
+ const room='v'+k;
+ if(r.max===4){setTimeout(()=>window.__vipJoin4(room,host,host?3:0),host?0:800)}else connect(room,host);
+ if(host)setTimeout(()=>ref.child(k).remove(),600000);
+ mine=null;
+}
+function sit(k){
+ const r=rooms[k];if(!r||r.go)return;if(mine===k)return;
+ if(S.coins<r.fee){toast('Coins kam hain: '+fmtK(r.fee)+' chahiye');return}
+ leave();
+ ref.child(k).transaction(x=>{if(x===null)return x;const p=x.p||{};if(x.go||Object.keys(p).length>=x.max)return;p[myId]=me();x.p=p;return x},(e,ok,s)=>{const v=s&&s.val();if(ok&&v){mine=k;ref.child(k+'/p/'+myId).onDisconnect().remove();check(k,v)}else toast('Room bhar gaya')});
+}
+function ask(title,opts){return new Promise(done=>{
+ const d=document.createElement('div');d.id='vAsk';
+ d.innerHTML='<div><h3>'+title+'</h3>'+(opts?opts.map((o,i)=>'<button data-i="'+i+'">'+o[1]+'</button>').join(''):'<input maxlength="20" aria-label="'+title+'"><button data-ok="1">OK</button>')+'<button data-x="1">Cancel</button></div>';
+ d.onclick=e=>{e.stopPropagation();const t=e.target;if(t!==d&&!t.closest('button'))return;const b=t.closest('button'),v=b&&b.dataset.i!=null?opts[b.dataset.i][0]:b&&b.dataset.ok?d.querySelector('input').value.trim():null;d.remove();done(v)};
+ el.appendChild(d)})}
+async function host(){
+ const f=await ask('Entry coins',FEES.map(x=>[x,fmtK(x)]));if(!f)return;
+ if(S.coins<f){toast('Coins kam hain');return}
+ const m=await ask('Mode',MODES.map(x=>[x,cap(x)]));if(!m)return;
+ const n=await ask('Players',[[2,'2 Players'],[4,'4 Players']]);if(!n||!ref)return;
+ leave();const c=ref.push();mine=c.key;c.onDisconnect().remove();c.set({host:myId,fee:f,mode:m,max:n,ts:Date.now(),p:{[myId]:me()}});
+}
+el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sit)return sit(b.dataset.sit);
+ if(b.dataset.w)return toast('Watch jaldi aa raha hai');
+ const a=b.dataset.a,free=()=>Object.keys(rooms).find(k=>{const r=rooms[k];return !r.go&&r.fee<=S.coins&&seats(r).length<r.max&&r.host!==myId&&Date.now()-r.ts<1800000});
+ if(a==='close'){leave();if(ref)ref.off();el.style.display='none'}
+ else if(a==='host')host();
+ else if(a==='seat'){const k=free();k?sit(k):toast('Koi khali seat nahi')}
+ else if(a==='join'){const t=await ask('Room ID likhein');if(!t)return;const k=Object.keys(rooms).find(k=>k.slice(-5)===t);k?sit(k):toast('Room nahi mila')}
+ else if(a==='filter'){flt=MODES[MODES.indexOf(flt)+1]||'';toast(flt?cap(flt)+' rooms':'Sab rooms');render()}
+ else if(a==='search'){const v=await ask('Player ka naam ya Room ID');if(v===null)return;q=v.toLowerCase();render()}
+ else if(a==='new'){q='';flt='';listen(sbReady())}
+};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#setup [data-soon="VIP Room"]')){e.stopPropagation();e.preventDefault();open_()}},true);
+})();</script>
+<style id="tapCss">
+*{-webkit-tap-highlight-color:transparent}
+button,[role=button],.tl,.nav button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pr{scale:.94;transition:scale 60ms ease-out!important}
+#vAsk{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:#000a}
+#vAsk>div{width:min(100%,520px);display:grid;gap:10px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#12324f;border-top:2px solid #d9b66a;border-radius:20px 20px 0 0}
+#vAsk h3{margin:0;text-align:center}
+#vipR #vAsk button,#vAsk input{min-height:46px;font:800 17px system-ui;border-radius:12px}
+#vAsk input{text-align:center;border:2px solid #d9b66a;background:#fff;color:#111}
+</style>
+<script>(function(){
+let c=null;const off=()=>{if(c){const x=c;c=null;setTimeout(()=>x.classList.remove('pr'),70)}};
+addEventListener('pointerdown',e=>{off();const b=e.target.closest&&e.target.closest('button,[role=button]');if(b&&!b.disabled){c=b;b.classList.add('pr')}},{capture:true,passive:true});
+['pointerup','pointercancel','scroll','blur'].forEach(n=>addEventListener(n,off,{capture:true,passive:true}));
+})();</script>
+<script>(function(){
+const low=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let held=[];
+function calm(){if(!low)return;document.getAnimations().forEach(a=>{const e=a.effect,t=e&&e.target;if(t&&t.closest('#setup')&&!t.closest('#bootSplash,.ld3')&&e.getTiming().iterations===Infinity)a.pause()})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){held=document.getAnimations().filter(a=>a.playState==='running');held.forEach(a=>a.pause())}else{held.forEach(a=>a.play());held=[];calm()}});
+addEventListener('load',()=>{setTimeout(calm,1500);setTimeout(calm,6000)});
+document.addEventListener('click',()=>setTimeout(calm,500),true);
+})();</script>
+<script>(function(){
+const m=navigator.mediaDevices;if(!m||!m.getUserMedia)return;const g=m.getUserMedia.bind(m);
+m.getUserMedia=c=>{if(c&&c.audio){c=Object.assign({},c,{audio:Object.assign({echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:1},sampleRate:{ideal:48000}},typeof c.audio==='object'?c.audio:{})})}
+return g(c).then(st=>{st.getAudioTracks().forEach(t=>{try{t.contentHint='speech'}catch(e){}});return st})};
 })();</script>
 </body>
 </html>
