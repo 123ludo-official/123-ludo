@@ -10428,7 +10428,7 @@ function giftPanel(ctx,pre){
     const gr=$('gfGr');
     if(tab==='b')gr.innerHTML='<div class="gfEm">🎒<b>Bag khali hai</b></div>';
     else{
-      const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false&&true);
+      const a=gfList().filter(x=>(x.c||'c')===tab&&x.on!==false&&!GF_DEF[x.id]);
       gr.innerHTML=a.map(x=>'<div class="gfIt'+(x.id===sel?' on':'')+'" data-g="'+E(x.id)+'"><div class="gfIc">'+gfIc(x.ic,56)+'</div>'+((x.hv||x.vu)?'<i class="gfBd">🎬</i>':'')+(x.nw?'<i class="gfNw">NEW</i>':'')+'<b>'+E(x.n)+'</b><small class="'+(x.t==='g'?'g':'c')+'">'+(x.id==='k_giftbox'?'Select gift':'<i class="'+(x.t==='g'?'gfGem':'gfCoin')+'"></i>'+(+x.p||0))+'</small></div>').join('')||'<div class="gfEm"><b>Is tab mein koi gift nahi</b></div>';
     }
     const rm=RR&&RR.members&&RR.members[rec];
@@ -10464,7 +10464,7 @@ function giftPanel(ctx,pre){
   });
   async function send(){
     if(busy)return;
-    const gf=gfById(sel);if(!gf){tst('Pehle gift chunein');return}
+    const gf=GF_DEF[sel]?null:gfById(sel);if(!gf){tst('Gift box khali hai');return}
     const recs=all?seated():(rec&&RR.members[rec]?[rec]:[]);
     if(!recs.length){tst(all?'Mic par koi aur nahi hai':'Receiver chunein');return}
     const total=Math.floor(+gf.p||0)*qty*recs.length;
