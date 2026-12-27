@@ -10493,7 +10493,7 @@ function giftPanel(ctx,pre){
   }
   if(pre){const x=gfById(pre.g);if(x){sel=x.id;tab=x.c||'c'}if(pre.rec&&pre.rec!==ME())rec=pre.rec;qty=pre.q||1}
   bal();draw();
-  gfLoad().then(()=>{if(ly.isConnected)draw()});
+  gfLoad(true).then(()=>{if(ly.isConnected)draw()});
 }
 /* ---- Gift animation video (plays over the whole room for everyone) ---- */
 const GV={};
@@ -10563,7 +10563,7 @@ window.__owGifts=function(b){
   b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
   db.ref('config/gifts').once('value').then(s=>{
     const v=s.val(),src=gfMerge(v);
-    let A=Object.keys(src).map(id=>Object.assign({id},src[id])).filter(x=>!x.off).sort((x,y)=>(x.o||0)-(y.o||0));
+    let A=Object.keys(src).map(id=>Object.assign({id},src[id])).filter(x=>!x.off&&!GF_DEF[x.id]).sort((x,y)=>(x.o||0)-(y.o||0));
     let RM=[];
     const vrow=x=>'<div class="gfOr"><input data-f="vu" placeholder="Animation link https://... (mp4/webm/gif)" value="'+E(x.vu||'')+'"></div><div class="gfOr"><label class="gb gfUp">🎬 Video chunein<input type="file" accept="video/*,image/gif,image/webp" data-f="vid" hidden></label><button class="gb" data-pv="1">▶ Preview</button><button class="gb" data-dv="1">✖ Hatayein</button></div><small class="gfVs">'+(x.vd?'🆕 Naya video ('+x.vdKB+' KB) Save par upload hoga':x.vu?'🔗 Link se animation':x.hv?'✅ Video attached':'Koi animation nahi')+'</small>';
     const sel=(f,val,opts)=>'<select data-f="'+f+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
@@ -10624,7 +10624,7 @@ window.__owGifts=function(b){
           o[id]=r;
         });
         if(bad){toast(bad);return}
-        if(!A.length){toast('Kam az kam 1 gift rakhein');return}
+        
         Object.keys(GF_DEF).forEach(id=>{if(!o[id])o[id]={off:1,n:GF_DEF[id].n,p:GF_DEF[id].p,t:GF_DEF[id].t}});
         const ops=ups.map(u=>db.ref('config/giftVideos/'+u[0]).set(u[1]));
         RM.filter(id=>!ups.some(u=>u[0]===id)).forEach(id=>ops.push(db.ref('config/giftVideos/'+id).remove()));
