@@ -4392,6 +4392,60 @@ function botMatch(){
 /* ===== BOT AWAAZ: app mein Android ki speech, browser mein web speech ===== */
 const CP=()=>(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins)||{};
 let botTalking=0,botHear='ur-PK',botNoVoice=false;
+/* ===== LIVE AI CHAT (Firebase AI Logic + Gemini) ===== */
+const AI_MODEL='gemini-3.5-flash-lite';
+const AI_SITE_KEY='6LdANVMuAAAAALAF_qsIc2LEvy1p5U48gMZloU23'; /* App Check reCAPTCHA Enterprise site key yahan likhein */
+const AI_RULES='You are the AI opponent in the 123 Ludo game, chatting with a player. You are an AI: if asked, say so honestly and never claim to be human. Reply in one short, cheerful sentence in the same language and script as the player. Keep it family friendly: no romance or flirting, never ask for personal details. Talk mainly about the game. No emojis.';
+let aiModelP=null;const aiHist=[];
+async function aiLoad(){
+  const B='https://www.gstatic.com/firebasejs/13.5.1/';
+  const [A,G]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-ai.js')]);
+  const app=A.initializeApp(fbApp().options,'aichat');
+  if(AI_SITE_KEY){const C=await import(B+'firebase-app-check.js');
+    C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(AI_SITE_KEY),isTokenAutoRefreshEnabled:true})}
+  return G.getGenerativeModel(G.getAI(app,{backend:new G.GoogleAIBackend()}),{model:AI_MODEL,systemInstruction:AI_RULES});
+}
+/* AI na chale (net, limit, setup) to purane jawab */
+async function aiReply(msg){
+  try{
+    let timer;
+    const ask=(async()=>{
+      if(!aiModelP)aiModelP=aiLoad().catch(e=>{aiModelP=null;throw e});
+      const m=await aiModelP;
+      const r=await m.generateContent(aiHist.concat('Player: '+msg).join('\n')+'\nYou:');
+      return r.response.text().trim();
+    })();
+    const t=await Promise.race([ask,new Promise((_,no)=>{timer=setTimeout(()=>no(new Error('timeout')),7000)})]).finally(()=>clearTimeout(timer));
+    if(!t)throw new Error('empty');
+    aiHist.push('Player: '+msg,'You: '+t);aiHist.splice(0,aiHist.length-8);
+    return {text:t.slice(0,200),lang:detectLangCode(t)};
+  }catch(e){console.warn('AI chat:',e&&e.message);return aiGirlReply(msg)}
+}
+/* AI awaz: phone ki sab se behtar (online) awaz, ya user ki pasand */
+async function aiVoices(T,lc){
+  try{const r=await T.getSupportedVoices(),l=lc.slice(0,2),on=navigator.onLine!==false;
+    return r.voices.map((v,i)=>({i,n:v.voiceURI,l:String(v.lang),net:!v.localService}))
+      .filter(v=>v.l.slice(0,2)===l&&(on||!v.net))
+      .sort((a,b)=>(b.net-a.net)||((b.l===lc)-(a.l===lc))||a.n.localeCompare(b.n))}catch(e){return []}
+}
+const aiVGet=l=>{try{return localStorage.getItem('aiVoice_'+l)}catch(e){return null}};
+const aiVSet=(l,n)=>{try{localStorage.setItem('aiVoice_'+l,n)}catch(e){}};
+async function aiSpeak(T,text,lc){
+  const L=await aiVoices(T,lc),v=L.find(x=>x.n===aiVGet(lc.slice(0,2)))||L[0];
+  const o={text:text.replace(/(ہا){2,}|(हा){2,}|(হা){2,}|\b(ha){2,}\b|\bhe(he)+\b/gi,'').replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim()||text,lang:lc,rate:1.0,pitch:1.0,volume:1};
+  if(v){try{await T.speak(Object.assign({voice:v.i},o));return}catch(e){}}
+  await T.speak(o);
+}
+async function aiVoiceNext(){
+  const T=CP().TextToSpeech,L=await aiVoices(T,'ur-PK');
+  if(!L.length){toast('Urdu awaaz nahi mili. Phone ki Text-to-speech settings se download karein');return}
+  const k=(L.findIndex(x=>x.n===(aiVGet('ur')||L[0].n))+1)%L.length;
+  aiVSet('ur',L[k].n);toast('Awaaz '+(k+1)+'/'+L.length);
+  try{await aiSpeak(T,'السلام علیکم! چلیں کھیلتے ہیں','ur-PK')}catch(e){toast('Ye awaaz nahi chali, dobara dabayein')}
+}
+if(CP().TextToSpeech){const b=document.createElement('button');b.type='button';b.textContent='🎙 AI awaz badlein';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;padding:10px 18px;border:0;border-radius:20px;background:#6a70aa;color:#fff;font:800 14px system-ui';
+  b.onclick=aiVoiceNext;$('stg').appendChild(b)}
 async function botSay(text,lang,pitch){
   const lc=lang||'ur-PK',clean=String(text||'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim();
   botHear=lc;
@@ -4399,7 +4453,7 @@ async function botSay(text,lang,pitch){
   const T=CP().TextToSpeech;
   if(!T){if(window.speechSynthesis&&speechSynthesis.getVoices().some(v=>v.lang.slice(0,2)===lc.slice(0,2)))talk(clean,pitch,1,lc);else bubble(text,1);return}
   botTalking++;
-  try{await T.speak({text:clean,lang:lc,rate:1.0,pitch:1.0,volume:1})}
+  try{await aiSpeak(T,clean,lc)}
   catch(e){bubble(text,1);if(!botNoVoice){botNoVoice=true;toast('Phone mein is zaban ki awaaz nahi. Settings > Text-to-speech se download karein')}}
   botTalking--;
 }
@@ -4432,7 +4486,7 @@ async function botSay(text,lang,pitch){
       /* game ka apna mic band, warna pehchanne wale ko mic nahi milta */
       if(vcStream)vcStream.getTracks().forEach(t=>t.stop());
       const t=await hear();
-      if(t&&want()){quiet=0;const a=aiGirlReply(t);await botSay(a.text,a.lang,1.42)}
+      if(t&&want()){quiet=0;const a=await aiReply(t);if(want())await botSay(a.text,a.lang,1.42)}
       else if(++quiet>=5){quiet=0;off('Mic band: kuch sunai nahi diya. Dobara mic dabayein')}
     }catch(e){
       if(e.message==='not-allowed')off('Mic ki ijazat nahi mili');
@@ -4447,11 +4501,11 @@ function chatSend(t){t=String(t||'').trim().slice(0,200);if(!t)return;
   bubble(t.slice(0,40),ONL?mySeat:3);
   if(ONL){send({t:'chat',x:t.slice(0,60)});try{if(S.uid&&typeof getDb==='function'){const gm={u:S.uid,pid:S.pid||'',n:(S.name||'Player').slice(0,12),o:oppName||'',t:t.slice(0,200),ts:firebase.database.ServerValue.TIMESTAMP},gr=getDb().ref('gameChats'),old=()=>gr.push(gm).catch(()=>{});if(curRoom)gr.push(Object.assign({r:String(curRoom)},gm)).catch(old);else old()}}catch(e){}}
   else if(mode===1){
-    const rep=aiGirlReply(t);
-    setTimeout(()=>{
+    const wait=new Promise(r=>setTimeout(r,850+Math.random()*1100));
+    Promise.all([aiReply(t),wait]).then(([rep])=>{
       if(!act.length||over)return;
       botSay(rep.text,rep.lang,1.42);
-    },850+Math.random()*1100);
+    });
   }
   closeChat()}
 const ST_SFX={blowkiss:'kiss',kissl:'kiss',shocked:'gasp',cry:'cry',like:'love',grin:'happy',lol:'laugh',sleep:'snore',clap:'clap',giftme:'yes',thinking:'hmm',dizzy:'wow',cool:'cool',silly:'wink',party:'party',love:'love'};
