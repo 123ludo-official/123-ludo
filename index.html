@@ -3539,7 +3539,25 @@ $('dtUp').onclick=()=>watchAd(upgradeTasks);
    Asli ad ke liye Settings > Admin > "Ad (iframe link)" mein apne ad ka https link daalein. */
 const AD_SEC=15,AD_COINS=50,AD_MAX=10;
 let adT=null,adCb=null,adEnd=0;
+/* APK mein asli AdMob rewarded ad. ADMOB_UNIT apne rewarded unit ID se badlein aur ADMOB_TEST=false karein. */
+const ADMOB_UNIT='ca-app-pub-3940256099942544/5224354917',ADMOB_TEST=true;
+let admobBusy=false;
+async function admobReward(A,cb){
+  if(admobBusy)return;admobBusy=true;toast('Ad load ho raha hai...');
+  let earned=false,hs=[];
+  const end=msg=>{hs.forEach(h=>{try{h.remove()}catch(e){}});hs=[];admobBusy=false;if(msg)toast(msg)};
+  try{
+    await A.initialize();
+    hs.push(await A.addListener('onRewardedVideoAdReward',()=>{earned=true}));
+    hs.push(await A.addListener('onRewardedVideoAdDismissed',()=>setTimeout(()=>{end(earned?'':'Ad poora dekhein, tab reward milega');if(earned)cb&&cb()},300)));
+    hs.push(await A.addListener('onRewardedVideoAdFailedToShow',()=>end('Ad nahi chala, thori der baad try karein')));
+    await A.prepareRewardVideoAd({adId:ADMOB_UNIT,isTesting:ADMOB_TEST});
+    A.showRewardVideoAd().then(()=>{earned=true}).catch(()=>end('Ad nahi chala'));
+  }catch(e){end('Abhi ad available nahi')}
+}
 function watchAd(cb){
+  const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob){admobReward(C.Plugins.AdMob,cb);return}
   adCb=cb;adEnd=Date.now()+AD_SEC*1000;
   const b=$('adBody');b.innerHTML='';
   if(/^https:\/\//.test(S.adUrl||'')){const f=document.createElement('iframe');f.src=S.adUrl;f.setAttribute('sandbox','allow-scripts allow-popups allow-same-origin');b.appendChild(f)}
@@ -9768,7 +9786,7 @@ function startMeter(){
     r.anT=setInterval(()=>{
       if(!R||R!==r||!r.an)return;
       r.an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v}
-      const live=r.track&&r.track.enabled&&!r.muted&&!r.hm;if(Math.sqrt(sum/buf.length)>0.04)heard=Date.now();
+      const live=r.track&&r.track.enabled&&!r.muted&&!r.hm;if(R.ctx&&R.ctx.state==='suspended')R.ctx.resume().catch(()=>{});if(Math.sqrt(sum/buf.length)>0.012)heard=Date.now();
       const on=live&&Date.now()-heard<1000?1:0;
       if(on!==last){last=on;DBr().ref('vr/members/'+r.id+'/'+ME()+'/sp').set(on).catch(()=>{})}
     },180);
@@ -16931,19 +16949,18 @@ const m=navigator.mediaDevices;if(!m||!m.getUserMedia)return;const g=m.getUserMe
 m.getUserMedia=c=>{if(c&&c.audio){c=Object.assign({},c,{audio:Object.assign({echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:1},sampleRate:{ideal:48000}},typeof c.audio==='object'?c.audio:{})})}
 return g(c).then(st=>{st.getAudioTracks().forEach(t=>{try{t.contentHint='speech'}catch(e){}});return st})};
 })();</script>
-<div id="micChip" role="status"><i></i><span></span></div>
-<style>#micChip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:none;align-items:center;gap:8px;padding:6px 12px;border-radius:20px;background:#000c;color:#fff;font:700 12px system-ui;white-space:nowrap;pointer-events:none}
-#micChip i{width:60px;height:8px;border-radius:4px;background:linear-gradient(90deg,#39ff6e var(--l,0%),#555 var(--l,0%))}</style>
+<style id="micWaveCss">
+@keyframes micWave{0%{box-shadow:0 0 0 0 #fff,0 0 0 0 #fff9}100%{box-shadow:0 0 0 9px #fff0,0 0 0 18px #fff0}}
+html body .rSeat.seatTalking .rSa,html body .rvBar .rvBtn.micWave,html body .who.talk .av{animation:micWave .9s ease-out infinite!important;border-radius:50%!important}
+</style>
 <script>(function(){
-const el=document.getElementById('micChip'),bar=el.firstChild,txt=el.lastChild;let an=null,was=0;
-addEventListener('pointerdown',()=>{try{if(typeof vcCtx!=='undefined'&&vcCtx&&vcCtx.state==='suspended')vcCtx.resume()}catch(e){}},true);
+let an=null,heard=0;
+addEventListener('pointerdown',()=>{try{if(typeof vcCtx!=='undefined'&&vcCtx&&vcCtx.state==='suspended')vcCtx.resume()}catch(e){}try{window.__vrMic&&window.__vrMic()}catch(e){}},true);
 setInterval(()=>{let m=null;
  try{m=window.__vrMic&&window.__vrMic()}catch(e){}
- try{if(!m&&typeof ONL!=='undefined'&&ONL&&!over&&started&&vcOn&&vcStream){if(!an||an.__s!==vcStream)an=spkAn(vcStream);m={on:true,lvl:spkLvl(an),direct:vcLinked?1:0,total:1}}}catch(e){}
- if(!m){el.style.display='none';return}
- el.style.display='flex';if(m.on&&m.lvl>4)was=Date.now();
- bar.style.setProperty('--l',(m.on?Math.min(100,m.lvl*4):0)+'%');
- txt.textContent=(!m.on?'🔇 Mic band':Date.now()-was<900?'🎙 Aap ki awaaz mic mein aa rahi':'🎙 Mic on, bolein')+(!m.total?' · koi aur nahi':m.direct>=m.total?' · direct':' · backup');
+ if(m&&m.on&&m.lvl>3)heard=Date.now();
+ const btn=document.querySelectorAll('.rvBar .rvBtn')[1];
+ if(btn)btn.classList.toggle('micWave',!!(m&&m.on&&Date.now()-heard<700));
 },150);
 })();</script>
 </body>
