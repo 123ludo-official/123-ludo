@@ -53,4 +53,5 @@ document.getElementById('ad').innerHTML='<ins class="adsbygoogle" style="display
 })();</script>
 </div></div><script>(function(){const h=document.getElementById('how'),l=document.getElementById('sl');
 document.getElementById('ho').onclick=()=>{h.hidden=false;h.scrollTop=0};document.getElementById('hx').onclick=()=>h.hidden=true;
-setInterval(()=>{if(!document.hidden)l.scrollTo({left:(Math.round(l.scrollLeft/l.clientWidth)+1)%l.children.length*l.clientWidth,behavior:'smooth'})},2800)})();</script></body></html>
+setInterval(()=>{if(!document.hidden)l.scrollTo({left:(Math.round(l.scrollLeft/l.clientWidth)+1)%l.children.length*l.clientWidth,behavior:'smooth'})},2800)})();</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('dl-sw.js',{scope:'./download.html'}).catch(()=>{});
+document.querySelector('.bt.dl').addEventListener('click',e=>{if(!navigator.onLine){e.preventDefault();const t=e.currentTarget;t.textContent='Internet on karein';setTimeout(()=>t.textContent='⬇ Download',2500)}});</script></body></html>
