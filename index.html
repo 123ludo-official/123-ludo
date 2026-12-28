@@ -15157,7 +15157,7 @@ window.__flat6=(k,z)=>{const f=el('div');f.className='pvflat';f.style.cssText='w
   for(let n=0;n<6;n++){const p=el('i');p.style.cssText='left:'+(n%3*29+12)+'%;top:'+((n/3|0)*36+22)+'%;background:'+k[3];face.appendChild(p)}
   for(let n=0;n<9;n++){const g=el('b');g.style.cssText='left:'+(10+Math.random()*85)+'%;top:'+(5+Math.random()*95)+'%;animation-delay:'+(n*.09)+'s';f.appendChild(g)}
   return f};
-window.__sixBurst=d=>{const r=d.getBoundingClientRect();if(!r.width)return;const f=window.__flat6(skin(),r.width*.9);f.classList.add('six6');f.style.left=r.left+r.width*.05+'px';f.style.top=r.top+r.height*.05+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)};
+window.__sixBurst=()=>{}; /* 6 par dice ke upar doosri tasveer/box nahi */
 document.head.appendChild(el('style',null,`
 #dsx#dsx .pvgold .pvbox{border:6px solid #d9a441;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffe9a02e 0 9deg,#fff0 9deg 22deg),radial-gradient(circle at 50% 50%,var(--glow) 0,#2a6fa6 33%,#13285c 75%);box-shadow:0 0 0 2px #7a4d10,inset 0 0 0 2px #ffe9a0,0 14px 30px #000a}
 #dsx#dsx .pvgold .pvt{border:3px solid #f2c45a;background:linear-gradient(#2f7fd6,#1b4a9c)}
@@ -15953,12 +15953,12 @@ window.openUid=()=>{tab='Suggest';pat=arm='';box.style.display='block';box.scrol
     const m={m11:M[0][0],m12:-M[1][0],m13:M[2][0],m21:-M[0][1],m22:M[1][1],m23:-M[2][1],m31:M[0][2],m32:-M[1][2],m33:M[2][2]};
     if(!window.__glDie(m,WHITE,DARK,tx,4.5))return false;
     const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.drawImage(tmp,0,dy||0,W,W);return true};
-  const shot=(n,col)=>{
-    const m=new DOMMatrix('rotateX(-17deg) rotateY(-20deg)');
+  const shot=(n,col,tilt='')=>{
+    const m=new DOMMatrix(tilt||undefined);
     if(FACE[n])m.multiplySelf(new DOMMatrix(FACE[n]));
     return window.__glDie(m,col,DARK,tx,4.5)?tmp.toDataURL():null};
-  const u=[1,2,3,4,5,6].map(n=>shot(n,WHITE)),y=shot(3,YELLOW);
-  if(u.some(x=>!x)||!y)return;
+  const u=[1,2,3,4,5,6].map(n=>shot(n,WHITE)),TILT='rotateX(-17deg) rotateY(-20deg)',y=shot(3,YELLOW,TILT),a5=shot(5,WHITE,TILT);
+  if(u.some(x=>!x)||!y||!a5)return;
   const img=x=>'url('+x+') center/136% 136% no-repeat!important';
   const G='html body.clsDie ',D='html body .dice.dice.dice.dice.dice.dice.cls:not(.roll)';
   let css=D+' .dsc{visibility:hidden!important}'+D+' .dsp::after{content:none!important}';
@@ -15966,9 +15966,9 @@ window.openUid=()=>{tab='Suggest';pat=arm='';box.style.display='block';box.scrol
   css+='html body #game#game .dice.dice.dice.cls.idle::after,html body #game#game .dice.dice.dice.cls.ready::after{background:'+img(u[4])+'}';
   /* home screen "bot game" button ke dice */
   const B='html body #setup#setup#setup .tl.big[data-m="1"] .bdice';
-  css+=B+'.bdice{box-shadow:none!important;border-radius:0!important}'+B+'.d1{background:'+img(u[4])+'}'+B+'.d2{background:'+img(y)+'}'+B+' i{visibility:hidden}';
+  css+=B+'.bdice{box-shadow:none!important;border-radius:0!important}'+B+'.d1{background:'+img(a5)+'}'+B+'.d2{background:'+img(y)+'}'+B+' i{visibility:hidden}';
   /* profile "My Favorite Dice" icon */
-  css+=G+'.pfdice i{display:inline-block;width:30px;height:30px;background:'+img(u[4])+'}'+G+'.pfdice i svg{visibility:hidden}';
+  css+=G+'.pfdice i{display:inline-block;width:30px;height:30px;background:'+img(a5)+'}'+G+'.pfdice i svg{visibility:hidden}';
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const sync=()=>{let k='';try{k=S.skin}catch(e){}document.body.classList.toggle('clsDie',!k||k==='classic')};
   sync();setInterval(sync,400);
