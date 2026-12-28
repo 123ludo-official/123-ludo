@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<style id="proCss">
+html.ls::before{content:"123 Ludo\A Loading...";white-space:pre;position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;text-align:center;background:#050a1f;color:#ffe17a;font:900 28px/1.8 system-ui,sans-serif}
+html.off::after{content:"Internet band hai. Connection check karein.";position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483647;padding:10px;border-radius:10px;background:#b3261e;color:#fff;font:700 14px system-ui,sans-serif;text-align:center;pointer-events:none}
+</style>
+<script id="proJs">(function(){var c=document.documentElement.classList;c.add('ls');function done(){c.remove('ls')}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(done,300)});setTimeout(done,8000);
+function net(){c.toggle('off',navigator.onLine===false)}addEventListener('online',net);addEventListener('offline',net);net()})();</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>window.fmtN=function(n){n=Math.max(0,Math.floor(+n||0));var u=[[1e12,'t'],[1e9,'b'],[1e6,'m'],[1e3,'k']];for(var i=0;i<4;i++)if(n>=u[i][0])return Math.floor(n/u[i][0]*10)/10+u[i][1];return String(n)};</script>
 <style id="bootGate">html[data-boot]{background:#0d2340!important}
