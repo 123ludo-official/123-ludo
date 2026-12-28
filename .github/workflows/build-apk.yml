@@ -29,7 +29,7 @@ jobs:
       - name: Create Android project
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-firebase/authentication@6 firebase@10 @capacitor-community/admob@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-firebase/authentication@6 firebase@10 @capacitor-community/admob@6 @capacitor-community/speech-recognition@6 @capacitor-community/text-to-speech@4
           npx cap init "123 Ludo" com.ludo123.app --web-dir=www
           rm -f capacitor.config.ts
           cat > capacitor.config.json << 'CFG'
@@ -58,6 +58,7 @@ jobs:
           CFG
           npx cap add android
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent></queries><application#' android/app/src/main/AndroidManifest.xml
           # AdMob App ID (asli)
           ADMOB_APP_ID='ca-app-pub-5720718729649203~7020797666'
           sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\" /></application>#" android/app/src/main/AndroidManifest.xml
