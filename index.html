@@ -9819,6 +9819,7 @@ function handleSig(s){
   const v=s.val();try{s.ref.remove()}catch(e){}
   if(!v||!R||Date.now()-(v.ts||0)>120000)return;
   const from=v.f;if(!from||from===ME())return;
+  if(v.t==='a'){rvPlay(v);return}
   if(v.t==='offer'){
     let P=R.pcs[from];
     if(P&&P.sid!==v.sid){closePeer(from,R);P=null}
@@ -9846,6 +9847,45 @@ function playRemote(uid,stream){
   a.srcObject=stream;a.muted=!!R.deaf;
   a.play().catch(()=>{tst('🔊 Awaaz ke liye screen par ek baar tap karein');const f=()=>{a.play().catch(()=>{});document.removeEventListener('click',f,true)};document.addEventListener('click',f,true)});
 }
+
+/* ---------- backup voice: WebRTC na jure to awaaz Firebase se (16kHz u-law) ---------- */
+function rvCtx(){const C=window.AudioContext||window.webkitAudioContext;if(!C||!R)return null;R.ctx=R.ctx||new C();if(R.ctx.state==='suspended')R.ctx.resume().catch(()=>{});return R.ctx}
+function rvEnc(x){let v=Math.round(Math.max(-1,Math.min(1,x))*32767);const sg=v<0?128:0;v=Math.min(Math.abs(v),32635)+132;let e=7;for(let m=16384;e>0&&!(v&m);m>>=1)e--;return ~(sg|(e<<4)|((v>>(e+3))&15))&255}
+function rvDec(b){b=~b&255;const v=((((b&15)<<3)+132)<<((b>>4)&7))-132;return(b&128?-v:v)/32768}
+function rvPend(){const now=Date.now(),me=ME();return Object.keys(R.members).filter(u=>{if(u===me||!want(u))return false;const P=R.pcs[u];if(P&&P.pc.connectionState==='connected'){P.since=0;return false}const k=R.rvW||(R.rvW={});k[u]=k[u]||now;return now-k[u]>4000})}
+function rvStart(){
+  if(!R||!R.stream||R.rvS===R.stream)return;const c=rvCtx();if(!c)return;
+  if(R.rvP){try{R.rvP.disconnect()}catch(e){}}
+  const r=R,src=c.createMediaStreamSource(R.stream),pr=c.createScriptProcessor(4096,1,1),z=c.createGain();z.gain.value=0;
+  const ratio=c.sampleRate/16000;let pend=[],hang=0;r.rvP=pr;r.rvS=r.stream;
+  pr.onaudioprocess=e=>{
+    if(R!==r||r.seat<0||r.muted||r.hm){pend=[];return}
+    const inp=e.inputBuffer.getChannelData(0),n=Math.floor(inp.length/ratio);let sum=0;
+    for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.max(a+1,Math.floor((i+1)*ratio));let t=0;for(let j=a;j<b;j++)t+=inp[j];t/=b-a;sum+=t*t;pend.push(rvEnc(t))}
+    if(Math.sqrt(sum/(n||1))>0.0025)hang=Date.now()+900;
+    if(pend.length<3200)return;
+    const chunk=pend;pend=[];if(Date.now()>hang)return;
+    const to=rvPend();if(!to.length)return;
+    let bin='';for(let i=0;i<chunk.length;i++)bin+=String.fromCharCode(chunk[i]);
+    const d=btoa(bin);to.forEach(u=>DBr().ref('vr/sig/'+r.id+'/'+u).push({t:'a',f:ME(),ts:Date.now(),d}).catch(()=>{}));
+  };
+  src.connect(pr);pr.connect(z);z.connect(c.destination);
+}
+function rvPlay(v){
+  if(!R||R.deaf||!v.d)return;const c=rvCtx();if(!c)return;
+  const bin=atob(v.d),buf=c.createBuffer(1,bin.length,16000),ch0=buf.getChannelData(0);
+  for(let i=0;i<bin.length;i++)ch0[i]=rvDec(bin.charCodeAt(i));
+  const n=R.rvN||(R.rvN={}),now=c.currentTime;let t=n[v.f]||0;if(t<now+0.05||t>now+1.5)t=now+0.25;
+  const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);src.start(t);n[v.f]=t+buf.duration;
+}
+window.__vrMic=()=>{
+  if(!R||R.seat<0)return null;
+  if(R.ctx&&R.ctx.state==='suspended')R.ctx.resume().catch(()=>{});
+  rvStart();
+  let lvl=0;if(R.an&&R.stream){const b=new Uint8Array(R.an.fftSize);R.an.getByteTimeDomainData(b);b.forEach(x=>lvl=Math.max(lvl,Math.abs(x-128)))}
+  const all=Object.keys(R.members).filter(u=>u!==ME()&&want(u));
+  return {on:!!R.stream&&!R.muted&&!R.hm,lvl,direct:all.filter(u=>R.pcs[u]&&R.pcs[u].pc.connectionState==='connected').length,total:all.length};
+};
 
 /* ---------- chat / reactions ---------- */
 function sysMsg(t){try{DBr().ref('vr/chat/'+R.id).push({k:'s',u:ME(),t,ts:TS()})}catch(e){}}
@@ -16806,7 +16846,7 @@ html body #setup#setup#setup .tb:not(#_v0#_v1#_v2#_v3#_v4#_v5#_v6#_v7#_v8#_v9#_v
 <button class="vnew" data-a="new">🔄 New rooms</button><div class="vl" id="vipL"></div>
 <div class="vf"><button class="g" data-a="seat">🛋 Seat</button><button data-a="host">🏠 Host</button><button class="y" data-a="join">➕ Join</button></div></div>
 <script>(function(){
-const el=document.getElementById('vipR'),list=document.getElementById('vipL'),FEES=[100000,250000,500000,1000000],MODES=['classic','arrow','quick','master'];
+const el=document.getElementById('vipR'),list=document.getElementById('vipL'),FEES=[100000,250000,500000],MODES=['classic','arrow','quick','master'];
 let ref=null,rooms={},mine=null,flt='',q='',going=false;
 const esc=t=>String(t||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const seats=r=>Object.entries(r.p||{}).sort((a,b)=>a[1].t-b[1].t);
@@ -16846,6 +16886,7 @@ async function host(){
  if(S.coins<f){toast('Coins kam hain');return}
  const m=await ask('Mode',MODES.map(x=>[x,cap(x)]));if(!m)return;
  const n=await ask('Players',[[2,'2 Players'],[4,'4 Players']]);if(!n||!ref)return;
+ if(n===4&&f>250000){toast('4 players mein entry 250K tak');return}
  leave();const c=ref.push();mine=c.key;c.onDisconnect().remove();c.set({host:myId,fee:f,mode:m,max:n,ts:Date.now(),p:{[myId]:me()}});
 }
 el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
@@ -16889,6 +16930,21 @@ document.addEventListener('click',()=>setTimeout(calm,500),true);
 const m=navigator.mediaDevices;if(!m||!m.getUserMedia)return;const g=m.getUserMedia.bind(m);
 m.getUserMedia=c=>{if(c&&c.audio){c=Object.assign({},c,{audio:Object.assign({echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:1},sampleRate:{ideal:48000}},typeof c.audio==='object'?c.audio:{})})}
 return g(c).then(st=>{st.getAudioTracks().forEach(t=>{try{t.contentHint='speech'}catch(e){}});return st})};
+})();</script>
+<div id="micChip" role="status"><i></i><span></span></div>
+<style>#micChip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:none;align-items:center;gap:8px;padding:6px 12px;border-radius:20px;background:#000c;color:#fff;font:700 12px system-ui;white-space:nowrap;pointer-events:none}
+#micChip i{width:60px;height:8px;border-radius:4px;background:linear-gradient(90deg,#39ff6e var(--l,0%),#555 var(--l,0%))}</style>
+<script>(function(){
+const el=document.getElementById('micChip'),bar=el.firstChild,txt=el.lastChild;let an=null,was=0;
+addEventListener('pointerdown',()=>{try{if(typeof vcCtx!=='undefined'&&vcCtx&&vcCtx.state==='suspended')vcCtx.resume()}catch(e){}},true);
+setInterval(()=>{let m=null;
+ try{m=window.__vrMic&&window.__vrMic()}catch(e){}
+ try{if(!m&&typeof ONL!=='undefined'&&ONL&&!over&&started&&vcOn&&vcStream){if(!an||an.__s!==vcStream)an=spkAn(vcStream);m={on:true,lvl:spkLvl(an),direct:vcLinked?1:0,total:1}}}catch(e){}
+ if(!m){el.style.display='none';return}
+ el.style.display='flex';if(m.on&&m.lvl>4)was=Date.now();
+ bar.style.setProperty('--l',(m.on?Math.min(100,m.lvl*4):0)+'%');
+ txt.textContent=(!m.on?'🔇 Mic band':Date.now()-was<900?'🎙 Aap ki awaaz mic mein aa rahi':'🎙 Mic on, bolein')+(!m.total?' · koi aur nahi':m.direct>=m.total?' · direct':' · backup');
+},150);
 })();</script>
 </body>
 </html>
