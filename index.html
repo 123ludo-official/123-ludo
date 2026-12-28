@@ -2615,7 +2615,7 @@ function draw(){
 function go(n){if(n==='Battle'){tab='live';return draw()}
   if(n==='Invite'){const d={title:'Ludo',text:'Mere saath Ludo khelo!'};if(navigator.share)navigator.share(d).catch(()=>{});else toast('Is phone par share nahi ho sakta');return}
   box.style.display='none';$({Events:'navEv',AGPS:'navVd',Social:'navSo'}[n]).click()}
-function claim(t){const x=(S.cupLog||[]).find(v=>v.t===t&&v.due);if(!x)return;x.due=false;window.giveCoins(C[x.c].prize);save();try{homeStats()}catch(e){}toast('+'+num(C[x.c].prize)+' coins mil gaye');draw()}
+function claim(t){const x=(S.cupLog||[]).find(v=>v.t===t&&v.due);if(!x)return;x.due=false;const win=Math.round(C[x.c].prize*.95);window.giveCoins(win);save();try{homeStats()}catch(e){}toast('+'+num(win)+' coins mil gaye (5% cut)');draw()}
 function open_(){live=-1;if(S.cup&&S.cup.playing){lose();toast('Match adhura chhora tha, cup se bahar')}box.style.display='block';draw()}
 function play(){const q=S.cup;q.playing=true;save();box.style.display='none';ONL=false;FK=null;BOTM=false;cfg.v=C[q.i].v||'classic';cfg.mg=0;begin(1);live=gen;toast(C[q.i].n+': Round '+(q.r+1)+' / '+C[q.i].r)}
 async function join(i){
@@ -4614,6 +4614,7 @@ function flushRoll(){if(pendRoll!==null){send({t:'roll',v:pendRoll});pendRoll=nu
 function undoUI(){const b=$('brr');if(!b)return;if(!coinGame()){b.style.setProperty('display','none','important');return}b.style.removeProperty('display');const sm=b.querySelector('#rrn');if(sm)sm.textContent=undoCost();
   b.classList.toggle('off',rrT===null);b.classList.toggle('live',rrT!==null)}
 function hideRR(){undoUI()}
+window.spendGems=spendGems;window.refundGems=function(n){if(typeof fUser!=='undefined'&&fUser){try{getDb().ref('users/'+fUser.uid+'/gems').transaction(c=>(c||0)+n)}catch(e){}}else{S.gems=(S.gems||0)+n;save();try{homeStats()}catch(e){}}};
 function spendGems(n){return new Promise(res=>{
   if(typeof fUser!=='undefined'&&fUser){try{getDb().ref('users/'+fUser.uid+'/gems').transaction(c=>(c||0)>=n?c-n:undefined).then(r=>res(!!r.committed)).catch(()=>res(false))}catch(e){res(false)}}
   else if((S.gems||0)>=n){S.gems-=n;save();try{homeStats()}catch(e){}res(true)}else res(false)})}
@@ -17295,31 +17296,46 @@ const el=document.getElementById('vipR'),list=document.getElementById('vipL'),FE
 let ref=null,rooms={},mine=null,flt='',q='',going=false;
 const esc=t=>String(t||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const seats=r=>Object.entries(r.p||{}).sort((a,b)=>a[1].t-b[1].t);
-const me=()=>({n:pubName(),a:A5[S.av]||'🙂',t:Date.now()});
+const me=()=>({n:pubName(),a:A5[S.av]||'🙂',t:firebase.database.ServerValue.TIMESTAMP});
 function render(){
  const ids=Object.keys(rooms).filter(k=>{const r=rooms[k];return r&&r.fee&&Date.now()-r.ts<1800000&&(!flt||r.mode===flt)&&(!q||(k+' '+seats(r).map(x=>x[1].n).join(' ')).toLowerCase().includes(q))});
  list.innerHTML=ids.map(k=>{const r=rooms[k],p=seats(r);let h='';for(let i=0;i<r.max;i++)h+=p[i]?'<div class="vs"><i>'+esc(p[i][1].a)+'</i>'+esc(p[i][1].n).slice(0,9)+'</div>':'<button class="vp" data-sit="'+k+'" aria-label="Join room">+</button>';
   return '<div class="vc"><div class="vt"><b>Coins</b><span>'+fmtK(r.fee)+'</span><b>ID</b><span>'+k.slice(-5)+'</span></div><div class="vb">'+h+'<div class="vm">'+(r.go?'<button class="vw" data-w="1">Watch</button>':cap(esc(r.mode)))+'</div></div></div>'}).join('')||'<p style="text-align:center">Abhi koi room nahi. Host dabayein.</p>';
 }
 function open_(){if(!fUser){needLogin();return}const c=sbReady();if(!c){toast('Server se connect nahi hua');return}el.style.display='flex';going=false;listen(c);render()}
-function listen(c){if(ref)ref.off();ref=c.db.ref('ludo/vip');ref.on('value',s=>{rooms=s.val()||{};if(mine&&rooms[mine])check(mine,rooms[mine]);render()},()=>toast('Firebase Rules check karein (ludo/vip)'))}
-function leave(){if(mine&&ref&&!going){const r=rooms[mine];const c=ref.child(mine);if(r&&r.host===myId)c.remove();else c.child('p/'+myId).remove()}mine=null}
+function listen(c){if(ref)ref.off();ref=c.db.ref('ludo/vip');ref.on('value',s=>{rooms=s.val()||{};if(mine){if(rooms[mine])check(mine,rooms[mine]);else{refund();mine=null;toast('Room band ho gaya')}}render()},()=>toast('Firebase Rules check karein (ludo/vip)'))}
+function leave(){if(!going)refund();if(mine&&ref&&!going){const r=rooms[mine];const c=ref.child(mine);if(r&&r.host===uid())c.remove();else c.child('p/'+uid()).remove()}mine=null}
 function check(k,r){
- const n=seats(r).length,host=r.host===myId;
- if(host&&!r.go&&n>=r.max){ref.child(k).child('go').set(true);return}
- if(!r.go||going||!(r.p||{})[myId])return;
- going=true;stake=r.fee;cfg.v=r.mode;cfg.mg=0;stopSearch();dropCh();el.style.display='none';
+ const n=seats(r).length,host=r.host===uid();
+ const my=(r.p||{})[uid()];if(!my||going)return;
+ if(seats(r).findIndex(x=>x[0]===uid())>=r.max){toast('Room bhar gaya');leave();return}
+ if(!r.go){if(n<r.max)return;if(!my.ok){if(paid!==k)confirmPay(k)}else if(host&&seats(r).slice(0,r.max).every(x=>x[1].ok))ref.child(k).child('go').set(true);return}
+ going=true;paid=null;stake=r.fee;cfg.v=r.mode;cfg.mg=0;stopSearch();dropCh();el.style.display='none';
  fillMp();mpState(0);$('onCfg').style.display='none';$('onGo').style.display='none';$('onl').style.display='flex';
  const room='v'+k;
  if(r.max===4){setTimeout(()=>window.__vipJoin4(room,host,host?3:0),host?0:800)}else connect(room,host);
  if(host)setTimeout(()=>ref.child(k).remove(),600000);
  mine=null;
 }
+const GF=100,uid=()=>fUser?fUser.uid:'';let paid=null,asking=false;
+function refund(){if(paid){paid=null;window.refundGems(GF)}}
+async function confirmPay(k){
+ if(asking)return;asking=true;
+ const pr=ask('Room me enter hone ke liye 💎'+GF+' chahiye',[[1,'Yes']]),d=el.lastChild,no=d.querySelector('[data-x]');
+ no.textContent='No';const t=setTimeout(()=>{if(d.isConnected)no.click()},30000);
+ const yes=await pr;clearTimeout(t);
+ if(!yes||mine!==k||!await pay()){asking=false;if(mine===k)leave();return}
+ asking=false;
+ if(mine!==k){window.refundGems(GF);return}
+ paid=k;ref.child(k+'/p/'+uid()+'/ok').set(true).catch(()=>{toast('Firebase Rules check karein (ludo/vip)');leave()});
+}
+async function pay(){const ok=await window.spendGems(GF);if(!ok)toast('Diamonds kam hain: 💎'+GF+' chahiye');return ok}
 function sit(k){
- const r=rooms[k];if(!r||r.go)return;if(mine===k)return;
+ const r=rooms[k];if(!r||r.go||mine===k||r.host===uid())return;
  if(S.coins<r.fee){toast('Coins kam hain: '+fmtK(r.fee)+' chahiye');return}
- leave();
- ref.child(k).transaction(x=>{if(x===null)return x;const p=x.p||{};if(x.go||Object.keys(p).length>=x.max)return;p[myId]=me();x.p=p;return x},(e,ok,s)=>{const v=s&&s.val();if(ok&&v){mine=k;ref.child(k+'/p/'+myId).onDisconnect().remove();check(k,v)}else toast('Room bhar gaya')});
+ if(seats(r).length>=r.max){toast('Room bhar gaya');return}
+ leave();mine=k;const seat=ref.child(k+'/p/'+uid());
+ seat.set(me()).then(()=>seat.onDisconnect().remove()).catch(()=>{if(mine===k)mine=null;toast('Room join nahi hua')});
 }
 function ask(title,opts){return new Promise(done=>{
  const d=document.createElement('div');d.id='vAsk';
@@ -17332,12 +17348,12 @@ async function host(){
  const m=await ask('Mode',MODES.map(x=>[x,cap(x)]));if(!m)return;
  const n=await ask('Players',[[2,'2 Players'],[4,'4 Players']]);if(!n||!ref)return;
  if(n===4&&f>250000){toast('4 players mein entry 250K tak');return}
- leave();const c=ref.push();mine=c.key;c.onDisconnect().remove();c.set({host:myId,fee:f,mode:m,max:n,ts:Date.now(),p:{[myId]:me()}});
+ leave();const c=ref.push();mine=c.key;c.set({host:uid(),fee:f,mode:m,max:n,ts:Date.now(),p:{[uid()]:me()}}).catch(()=>{toast('Firebase Rules check karein (ludo/vip)')});c.onDisconnect().remove();
 }
 el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sit)return sit(b.dataset.sit);
  if(b.dataset.w)return toast('Watch jaldi aa raha hai');
- const a=b.dataset.a,free=()=>Object.keys(rooms).find(k=>{const r=rooms[k];return !r.go&&r.fee<=S.coins&&seats(r).length<r.max&&r.host!==myId&&Date.now()-r.ts<1800000});
+ const a=b.dataset.a,free=()=>Object.keys(rooms).find(k=>{const r=rooms[k];return !r.go&&r.fee<=S.coins&&seats(r).length<r.max&&r.host!==uid()&&Date.now()-r.ts<1800000});
  if(a==='close'){leave();if(ref)ref.off();el.style.display='none'}
  else if(a==='host')host();
  else if(a==='seat'){const k=free();k?sit(k):toast('Koi khali seat nahi')}
