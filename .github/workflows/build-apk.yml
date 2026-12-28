@@ -3,6 +3,9 @@ name: Build APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,7 +29,7 @@ jobs:
       - name: Create Android project
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-firebase/authentication@6 firebase@10
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-firebase/authentication@6 firebase@10 @capacitor-community/admob@6
           npx cap init "123 Ludo" com.ludo123.app --web-dir=www
           rm -f capacitor.config.ts
           cat > capacitor.config.json << 'CFG'
@@ -55,7 +58,11 @@ jobs:
           CFG
           npx cap add android
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' android/app/src/main/AndroidManifest.xml
+          # AdMob App ID (abhi Google ka test ID hai)
+          ADMOB_APP_ID='ca-app-pub-3940256099942544~3347511713'
+          sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\" /></application>#" android/app/src/main/AndroidManifest.xml
           sed -i 's#^ext {#ext {\n    rgcfaIncludeGoogle = true#' android/variables.gradle
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
           npx cap sync android
 
       - name: Google login files
@@ -139,9 +146,16 @@ jobs:
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
           $APKSIGNER verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee certs.txt
           grep -qi "7a692fba3c3198cb5b345d95e7f5f05c8e9b36c6" certs.txt || { echo "APK ghalat key se sign hui hai"; exit 1; }
+          cp android/app/build/outputs/apk/debug/app-debug.apk 123ludo.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: 123-ludo-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: 123ludo.apk
+
+      - name: Release banao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.${{ github.run_number }}" 123ludo.apk --title "123 Ludo v1.${{ github.run_number }}" --notes "Naya build" --latest
