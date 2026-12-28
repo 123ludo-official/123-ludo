@@ -4383,12 +4383,64 @@ function fkDP(i){const P=[['#ff7eb3','#7a5cff'],['#ffb347','#ff5e62'],['#43cea2'
 function botMatch(){
   if(matched)return;
   matched=true;
-  const i=Math.random()*FKN.length|0;FK={n:FKN[i],dp:fkDP(i+(Math.random()*5|0))};
+  const i=Math.random()*FKN.length|0;FK={n:FKN[i]+' 🤖',dp:fkDP(i+(Math.random()*5|0))};
   mpState(1,FK.n);$('ooa').innerHTML='<img src="'+FK.dp+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover" alt="">';
   onSt('✅ Player mil gaya! Game shuru ho rahi hai...');
   stopSearch();matched=true;
   setTimeout(()=>{if(S.coins<stake){toast('Coins kam hain, '+stake+' chahiye');FK=null;resetUI();return}
     $('onl').style.display='none';BOTM=true;begin(1);setTimeout(()=>{if(FK&&mode===1)bubble('Hello',1)},1500)},1200)}
+/* ===== BOT AWAAZ: app mein Android ki speech, browser mein web speech ===== */
+const CP=()=>(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins)||{};
+let botTalking=0,botHear='ur-PK',botNoVoice=false;
+async function botSay(text,lang,pitch){
+  const lc=lang||'ur-PK',clean=String(text||'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim();
+  botHear=lc;
+  if(!S.sound||!clean){bubble(text,1);return}
+  const T=CP().TextToSpeech;
+  if(!T){if(window.speechSynthesis&&speechSynthesis.getVoices().some(v=>v.lang.slice(0,2)===lc.slice(0,2)))talk(clean,pitch,1,lc);else bubble(text,1);return}
+  botTalking++;
+  try{await T.speak({text:clean,lang:lc,rate:0.95,pitch:1.15,volume:1})}
+  catch(e){bubble(text,1);if(!botNoVoice){botNoVoice=true;toast('Phone mein is zaban ki awaaz nahi. Settings > Text-to-speech se download karein')}}
+  botTalking--;
+}
+(function(){
+  const Web=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let busy=false,told=false,quiet=0;
+  const want=()=>vcOn&&!!FK&&!ONL&&!over&&!document.hidden&&$('game').style.display!=='none';
+  const off=msg=>{vcOn=false;fkVoiceStop();micUI();toast(msg)};
+  async function hear(){
+    const N=CP().SpeechRecognition;
+    if(N){
+      if(!(await N.available()).available)throw new Error('none');
+      let p=await N.checkPermissions();
+      if(p.speechRecognition!=='granted')p=await N.requestPermissions();
+      if(p.speechRecognition!=='granted')throw new Error('not-allowed');
+      try{const r=await N.start({language:botHear,maxResults:1,partialResults:false,popup:false});return r&&r.matches&&r.matches[0]}catch(e){return ''}
+    }
+    if(!Web)throw new Error('none');
+    return new Promise((ok,no)=>{const r=new Web();let t='';r.lang=botHear;r.interimResults=false;
+      r.onresult=e=>{t=e.results[e.results.length-1][0].transcript};
+      r.onerror=e=>{if(/not-allowed/.test(e.error))no(new Error('not-allowed'))};
+      r.onend=()=>ok(t);r.start()});
+  }
+  setInterval(async()=>{
+    if(!want()){window.__botListening=false;quiet=0;told=false;return}
+    window.__botListening=true;
+    if(busy||botTalking||(window.speechSynthesis&&speechSynthesis.speaking))return;
+    busy=true;
+    try{
+      /* game ka apna mic band, warna pehchanne wale ko mic nahi milta */
+      if(vcStream)vcStream.getTracks().forEach(t=>t.stop());
+      const t=await hear();
+      if(t&&want()){quiet=0;const a=aiGirlReply(t);await botSay(a.text,a.lang,1.42)}
+      else if(++quiet>=5){quiet=0;off('Mic band: kuch sunai nahi diya. Dobara mic dabayein')}
+    }catch(e){
+      if(e.message==='not-allowed')off('Mic ki ijazat nahi mili');
+      else if(!told){told=true;off('Is phone mein awaaz pehchanne ki service nahi mili')}
+    }
+    busy=false;
+  },900);
+})();
 const QP=['Hello','Hehehe','Oops','Good luck','Nice move','Play fast','Bravo','I will eat you','Welcome','Good game','Sorry mate!','Thanks'],BAD=/(fuck|bitch|gand|chut|madarch|behench|bc\b|mc\b|kutt)/i;
 function chatSend(t){t=String(t||'').trim().slice(0,200);if(!t)return;
   if(BAD.test(t)){toast('Please chat decently');return}
@@ -4398,8 +4450,7 @@ function chatSend(t){t=String(t||'').trim().slice(0,200);if(!t)return;
     const rep=aiGirlReply(t);
     setTimeout(()=>{
       if(!act.length||over)return;
-      bubble(rep.text,1);
-      if(S.sound)talk(rep.text,1.42,1.02,rep.lang);
+      botSay(rep.text,rep.lang,1.42);
     },850+Math.random()*1100);
   }
   closeChat()}
@@ -4642,6 +4693,19 @@ function aiGirlReply(msg){
     if(/(kemon|acho|khobor)/.test(lo))return {text:pick(['Valo achi! Tumi kemon acho? 😊','Alhamdulillah bhalo, cholo kheli! 😉']),lang:'bn-BD'};
     return {text:pick(['Darun khelcho! 😊','Ebar amar turn, dekhi ki hoy 😉','Haha dhonnobad! 😄']),lang:'bn-BD'};
   }
+  /* Saraiki, Punjabi aur "kya aap bot ho" */
+  {const P=(a,l)=>({text:pick(a),lang:l||'ur-PK'});
+  const hi=/سلام|حال|کیو|کیوی|salam|haal|kidd|kiv|kiw|ਸਤ|ਹਾਲ/i.test(s);
+  if(/\b(bot|robot|computer|real|insan)\b|بوٹ|روبوت|انسان|बॉट|इंसान|ਬੋਟ/i.test(s)){
+    if(/[\u0900-\u097F]/.test(s))return P(['जी, मैं कंप्यूटर बॉट हूँ।'],'hi-IN');
+    if(/[\u0A00-\u0A7F]/.test(s))return P(['ਹਾਂ ਜੀ, ਮੈਂ ਕੰਪਿਊਟਰ ਬੋਟ ਹਾਂ।'],'pa-IN');
+    if(/[\u0600-\u06FF]/.test(s))return /[ٹڈڑںھےپچگ]/.test(s)?P(['جی، میں کمپیوٹر بوٹ ہوں۔']):P(['نعم، أنا روبوت.'],'ar-SA');
+    return P(['Yes, I am a computer bot. 🤖'],'en-US')}
+  if(/[ٻڄݙڳݨ]|تساں|کائنی|ہیوے/.test(s))return P(hi?['وعلیکم السلام! میں ٹھیک ہاں، تساں کیویں ہو؟']:['چنگی چال ہئی!','ہݨ میݙی واری ہے۔','واہ سئیں، ڈاڈھا سوہݨا کھیݙدے ہو۔','ذرا بچ تے، میݙی گوٹی آندی پئی ہے۔']);
+  if(/تسی|توں|ساڈا|تہاڈا|نئیں|کداں/.test(s))return P(hi?['وعلیکم السلام! میں ٹھیک آں، تسی کیویں او؟']:['سوہنی چال سی!','ہُن میری واری اے۔','واہ جی واہ، بڑا سوہنا کھیڈدے او۔','ذرا بچ کے، میری گوٹی آؤندی پئی اے۔']);
+  if(/[\u0A00-\u0A7F]/.test(s))return P(hi?['ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਠੀਕ ਹਾਂ, ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?']:['ਵਧੀਆ ਚਾਲ ਸੀ!'],'pa-IN');
+  if(/\b(tusan|mekoon|kaini|kithan|ghin|wanj)\b/i.test(s))return P(hi?['Walaikum salam! Main theek haan, tusan kiwen ho?']:['Changi chaal hai!','Hun medi waari hai.']);
+  if(/\b(tusi|tuhada|kidda|kiddan|paaji|paji|kiven)\b/i.test(s))return P(hi?['Walaikum salam! Main theek aan, tusi kiven o?']:['Sohni chaal si!','Hun meri waari ae.']);}
   /* 3. Hindi (Devanagari) */
   if(/[\u0900-\u097F]/.test(s)){
     if(/(नमस्ते|कैसे|कैसी|हेलो|हाय)/.test(s))return {text:pick(['नमस्ते! मैं बिल्कुल ठीक हूँ, आप कैसे हो? 😊','हाय! चलो मज़ेदार गेम खेलते हैं 😉']),lang:'hi-IN'};
@@ -4681,7 +4745,7 @@ function fkVoiceTick(){
   fkVoiceStop();
   if(!vcOn||!botVoiceOK())return;
   const x=FKV[Math.random()*FKV.length|0];
-  try{talk(x.t,1.4,1.02,x.l);bubble(x.t,1)}catch(e){}
+  try{if(!window.__botListening)botSay(x.t,x.l,1.4)}catch(e){}
   fkVT=setTimeout(fkVoiceTick,11000+Math.random()*9000)}
 const botVoiceOK=()=>mode===1||!!FK;
 $('bmic').onclick=async()=>{
