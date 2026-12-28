@@ -3840,6 +3840,7 @@ async function ivMsClaim(m){
     toast('🎉 '+m.n+' invite reward: +'+fmtK(m.c)+' coins +'+m.g+' 💎')
   }catch(e){toast('Network masla, dobara try karein')}}
 function ivText(){return '🎲 123 Ludo khelo aur jeeto! Mera Invite Code: '+(S.uq||S.pid)+' — game mein Invite section mein ye code daalo aur '+fmtK(CLM_C)+' coins + '+CLM_G+' 💎 free pao!'}
+const IV_SOC=[['yt','YouTube','▶'],['fbk','Facebook','f'],['tt','TikTok','♪'],['wac','WhatsApp','💬'],['tw','X','X']];
 function ivRender(){
   const P=$('ivP');if(!P)return;
   const logged=!!(fUser&&S.pid);
@@ -3854,15 +3855,19 @@ function ivRender(){
   if(!logged){
     h+='<div class="ivBox"><p style="margin:0 0 12px;text-align:center">Invite code lene ke liye pehle Login karein.</p><button class="gb y" id="ivLg" style="width:100%">Login karein</button></div>'
   }else{
-    h+='<div class="ivBox"><small>Aap ka Invite Code</small><div class="ivCode" id="ivCd">'+esc(S.uq||S.pid)+'</div><div class="ivRow"><button class="gb" id="ivCp">📋 Copy</button><button class="gb y" id="ivSh">📤 Share</button></div><button class="gb ivWa" id="ivWa">💬 WhatsApp par bhejein</button></div>';
-    if(ivClaimed===null){h+='<div class="ivBox"><small><div class="ld3"><b></b><b></b><b></b></div></small></div>'}
-    else if(ivClaimed){h+='<div class="ivBox ivOk">✔ Aap ne dost ka code laga diya hai (ID '+esc(ivClaimed.pid||'')+')</div>'}
+    h+='<div class="ivBox"><small>Aap ka Invite Code</small><div class="ivCode" id="ivCd">'+esc(S.uq||S.pid)+'</div><div class="ivRow"><button class="gb" id="ivCp">📋 Copy</button><button class="gb ivPu" id="ivSh">🔗 Share</button></div><button class="gb ivWa" id="ivWa">💬 WhatsApp par bhejein</button></div>';
+    if(ivClaimed){h+='<div class="ivBox ivOk">✔ Aap ne dost ka code laga diya hai (ID '+esc(ivClaimed.pid||'')+')</div>'}
     else{h+='<div class="ivBox"><small>Kisi dost ne code diya hai?</small><div class="ivRow"><input id="ivIn" inputmode="numeric" maxlength="10" placeholder="Dost ka Invite Code"><button class="gb y" id="ivGo" style="flex:none">Claim</button></div><div class="ivNote">Ye sirf naye account (7 din ke andar) par ek hi dafa lagta hai.</div></div>'}
-    h+='<div class="ivBox"><div class="ivStat"><div><b>'+cnt+'</b><small>Dost join hue</small></div></div>'+
-      (cnt?'<div class="ivList">'+keys.slice(0,12).map(k=>'<div class="ivIt"><span>👤 '+esc(ivMap[k].n||'Player')+'</span><em>ID '+esc(ivMap[k].p||'')+'</em></div>').join('')+'</div>':'<div class="ivNote" style="text-align:center">Abhi tak koi dost join nahi hua.</div>')+'</div>'
   }
+  h+='<div class="ivBox ivFw"><small>Humein Follow Karein! 🎖</small><div class="ivSoc">'+IV_SOC.map(x=>'<button type="button" data-s="'+x[0]+'"><i class="s-'+x[0]+'">'+x[2]+'</i>'+x[1]+'</button>').join('')+'</div></div>';
+  if(logged&&cnt)h+='<div class="ivBox"><small>Dost join hue: '+cnt+'</small><div class="ivList">'+keys.slice(0,12).map(k=>'<div class="ivIt"><span>👤 '+esc(ivMap[k].n||'Player')+'</span><em>ID '+esc(ivMap[k].p||'')+'</em></div>').join('')+'</div></div>';
   $('ivBd').innerHTML=h;
   const g=id=>$(id);
+  /* theme ke global button style se bachne ke liye rang seedha button par */
+  const put=(e,o)=>{if(e)for(const k in o)e.style.setProperty(k,o[k],'important')};
+  [['#ivCp','#3f86e0','#1d4fa8','#7fb4ff','#fff'],['#ivSh','#7d62e6','#4a31ab','#b49bff','#fff'],['#ivWa','#35b257','#167534','#86e59a','#fff'],['#ivGo','#ffd54a','#e99a0c','#ffe7a0','#4a2b00']].forEach(c=>put(P.querySelector(c[0]),{background:'linear-gradient('+c[1]+','+c[2]+')',border:'2px solid '+c[3],color:c[4],'border-radius':'10px','box-shadow':'0 3px 0 #0006','text-shadow':'none'}));
+  P.querySelectorAll('.ivSoc button').forEach(b=>put(b,{background:'none',border:'0','box-shadow':'none',padding:'0','min-height':'0'}));
+  P.querySelectorAll('.ivSoc button').forEach(b=>b.onclick=()=>{const u=LINKS[b.dataset.s];if(u&&/^https:\/\//.test(u))window.open(u,'_blank');else toast('Link jald aayega')});
   P.querySelectorAll('.ivMs button').forEach(b=>b.onclick=()=>ivMsClaim(INV_MS.find(x=>x.n==b.dataset.m)));
   if(g('ivLg'))g('ivLg').onclick=()=>{$('ivP').style.display='none';const l=$('lgo');if(l){l.style.display='flex';try{front(l)}catch(e){}}};
   if(g('ivCp'))g('ivCp').onclick=()=>{try{navigator.clipboard.writeText(String(S.uq||S.pid));toast('Code copy ho gaya')}catch(e){toast('Code: '+(S.uq||S.pid))}};
@@ -3890,77 +3895,72 @@ async function ivClaim(){
     toast('🎉 Code lag gaya! +'+fmtK(CLM_C)+' coins +'+CLM_G+' 💎');ivRender()
   }catch(e){toast('Network masla, dobara try karein')}
   finally{ivBusy=false;const b2=$('ivGo');if(b2){b2.disabled=false;b2.style.opacity=''}}}
-function ivOpen(){S.ivSeen=1;save();ivRender();window.__setNavBadge&&window.__setNavBadge('navVd',window.__ivClaimable||0);try{const n=$('navVd').parentNode;document.documentElement.style.setProperty('--ivNav',(n?n.offsetHeight:0)+'px')}catch(e){}$('ivP').style.display='flex'}
+function ivOpen(){S.ivSeen=1;save();ivRender();lnLoad(ivRender);window.__setNavBadge&&window.__setNavBadge('navVd',window.__ivClaimable||0);try{const n=$('navVd').parentNode;document.documentElement.style.setProperty('--ivNav',(n?n.offsetHeight:0)+'px')}catch(e){}$('ivP').style.display='flex'}
 function ivInit(){
   if($('ivP'))return;
   const st=document.createElement('style');st.id='inviteCss';st.textContent=`
-#ivP{z-index:4;align-items:flex-start;padding:0;overflow:auto}
-html body #ivP{background:radial-gradient(70% 30% at 50% 6%,#6bf0b8aa 0,#6bf0b800 70%),radial-gradient(120% 60% at 50% 30%,#36b98a 0,#1f8f69 45%,#14624b 75%,#0d4636 100%)!important}
-#ivP .evw{padding-bottom:120px}
-#ivP .ivHero{text-align:center;padding:6px 6px 14px}
-#ivP .ivGift{font-size:64px;line-height:1;filter:drop-shadow(0 8px 6px #0006);animation:ivBob 3s ease-in-out infinite}
-@keyframes ivBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
-#ivP .ivHero h2{margin:6px 0 4px;font:900 1.35rem "Trebuchet MS",sans-serif;color:#ffe27a;text-shadow:0 3px 0 #0a3a2c}
-#ivP .ivHero p{margin:0 0 12px;color:#e6fff6;font-size:.92rem}
-#ivP .ivRw{display:flex;gap:10px}
-#ivP .ivRw>div{flex:1;background:linear-gradient(#0f5a46,#0a3f31);border:3px solid #5fe3b2;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 5px 0 #062a20,inset 0 2px 0 #ffffff33}
-#ivP .ivRw small{color:#9fe8cc;font-weight:800}
-#ivP .ivRw b{font:900 1.15rem "Trebuchet MS",sans-serif;color:#fff;text-shadow:0 2px 0 #0a3a2c}
-#ivP .ivBox{background:linear-gradient(#2aa57c,#13654f);border:3px solid #5fe3b2;border-radius:22px;padding:14px;margin-bottom:14px;color:#fff;box-shadow:0 6px 0 #0b3f2f,0 12px 20px #0006,inset 0 3px 0 #ffffff44;text-align:center}
-#ivP .ivBox small{display:block;color:#d6fff0;font-weight:800;margin-bottom:6px}
-#ivP .ivCode{font:900 2.2rem monospace;letter-spacing:4px;background:#fff8d6;color:#6b4300;border-radius:14px;padding:8px;margin:4px 0 12px;user-select:all;box-shadow:inset 0 3px 6px #0003}
+html body #ivP{z-index:4;align-items:flex-start;padding:0;overflow:auto!important;background:radial-gradient(60% 26% at 50% 18%,#a4569a88,#0000),linear-gradient(#2b2a66,#352a62 40%,#1d2050)!important}
+#ivP .evw{box-sizing:border-box;width:100%;max-width:480px;margin:auto;padding:0 12px calc(var(--ivNav,64px) + 14px)!important;color:#fff;text-align:center;font-family:system-ui,Roboto,sans-serif}
+#ivP .evh{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 -12px;padding:calc(10px + env(safe-area-inset-top,0px)) 48px 10px;font-size:1.55rem;font-weight:900;color:#ffd984;background:linear-gradient(#232a66,#343c85);border-bottom:2px solid #6a73c4;text-shadow:0 2px 3px #0008}
+#ivP .spx{position:absolute;right:10px;bottom:8px;top:auto;width:36px;height:36px;border-radius:50%;border:2px solid #d9a648;background:#232a5e;color:#ffe9b0}
+#ivP #ivBd{display:flex;flex-direction:column;gap:clamp(7px,1.2dvh,11px)}
+#ivP .ivGift{font-size:clamp(46px,9dvh,84px);line-height:1.15;margin-top:4px;filter:drop-shadow(0 0 18px #ffd76a) drop-shadow(0 6px 4px #0007)}
+#ivP .ivHero h2{margin:0;font-size:clamp(1.05rem,5vw,1.4rem);color:#ffd36b;text-shadow:0 2px 2px #0008}
+#ivP .ivHero p{margin:3px 0 4px;font-size:.82rem;line-height:1.35}
+#ivP .ivMsW{display:flex;gap:10px;margin-top:8px}
+#ivP .ivMs{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:15px 3px 7px;border:2px solid #c99a4b;border-radius:14px;background:linear-gradient(#1c6a6c,#0f3f52);box-shadow:inset 0 0 0 2px #0004,0 4px 8px #0005}
+#ivP .ivMs.ok{border-color:#ffd23f;box-shadow:0 0 14px #ffd23f}
+#ivP .ivMn{position:absolute;top:-11px;white-space:nowrap;padding:1px 12px;border:2px solid #c99a4b;border-radius:20px;background:#14545c;color:#ffe29a;font-weight:900;font-size:.78rem}
+#ivP .ivMi{font-size:2.1rem;line-height:1.2}
+#ivP .ivMs b{font-size:.95rem}
+#ivP .ivPg,#ivP .ivDn{margin-top:4px;padding:1px 16px;border:1px solid #4fae9e;border-radius:20px;background:#0c3544;font-weight:900;font-size:.82rem}
+#ivP .ivMs .gb{width:86%!important;min-height:0!important;margin-top:4px!important;padding:4px!important}
+#ivP .ivBox{margin:0;padding:8px 14px 12px;border:2px solid #575c9c;border-radius:16px;background:#2a2d63cc;box-shadow:inset 0 2px 0 #ffffff14}
+#ivP .ivBox small{display:block;margin-bottom:6px;font-size:.92rem;font-weight:900;color:#ffe0a0}
+#ivP .ivCode{margin:0 0 8px;padding:4px;border:3px solid #c99a4b;border-radius:10px;background:linear-gradient(#fff6da,#f3d999);color:#5c3b0c;font:900 1.9rem system-ui;letter-spacing:5px;user-select:all}
 #ivP .ivRow{display:flex;gap:10px}
-#ivP .ivRow input{flex:1;min-width:0;text-align:center;font-size:1.1rem;font-weight:800}
-#ivP .ivWa{width:100%;margin-top:10px;background:linear-gradient(#4be27a,#17a24a)!important}
-#ivP .ivOk{font-weight:800}
-#ivP .ivNote{font-size:.78rem;color:#d6fff0;opacity:.9;margin-top:8px}
-#ivP .ivStat{display:flex;gap:8px}
-#ivP .ivStat>div{flex:1;background:#0a3a2f99;border-radius:14px;padding:8px 4px;box-shadow:inset 0 3px 7px #0007}
-#ivP .ivStat b{display:block;font:900 1.05rem "Trebuchet MS",sans-serif;color:#ffe27a}
-#ivP .ivStat small{margin:2px 0 0;font-size:.72rem}
-#ivP .ivList{margin-top:10px;display:flex;flex-direction:column;gap:6px}
-#ivP .ivIt{display:flex;justify-content:space-between;background:#0a3a2f99;border-radius:12px;padding:8px 12px;font-weight:700}
-#ivP .ivIt em{font-style:normal;color:#9fe8cc;font-size:.85rem}
-#ivP .ivMsW{display:flex;gap:10px;margin-bottom:14px}
-#ivP .ivMs{flex:1;min-width:0;background:linear-gradient(#0f5a46,#0a3f31);border:3px solid #2f8f72;border-radius:20px;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 5px 0 #062a20,inset 0 2px 0 #ffffff33;color:#fff;text-align:center}
-#ivP .ivMs.ok{border-color:#ffd23f;background:linear-gradient(#1c7a5c,#0f5a46);animation:ivPulse 1.6s ease-in-out infinite}
-#ivP .ivMs.got{opacity:.78}
-@keyframes ivPulse{0%,100%{}50%{}}
-#ivP .ivMn{font:900 .95rem "Trebuchet MS",sans-serif;color:#ffe27a;text-shadow:0 2px 0 #0a3a2c}
-#ivP .ivMi{font-size:2rem;line-height:1.1;filter:drop-shadow(0 4px 3px #0006)}
-#ivP .ivMs b{font:900 .98rem "Trebuchet MS",sans-serif;text-shadow:0 2px 0 #0a3a2c}
-#ivP .ivMs .gb{flex:none;width:86%;padding:7px 4px;margin-top:4px;font-size:.95rem;min-height:0}
-#ivP .ivPg,#ivP .ivDn{margin-top:4px;font-weight:900;font-size:.88rem;background:#0a3a2f99;border-radius:12px;padding:5px 10px;box-shadow:inset 0 2px 5px #0007}
-#ivP .ivDn{color:#9ff7c8}
-
-/* ===== One-screen fit (no scroll) ===== */
-#ivP{overflow:hidden!important}
-#ivP .evw{height:100dvh;max-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(6px,1.3dvh,12px);overflow:hidden;padding:calc(4px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
-#ivP .evh{flex:none;min-height:44px;padding:0 50px!important;display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(1.25rem,3.5dvh,1.75rem);line-height:1.1}
-#ivP .spx{top:0;right:0}
-#ivP #ivBd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1.3dvh,12px)}
-#ivP .ivHero{flex:none;padding:0}
-#ivP .ivGift{font-size:clamp(34px,7dvh,60px)}
-#ivP .ivHero h2{margin:2px 0 2px;font-size:clamp(1.02rem,2.6dvh,1.32rem)}
-#ivP .ivHero p{margin:0;font-size:clamp(.72rem,1.65dvh,.88rem);line-height:1.3}
-#ivP .ivMsW{flex:none;margin:0;gap:8px}
-#ivP .ivMs{padding:clamp(5px,.9dvh,9px) 4px clamp(6px,1dvh,10px);gap:1px;border-radius:16px;border-width:2px}
-#ivP .ivMn{font-size:clamp(.78rem,1.85dvh,.95rem)}
-#ivP .ivMi{font-size:clamp(1.3rem,3.8dvh,2rem)}
-#ivP .ivMs b{font-size:clamp(.78rem,1.85dvh,.95rem)}
-#ivP .ivMs .gb{padding:4px;margin-top:2px;font-size:.85rem}
-#ivP .ivPg,#ivP .ivDn{margin-top:2px;padding:3px 10px;font-size:clamp(.74rem,1.7dvh,.86rem)}
-#ivP .ivBox{flex:none;margin:0;padding:clamp(8px,1.4dvh,13px);border-radius:18px;border-width:2px}
-#ivP .ivBox small{margin-bottom:4px;font-size:clamp(.74rem,1.7dvh,.86rem)}
-#ivP .ivCode{font-size:clamp(1.5rem,4.4dvh,2.1rem);letter-spacing:4px;padding:clamp(3px,.7dvh,7px);margin:2px 0 clamp(6px,1.2dvh,11px)}
-#ivP .ivBox .gb{padding:clamp(6px,1.2dvh,11px) 8px;font-size:clamp(.88rem,2dvh,1.02rem)}
-#ivP .ivWa{margin-top:clamp(6px,1.1dvh,10px)}
-#ivP .ivRow input{padding:clamp(6px,1.1dvh,10px) 8px;font-size:clamp(.95rem,2.1dvh,1.1rem)}
-#ivP .ivNote{font-size:.68rem;margin-top:4px;line-height:1.25}
-#ivP .ivBox:last-child{flex:1 1 auto;min-height:0;overflow:auto}
-#ivP .ivStat b{font-size:clamp(.95rem,2.2dvh,1.05rem)}
-#ivP .ivIt{padding:5px 10px;font-size:.85rem}
-@media (max-height:680px){#ivP .ivNote{display:none}#ivP .ivHero p{font-size:.7rem}#ivP .ivGift{animation:none}}
+#ivP .ivBox .gb{flex:1!important;min-height:0!important;margin:0!important;padding:8px!important;border:2px solid #7fb4ff!important;border-radius:10px!important;background:linear-gradient(#3f86e0,#1d4fa8)!important;color:#fff!important;font-weight:900!important;font-size:.95rem!important;box-shadow:0 3px 0 #0006!important}
+#ivP .ivBox .gb.ivPu{border-color:#b49bff!important;background:linear-gradient(#7d62e6,#4a31ab)!important}
+#ivP .ivBox .gb.ivWa{width:100%!important;margin-top:8px!important;border-color:#86e59a!important;background:linear-gradient(#35b257,#167534)!important}
+#ivP .ivBox .gb.y,#ivP .ivMs .gb{border:2px solid #ffe7a0!important;background:linear-gradient(#ffd54a,#e99a0c)!important;color:#4a2b00!important}
+#ivP .ivRow input{flex:1;min-width:0;padding:8px 10px;border:2px solid #6a70ad;border-radius:10px;background:#1b1e48;color:#fff;font-size:.95rem}
+#ivP #ivGo,#ivP #ivLg{flex:none;padding-inline:24px}
+#ivP .ivNote{margin-top:6px;font-size:.7rem;color:#c9ccf0}
+#ivP .ivSoc{display:flex;justify-content:space-around}
+#ivP .ivSoc button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:#e4e6ff;font-size:.7rem}
+#ivP .ivSoc i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-style:normal;font-weight:900;font-size:1.45rem;color:#fff;box-shadow:0 3px 6px #0007}
+#ivP .s-yt{background:#d62828}#ivP .s-fbk{background:#2563d9}#ivP .s-tt{background:#17121f}#ivP .s-wac{background:#22a84a}#ivP .s-tw{background:#000}
+#ivP .ivList{display:flex;flex-direction:column;gap:5px}
+#ivP .ivIt{display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:#1b1e48;font-size:.85rem}
+#ivP .ivIt em{font-style:normal;color:#aab0e8}
+#ivP .ivGift{font-size:clamp(40px,7.5dvh,78px)!important}
+#ivP .ivMi{font-size:1.7rem}
+#ivP .ivMs{padding-top:12px;padding-bottom:5px}
+#ivP .ivMs b{font-size:.86rem;line-height:1.25}
+#ivP .ivBox{padding:5px 11px 8px}
+#ivP .ivBox small{margin-bottom:3px;font-size:.82rem}
+#ivP .ivCode{font-size:1.5rem;padding:1px;margin-bottom:6px}
+html body #ivP#ivP .ivBox button.gb{height:34px!important;padding:2px 8px!important;font-size:.85rem!important;line-height:1!important}
+html body #ivP#ivP #ivGo{flex:none!important;width:auto!important;padding:2px 24px!important}
+#ivP .ivRow input{height:34px;padding:2px 8px}
+#ivP .ivSoc i{width:36px;height:36px;font-size:1.2rem}
+#ivP .ivNote{margin-top:3px;font-size:.62rem}
+#ivP .evh{font-size:1.35rem;padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:7px}
+#ivP .spx{bottom:4px}
+#ivP .ivHero h2{font-size:1.15rem}
+#ivP .ivHero p{font-size:.74rem}
+#ivP #ivBd{gap:7px}
+html body #ivP#ivP#ivP#ivP button.gb.gb.gb.gb:not(#z1):not(#z2):not(#z3):not(#z4)#ivCp{background:linear-gradient(#3f86e0,#1d4fa8)!important;border:2px solid #7fb4ff!important;color:#fff!important;border-radius:10px!important;box-shadow:0 3px 0 #0006!important}
+html body #ivP#ivP#ivP#ivP button.gb.gb.gb.gb:not(#z1):not(#z2):not(#z3):not(#z4).ivPu{background:linear-gradient(#7d62e6,#4a31ab)!important;border:2px solid #b49bff!important;color:#fff!important;border-radius:10px!important;box-shadow:0 3px 0 #0006!important}
+html body #ivP#ivP#ivP#ivP button.gb.gb.gb.gb:not(#z1):not(#z2):not(#z3):not(#z4).ivWa{background:linear-gradient(#35b257,#167534)!important;border:2px solid #86e59a!important;color:#fff!important;border-radius:10px!important;box-shadow:0 3px 0 #0006!important}
+html body #ivP#ivP#ivP#ivP button.gb.gb.gb.gb:not(#z1):not(#z2):not(#z3):not(#z4).y{background:linear-gradient(#ffd54a,#e99a0c)!important;border:2px solid #ffe7a0!important;color:#4a2b00!important;border-radius:10px!important;box-shadow:0 3px 0 #0006!important}
+html body #ivP#ivP#ivP#ivP .ivSoc button:not(#z1):not(#z2):not(#z3):not(#z4){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;width:auto!important;height:auto!important}
+#ivP .ivGift{font-size:clamp(32px,5dvh,70px)!important;margin-top:0!important}
+#ivP .ivMi{font-size:1.4rem!important}
+#ivP .ivHero p{margin:1px 0!important}
+#ivP .ivMsW{margin-top:6px!important}
+#ivP #ivBd{gap:5px!important}
+#ivP .ivSoc i{width:32px!important;height:32px!important}
 `;document.head.appendChild(st);
   const P=document.createElement('div');P.className='ov';P.id='ivP';
   P.innerHTML='<div class="evw"><div class="evh">🎁 Invite &amp; Earn<button class="spx" id="ivx" aria-label="Band">✖</button></div><div id="ivBd"></div></div>';
@@ -4819,9 +4819,9 @@ function renderOwner(){
   else if(owTab==='s'){owSupport(b)}
   else if(owTab==='l'){
     b.innerHTML='<div class="ld3"><b></b><b></b><b></b></div>';
-    lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)']];
+    lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)'],['yt','▶ Follow: YouTube link'],['fbk','Follow: Facebook link'],['tt','♪ Follow: TikTok link'],['wac','💬 Follow: WhatsApp link'],['tw','Follow: X link']];
       b.innerHTML='<div class="ofm">'+F.map(f=>'<label style="color:#dadefb;font-weight:800;font-size:.85rem">'+f[1]+'<input data-k="'+f[0]+'" maxlength="300" value="'+esc(LINKS[f[0]]||'')+'" autocomplete="off"></label>').join('')+'<button class="gb y" id="lnSv" style="flex:none">💾 Save</button></div>';
-      $('lnSv').onclick=()=>{const v={};let bad=false;b.querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,x=i.value.trim();if(['support','home','share','privacy','terms'].includes(k)&&x&&!/^https?:\/\//.test(x)){bad=true}v[k]=x});
+      $('lnSv').onclick=()=>{const v={};let bad=false;b.querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,x=i.value.trim();if(['support','home','share','privacy','terms','yt','fbk','tt','wac','tw'].includes(k)&&x&&!/^https?:\/\//.test(x)){bad=true}v[k]=x});
         if(bad){toast('Links https:// se shuru hon');return}
         getDb().ref('config/links').set(v).then(()=>{LINKS=v;lnApply();toast('✅ Links save ho gaye')}).catch(()=>toast('Permission nahi'))}})}
   else if(owTab==='k'){
@@ -14123,7 +14123,7 @@ html body #setup#setup .g3 .tl>i:not(.x123i){display:none!important}
 </script>
 <style id="x123Navy">:root{--th1:#2b2f6b!important;--th2:#161a3d!important;--th3:#0b0e22!important}
 /* har screen par home wala background */
-html body #msu#msu,html body #onl#onl,html body #lgw#lgw,html body #lgo#lgo,html body #fxC#fxC,html body #fxC .fxCb,html body #fxC .fxQ,html body #evp#evp,html body #socP#socP,html body #vdP#vdP,html body #ivP#ivP,html body #shp#shp,html body #bootSplash#bootSplash,html body #pfv#pfv .pfban{background:radial-gradient(120% 55% at 50% 0,#2b2f6b 0,#161a3d 48%,#0b0e22 100%)!important}
+html body #msu#msu,html body #onl#onl,html body #lgw#lgw,html body #lgo#lgo,html body #fxC#fxC,html body #fxC .fxCb,html body #fxC .fxQ,html body #evp#evp,html body #socP#socP,html body #vdP#vdP,html body #shp#shp,html body #bootSplash#bootSplash,html body #pfv#pfv .pfban{background:radial-gradient(120% 55% at 50% 0,#2b2f6b 0,#161a3d 48%,#0b0e22 100%)!important}
 html body,html body #game#game{background-color:#0b0e22!important}
 html body #game#game{background-image:radial-gradient(120% 55% at 50% 0,#2b2f6b 0,#161a3d 48%,#0b0e22 100%)!important}
 html body #msu#msu .msBg{display:none!important}
@@ -14138,12 +14138,12 @@ html body .nav.nav.nav>button{background:radial-gradient(circle at 50% 35%,#1b33
 html body .nav.nav.nav>button.on{background:linear-gradient(180deg,#ffe680,#f29a12)!important;border-color:#fff3b0!important;color:#4a1e00!important;text-shadow:0 1px 0 #fff8!important;box-shadow:0 0 12px #ffc83c,inset 0 2px 0 #fff9!important}
 
 /* sunehri lakri (image wala) */
-html body .nav.nav.nav,html body .card.card,html body #lgo#lgo .card,html body #cj#cj .card,html body #drM#drM .drbox,html body #gac#gac .gcard,html body #ivP#ivP .ivBox,html body .gbox.gbox,html body .spbox.spbox,html body .sdCard.sdCard,html body .vrCard.vrCard,html body .cgCard.cgCard,html body #sheet#sheet{background:repeating-linear-gradient(177deg,transparent 0 17px,#00000000 17px 19px,transparent 19px 34px),linear-gradient(180deg,#1b335c,#0f2140)!important;border:5px solid #31507f!important;box-shadow:0 0 0 2px #0a1730,inset 0 0 0 3px #0a1730,0 6px 18px #000a!important}
+html body .nav.nav.nav,html body .card.card,html body #lgo#lgo .card,html body #cj#cj .card,html body #drM#drM .drbox,html body #gac#gac .gcard,html body .gbox.gbox,html body .spbox.spbox,html body .sdCard.sdCard,html body .vrCard.vrCard,html body .cgCard.cgCard,html body #sheet#sheet{background:repeating-linear-gradient(177deg,transparent 0 17px,#00000000 17px 19px,transparent 19px 34px),linear-gradient(180deg,#1b335c,#0f2140)!important;border:5px solid #31507f!important;box-shadow:0 0 0 2px #0a1730,inset 0 0 0 3px #0a1730,0 6px 18px #000a!important}
 html body .nav.nav.nav>button.on{background:linear-gradient(180deg,#ffc04a,#c96f0c)!important;border-color:#ffe08a!important;color:#3d1800!important;text-shadow:0 1px 0 #fff8!important}
 html body .lvBar.lvBar,html body .pfbar.pfbar,html body .bs-bar.bs-bar,html body .adbar.adbar{background:#0f2140!important;border:2px solid #31507f!important;box-shadow:0 0 0 1px #0a1730,inset 0 2px 4px #0009!important}
 html body .lvBar.lvBar i,html body .pfbar.pfbar i,html body .bs-bar.bs-bar>i,html body .adbar.adbar i{background:linear-gradient(180deg,#9fe0ff,#3aa0f0 45%,#1466c4)!important}
 :root{--wood:linear-gradient(#1b335c,#0f2140)}
-html body .nav.nav.nav,html body .card.card,html body #lgo#lgo .card,html body #cj#cj .card,html body #drM#drM .drbox,html body #gac#gac .gcard,html body #ivP#ivP .ivBox,html body .gbox.gbox,html body .spbox.spbox,html body .sdCard.sdCard,html body .vrCard.vrCard,html body .cgCard.cgCard,html body #sheet#sheet{background:linear-gradient(#00000022,#00000022),var(--wood) center/cover!important;border-color:#31507f!important;box-shadow:0 0 0 2px #081226,inset 0 2px 1px #ffdcaa66,0 6px 18px #000a!important}
+html body .nav.nav.nav,html body .card.card,html body #lgo#lgo .card,html body #cj#cj .card,html body #drM#drM .drbox,html body #gac#gac .gcard,html body .gbox.gbox,html body .spbox.spbox,html body .sdCard.sdCard,html body .vrCard.vrCard,html body .cgCard.cgCard,html body #sheet#sheet{background:linear-gradient(#00000022,#00000022),var(--wood) center/cover!important;border-color:#31507f!important;box-shadow:0 0 0 2px #081226,inset 0 2px 1px #ffdcaa66,0 6px 18px #000a!important}
 html body .nav.nav.nav>button{background:linear-gradient(#1a080080,#1a080080),var(--wood) center/cover!important;border-color:#31507f!important;color:#ffffff!important}
 html body .nav.nav.nav>button.on{background:linear-gradient(#ffd79a55,#ffd79a22),var(--wood) center/cover!important;border-color:#ffd79a!important;color:#fff!important;text-shadow:0 1px 2px #000!important}
 /* matte lakri: koi glass chamak nahi */
@@ -14153,7 +14153,7 @@ html body .nav.nav.nav>button>i::after,html body .nav.nav.nav button i::after{ba
 <script id="woodNeonJs">
 (function(){
   const SEL='button,[role=button],.tl';
-  const SKIP='#dicEv [role=button],#pnS button,#thS button,#uid button,#orS button,#pcS button,#stkS button,#dsx button,#pfv button,#agpsP button,#socP button,#setup,.uc,#uid .utb button,#uid .ch button,#cstp button,.dice,.die,#diceRef,#bd,.nav,.evc,.mrTabs,.kxB,.dtg.claim,#msu .mtb,#msu .sg,#msu .ib';
+  const SKIP='#ivP button,#dicEv [role=button],#pnS button,#thS button,#uid button,#orS button,#pcS button,#stkS button,#dsx button,#pfv button,#agpsP button,#socP button,#setup,.uc,#uid .utb button,#uid .ch button,#cstp button,.dice,.die,#diceRef,#bd,.nav,.evc,.mrTabs,.kxB,.dtg.claim,#msu .mtb,#msu .sg,#msu .ib';
     const set=(e,k,v)=>e.style.setProperty(k,v,'important');
   function wood(e){
     if(e.dataset.wd||e.closest(SKIP))return;
@@ -14190,7 +14190,7 @@ html body .nav.nav.nav>button>i::after,html body .nav.nav.nav button i::after{ba
 </script>
 <style id="x123RoyalBg">
 :root{--th1:#14587c!important;--th2:#0b2e4e!important;--th3:#050f1f!important}
-html body,html body #msu#msu,html body #onl#onl,html body #lgw#lgw,html body #lgo#lgo,html body #fxC#fxC,html body #fxC .fxCb,html body #fxC .fxQ,html body #evp#evp,html body #socP#socP,html body #vdP#vdP,html body #ivP#ivP,html body #shp#shp,html body #bootSplash#bootSplash,html body #pfv#pfv .pfban,html body #game#game,html body #setup#setup{background:linear-gradient(#0000,#0000),radial-gradient(90% 45% at 50% 30%,#1d7fa655,transparent 70%),radial-gradient(130% 80% at 50% 0,#14587c 0,#0b2e4e 50%,#050f1f 100%)!important;background-color:#050f1f!important}
+html body,html body #msu#msu,html body #onl#onl,html body #lgw#lgw,html body #lgo#lgo,html body #fxC#fxC,html body #fxC .fxCb,html body #fxC .fxQ,html body #evp#evp,html body #socP#socP,html body #vdP#vdP,html body #shp#shp,html body #bootSplash#bootSplash,html body #pfv#pfv .pfban,html body #game#game,html body #setup#setup{background:linear-gradient(#0000,#0000),radial-gradient(90% 45% at 50% 30%,#1d7fa655,transparent 70%),radial-gradient(130% 80% at 50% 0,#14587c 0,#0b2e4e 50%,#050f1f 100%)!important;background-color:#050f1f!important}
 html body #toast{background:#0b2e4e!important}
 html body #setup#setup{background:radial-gradient(90% 45% at 50% 30%,#1d7fa655,transparent 70%),radial-gradient(130% 80% at 50% 0,#14587c 0,#0b2e4e 50%,#050f1f 100%)!important}
 html body #x123BgL{position:fixed!important;inset:-40px!important;z-index:-1!important;margin:0!important;pointer-events:none;background:linear-gradient(#0000,#0000);will-change:transform,translate;transition:transform .25s linear;animation:x123Drift 9s ease-in-out infinite alternate}
