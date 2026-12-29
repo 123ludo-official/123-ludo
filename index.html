@@ -17487,6 +17487,8 @@ function fit(){
 set('.tb',{height:'calc('+W(168)+' + env(safe-area-inset-top,0px))','min-height':'0','margin-top':'0','padding-top':'env(safe-area-inset-top,0px)','padding-bottom':'0','align-items':'center'});
 set('#x123Top',{display:'flex',position:'relative',top:-38,width:1070,height:137,'margin-left':'auto','margin-right':'auto',padding:'0',gap:8,'justify-content':'space-between','box-sizing':'border-box'});
 set('#x123Top>button',{height:137,'min-height':'0',width:351,flex:'none',margin:'0'});
+/* pati ke icons (profile, coins, diamonds, shop, settings) upar */
+set('.tb>*',{translate:'0 calc(env(safe-area-inset-top,0px) - '+W(98)+')'});
 set('#lgoA',{position:'relative',top:-34,height:'calc(var(--nv)*244)'});
 set('.g2',{position:'relative',zoom:'0.86',top:12,width:1000,gap:40,'margin-left':'auto','margin-right':'auto'});
 set('.g2>button',card(376));
