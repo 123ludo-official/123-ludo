@@ -3902,6 +3902,15 @@ function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#f
 function lgBusy(b){window.dl(!!b);['lgIn','lgUp','lgG','lgwG','lgwF'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
 const lgHttp=()=>/^https?:$/.test(location.protocol);
 const lgWebView=()=>/; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent||'');
+/* WebView mein Google/Facebook login nahi hota: yehi page Chrome mein kholein */
+function lgToChrome(){
+  if(!/^https?:$/.test(location.protocol)){toast('Is app mein Email + Password se login karein');return}
+  const link=location.href.split('#')[0];
+  const copy=()=>{const no=()=>prompt('Ye link copy karke Chrome mein kholein',link);try{navigator.clipboard.writeText(link).then(()=>toast('Link copy ho gaya, Chrome mein paste karein')).catch(no)}catch(e){no()}};
+  if(!/Android/i.test(navigator.userAgent)){copy();return}
+  location.href='intent://'+link.replace(/^https?:\/\//,'')+'#Intent;scheme='+location.protocol.slice(0,-1)+';package=com.android.chrome;end';
+  /* app ne Chrome na khola to link copy */
+  setTimeout(()=>{if(!document.hidden)copy()},1500)}
 function lgErrMsg(er){
   const c=(er&&er.code)||'',m=(er&&er.message)||'';
   if(c==='auth/email-already-in-use')return 'Ye email pehle se registered hai, "Login" dabayein';
@@ -3953,7 +3962,7 @@ function googleLogin(hint){
   if(lgNative())return nativeLogin('google');
   if(lgHttp()&&!lgWebView()){gWait(1);let n=0;const iv=setInterval(()=>{n++;const b=$('lgwG');if((b&&!b.disabled&&n>2)||n>170){gWait(0);clearInterval(iv)}},400)}
   if(!lgHttp()){setLgMsg('Phone ke Gmail accounts wali list tab aati hai jab game https link par host ho. Abhi Email + Password se login ya sign up karein.',false);toast('Is mode mein Email+Password use karein');return}
-  if(lgWebView()){setLgMsg('Google in-app browser/WebView mein block karta hai. Chrome mein kholein ya Email + Password use karein.',false);toast('Chrome mein kholein');return}
+  if(lgWebView()){setLgMsg('Google in-app browser/WebView mein block karta hai. Chrome mein kholein ya Email + Password use karein.',false);lgToChrome();return}
   lgReady(()=>{
     const au=fbApp().auth(),pr=new firebase.auth.GoogleAuthProvider();
     pr.setCustomParameters(hint?{login_hint:hint}:{prompt:'select_account'});
@@ -3964,7 +3973,7 @@ function googleLogin(hint){
 function facebookLogin(){
   if(lgNative())return nativeLogin('facebook');
   if(!lgHttp()){toast('Facebook login ke liye game https link par kholein');return}
-  if(lgWebView()){toast('Facebook login ke liye game Chrome mein kholein');return}
+  if(lgWebView()){lgToChrome();return}
   lgReady(()=>{
     const au=fbApp().auth(),pr=new firebase.auth.FacebookAuthProvider();
     lgRun('Facebook se login ho raha hai',()=>au.signInWithPopup(pr).catch(e=>{
