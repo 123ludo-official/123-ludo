@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script id="appOnly">(function(){
+ var c=window.Capacitor,app=!!(window.androidBridge||(c&&c.isNativePlatform&&c.isNativePlatform()));
+ if(app||!/(^|\.)github\.io$/i.test(location.hostname))return;
+ try{window.stop()}catch(e){}
+ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>123 Ludo</title></head><body style="margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#171a45;color:#fff;font-family:system-ui;text-align:center"><div style="font-size:64px">🎲</div><h1 style="margin:0">123 Ludo</h1><p style="margin:0">Yeh game sirf app mein chalta hai.</p><a href="download.html" style="background:#ffb81f;color:#4a2b00;font-weight:900;text-decoration:none;padding:14px 34px;border-radius:14px">App download karein</a></body>';
+ throw new Error('app only');
+})();</script>
 <style>html{background:#141d42}</style>
 <style id="proCss">
 html.off::after{content:"Internet band hai. Connection check karein.";position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483647;padding:10px;border-radius:10px;background:#b3261e;color:#fff;font:700 14px system-ui,sans-serif;text-align:center;pointer-events:none}
@@ -5272,7 +5278,6 @@ function renderShop(){
   const card=i=>{const k=PACKS[i],isC=k.t==='c',am='<b class="shAm">'+(isC?'🪙 ':'')+sf(isC?k.c:k.g)+'</b>',art='<img alt="" src="'+SHART[i]+'">';
     return '<div class="shPk '+(isC?'cn':'dm')+'">'+(k.b?'<em class="'+k.b+'">'+BD[k.b]+'</em>':'')+(isC?am+art:art+am)+'<button data-id="'+i+'">'+CUR+' '+fmtP(k.pk)+'</button></div>'};
   l.innerHTML='<button class="shVip"><img alt="" src="'+SHART.vip+'"><span><b>VIP Bonus Pass</b><small>Jaldi aa raha hai</small></span></button>'+
-    '<div class="shFr"><h4>✦ First Recharge Reward ✦</h4><img alt="" src="'+SHART.fr+'"><div><span>🖼️ +1</span><span>💍 +1</span><span>💎 +150</span><span>🪙 +15,000</span><small>Ye bonus rewards jaldi aa rahe hain.</small></div></div>'+
     '<div class="shGr">'+ids.map(card).join('')+'</div><p class="shNote">Easypaisa ya JazzCash se payment karein,<br>order approve hote hi coins/diamonds mil jayenge.</p>';
   l.querySelector('.shVip').onclick=()=>toast('VIP Bonus Pass jaldi aa raha hai');
   l.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openPay(b.dataset.id))}
@@ -18048,7 +18053,7 @@ html body .dpE .xs{width:100%!important;height:100%!important}html body .dpE .xs
 #gLog{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 80px);z-index:2147482000;display:none;flex-direction:column;font-family:system-ui,sans-serif;color:#fff;background:#0b1430cc}
 #gLog h4{margin:0;padding:10px;text-align:center;background:#5a52ad;font-size:15px}
 #gLog>div{flex:1;min-height:0;overflow-y:auto;padding:8px}
-#gLog .gl{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}#gLog .gl.me{flex-direction:row-reverse}
+#gLog .glrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}#gLog .glrow.me{flex-direction:row-reverse}
 #gLog i{font-style:normal;flex:none;width:38px;height:38px;line-height:38px;border-radius:50%;border:2px solid #4be08e;background:#24366e;text-align:center;font-size:22px}
 #gLog span{max-width:70%;display:flex;flex-direction:column;align-items:flex-start;gap:3px}#gLog .me span{align-items:flex-end}
 #gLog b{font-size:12px}#gLog em.st{background:none;padding:0}#gLog em.st>*{display:block;width:84px!important;height:84px!important}#gLog em.st img{width:100%!important;height:100%!important;object-fit:contain}#gLog em{font-style:normal;background:#6fb4ee;color:#12233f;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;word-break:break-word}
@@ -18059,7 +18064,7 @@ const box=document.createElement('div');box.id='gLog';box.innerHTML='<h4>Please 
 box.onclick=box.onpointerdown=e=>e.stopPropagation();document.body.appendChild(box);
 const list=box.lastChild;
 function row(m){
-  const d=document.createElement('div');d.className='gl'+(m.me?' me':'');
+  const d=document.createElement('div');d.className='glrow'+(m.me?' me':'');
   d.innerHTML='<i></i><span><b></b><em></em></span>';
   d.querySelector('i').textContent=m.a;d.querySelector('b').textContent=m.n;const em=d.querySelector('em');if(m.h){em.innerHTML=m.h;em.className='st'}else em.textContent=m.t;
   list.appendChild(d);while(list.children.length>100)list.firstChild.remove();list.scrollTop=list.scrollHeight;
