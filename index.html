@@ -3902,15 +3902,9 @@ function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#f
 function lgBusy(b){window.dl(!!b);['lgIn','lgUp','lgG','lgwG','lgwF'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
 const lgHttp=()=>/^https?:$/.test(location.protocol);
 const lgWebView=()=>/; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent||'');
-/* WebView mein Google/Facebook login nahi hota: yehi page Chrome mein kholein */
-function lgToChrome(){
-  if(!/^https?:$/.test(location.protocol)){toast('Is app mein Email + Password se login karein');return}
-  const link=location.href.split('#')[0];
-  const copy=()=>{const no=()=>prompt('Ye link copy karke Chrome mein kholein',link);try{navigator.clipboard.writeText(link).then(()=>toast('Link copy ho gaya, Chrome mein paste karein')).catch(no)}catch(e){no()}};
-  if(!/Android/i.test(navigator.userAgent)){copy();return}
-  location.href='intent://'+link.replace(/^https?:\/\//,'')+'#Intent;scheme='+location.protocol.slice(0,-1)+';package=com.android.chrome;end';
-  /* app ne Chrome na khola to link copy */
-  setTimeout(()=>{if(!document.hidden)copy()},1500)}
+/* share mein sirf owner ka set kiya link jaye; hosting ka address kabhi na dikhe */
+function pubLink(){try{const u=String(LINKS.share||'');return /github/i.test(u)?'':u}catch(e){return ''}}
+window.pubLink=pubLink;
 function lgErrMsg(er){
   const c=(er&&er.code)||'',m=(er&&er.message)||'';
   if(c==='auth/email-already-in-use')return 'Ye email pehle se registered hai, "Login" dabayein';
@@ -3962,7 +3956,7 @@ function googleLogin(hint){
   if(lgNative())return nativeLogin('google');
   if(lgHttp()&&!lgWebView()){gWait(1);let n=0;const iv=setInterval(()=>{n++;const b=$('lgwG');if((b&&!b.disabled&&n>2)||n>170){gWait(0);clearInterval(iv)}},400)}
   if(!lgHttp()){setLgMsg('Phone ke Gmail accounts wali list tab aati hai jab game https link par host ho. Abhi Email + Password se login ya sign up karein.',false);toast('Is mode mein Email+Password use karein');return}
-  if(lgWebView()){setLgMsg('Google in-app browser/WebView mein block karta hai. Chrome mein kholein ya Email + Password use karein.',false);lgToChrome();return}
+  if(lgWebView()){setLgMsg('Is app version mein Google login abhi nahi hai. Email + Password use karein.',false);toast('Email se login karein');return}
   lgReady(()=>{
     const au=fbApp().auth(),pr=new firebase.auth.GoogleAuthProvider();
     pr.setCustomParameters(hint?{login_hint:hint}:{prompt:'select_account'});
@@ -3973,7 +3967,7 @@ function googleLogin(hint){
 function facebookLogin(){
   if(lgNative())return nativeLogin('facebook');
   if(!lgHttp()){toast('Facebook login ke liye game https link par kholein');return}
-  if(lgWebView()){lgToChrome();return}
+  if(lgWebView()){toast('Is app version mein Facebook login nahi hai. Email se login karein');return}
   lgReady(()=>{
     const au=fbApp().auth(),pr=new firebase.auth.FacebookAuthProvider();
     lgRun('Facebook se login ho raha hai',()=>au.signInWithPopup(pr).catch(e=>{
@@ -4351,8 +4345,8 @@ try{
  lnApply();
  new MutationObserver(()=>{if($('stg').style.display==='flex')lnLoad()}).observe($('stg'),{attributes:true,attributeFilter:['style']});
  $('stHm').onclick=()=>{['stg','evp','vdP','socP','agpsP','acM','lgO','lgM'].forEach(x=>{const e=$(x);if(e)e.style.display='none'})};
- $('stSh').onclick=()=>{const u=LINKS.share||location.href.split('#')[0],t=LINKS.shareText||'Ye Ludo game khelo!';
-  if(navigator.share){navigator.share({title:'Ludo',text:t,url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(t+' '+u);toast('Link copy ho gaya')}catch(e){toast(u)}}};
+ $('stSh').onclick=()=>{const u=pubLink(),t=LINKS.shareText||'Ye Ludo game khelo!';
+  if(navigator.share){navigator.share(u?{title:'Ludo',text:t,url:u}:{title:'Ludo',text:t}).catch(()=>{})}else{try{navigator.clipboard.writeText(t+' '+u);toast('Link copy ho gaya')}catch(e){toast(u)}}};
  $('stMl').onclick=()=>{const m=LINKS.mail||(typeof CONTACT!=='undefined'&&CONTACT.em);if(m)location.href='mailto:'+m+'?subject='+encodeURIComponent('Support - Player ID '+(S.pid||'-'));else toast('Mail abhi set nahi hua')};
  $('stLg').onclick=()=>toast('Abhi sirf English hai');
  const showLegal=(title,body)=>{
@@ -11778,7 +11772,7 @@ function friendsShare(){
   $('shLs').onclick=e=>{const r=e.target.closest('.shRw');if(!r)return;const u=r.dataset.u;if(sel[u])delete sel[u];else sel[u]=1;draw()};
   $('shGo').onclick=async()=>{
     const ids=Object.keys(sel);if(!ids.length||busy)return;busy=true;draw();
-    const url=location.href.split('#')[0]+'#room='+R.id,nm=String(R.meta.n||'Room').slice(0,24);
+    const url=window.pubLink?window.pubLink():'',nm=String(R.meta.n||'Room').slice(0,24);
     const t=('🎙 "'+nm+'" room me aa jao, live baat karte hain! '+url).slice(0,200);
     const m=me,ts=TS(),X={};let mn='Player';try{mn=String(myName()||'Player').slice(0,16)}catch(e){}
     const ma=myAv(),mp=(typeof S!=='undefined'&&(S.uq||S.pid))||0,ml=(typeof S!=='undefined'&&S.lv)||1;
@@ -11816,8 +11810,8 @@ setInterval(()=>{try{if(pRef&&!document.hidden)pRef.update({on:true,ts:TS()}).ca
 document.addEventListener('visibilitychange',()=>{try{if(pRef)pRef.update({on:!document.hidden,ts:TS()}).catch(()=>{})}catch(e){}});
 function shareOther(){
   if(!R)return;
-  const url=location.href.split('#')[0]+'#room='+R.id,t='🎙 "'+R.meta.n+'" room me aa jao, live baat karte hain!';
-  if(navigator.share)navigator.share({title:'123 Ludo Room',text:t,url}).catch(()=>{});
+  const url=window.pubLink?window.pubLink():'',t='🎙 "'+R.meta.n+'" room me aa jao, live baat karte hain!';
+  if(navigator.share)navigator.share(url?{title:'123 Ludo Room',text:t,url}:{title:'123 Ludo Room',text:t}).catch(()=>{});
   else{try{navigator.clipboard.writeText(t+' '+url);tst('Link copy ho gaya')}catch(e){tst(url)}}
 }
 /* ---- Eye comfort / Reduce noise (saved on device) ---- */
@@ -16761,7 +16755,7 @@ const invited=()=>Object.keys(fr).filter(k=>fr[k]&&fr[k].played===true&&!(fr[k].
 window.__nyMatch=function(){if(!live())return;const d=st();if(d.n<MATCH){d.n++;save();push()}};
 function share(){
  const code=S.uq||S.pid;if(!uid()||!code){toast('Invite code ke liye pehle Login karein');const l=$('lgo');if(l){close();l.style.display='flex';try{front(l)}catch(e){}}return}
- const t='🎲 123 Ludo khelo mere saath! Mera Invite Code: '+code+' — game ke Invite section mein ye code lagao aur 1 online game khelo. '+(/^https?:/.test(location.protocol)?location.href.split('#')[0]:'');
+ const t='🎲 123 Ludo khelo mere saath! Mera Invite Code: '+code+' — game ke Invite section mein ye code lagao aur 1 online game khelo. '+(window.pubLink?window.pubLink():'');
  const wa=()=>window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
  if(navigator.share)navigator.share({title:'123 Ludo',text:t}).catch(e=>{if(!e||e.name!=='AbortError')wa()});else wa()}
 function playOnline(){close();const e=$('evp');if(e)e.style.display='none';const x=$('onlineBtn');if(x)x.click()}
