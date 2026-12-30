@@ -11903,7 +11903,7 @@ function mxGraph(){
     MX.dest=MX.ctx.createMediaStreamDestination();MX.mg.connect(MX.dest);
   }catch(e){MX.ctx=null;MX.noCtx=1;MX.au.volume=MX.vol}
 }
-function mxSetVol(v){MX.vol=v;if(MX.lg)MX.lg.gain.value=v;else if(MX.au)MX.au.volume=v}
+function mxSetVol(v){MX.vol=v;if(MX.mg)MX.mg.gain.value=(R&&R.hm)?0:v;if(MX.lg)MX.lg.gain.value=v;else if(MX.au)MX.au.volume=v}
 function mxPlay(id){
   const s=MX.songs.find(x=>x.id===id);if(!s||!s.blob)return;
   const a=mxAu();mxGraph();
@@ -11974,7 +11974,7 @@ function mxMix(){
       }
       if(!R.stream&&MX.micStream){try{MX.micSrc&&MX.micSrc.disconnect()}catch(e){}MX.micSrc=null;MX.micStream=null}
       if(MX.micG)MX.micG.gain.value=(R.stream&&R.track&&R.track.enabled&&!R.muted&&!R.hm)?1:0;
-      MX.mg.gain.value=R.hm?0:1;
+      MX.mg.gain.value=R.hm?0:MX.vol;
       const t=MX.dest.stream.getAudioTracks()[0];
       if(t&&R.outTrack!==t){R.outTrack=t;pushOut(t)}
       mxRelay();
@@ -17971,5 +17971,15 @@ html body #agpsP#agpsP#agpsP#agpsP#agpsP:not(.inRoom) .mrTabs button.on:not(#z1#
 html body #agpsP#agpsP#agpsP#agpsP#agpsP:not(.inRoom) .mrTabs button:not(#z1#z2#z3#z4#z5#z6)::before,html body #agpsP#agpsP#agpsP#agpsP#agpsP:not(.inRoom) .mrTabs button:not(#z1#z2#z3#z4#z5#z6)::after{content:none!important;display:none!important}
 </style>
 <style id="socTabBig">html body #socP#socP#socP#socP#socP#socP:not(#z1):not(#z2) #fxt#fxt button[data-t]{height:calc(var(--u)*86)!important;font-size:calc(var(--u)*28)!important;padding:0 calc(var(--u)*2)!important}</style>
+<style id="entPvFix">html body .entB>i{overflow:hidden!important;min-width:0!important;min-height:0!important;box-sizing:border-box;border-radius:50%!important;display:grid;place-items:center;font-style:normal}
+html body .entB>i img{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;object-fit:cover}
+html body .entB.vf>i{width:16%!important;height:auto!important;aspect-ratio:1!important}
+html body #efPv{left:8px;pointer-events:none;color:#fff}</style>
+<style id="songWave">
+@keyframes songWave{0%{box-shadow:0 0 0 2px #ffe14d,0 0 0 4px #ff3fa4cc,0 0 0 6px #2ee6ffaa}100%{box-shadow:0 0 0 7px #ffe14d99,0 0 0 15px #ff3fa455,0 0 0 24px #2ee6ff00}}
+html body .rSeat.rSeat.mu .rSa.rSa{animation:songWave .8s ease-out infinite!important;border-radius:50%!important;overflow:visible!important}
+html body .rSeat.mu .rSa .nt{font-size:1.7rem!important;font-weight:900;color:#ffe14d!important;text-shadow:0 0 3px #000,0 0 8px #ff3fa4!important;z-index:9;right:-16px;top:-10px}
+html body .rSeat.mu .rSa .nt.n2{font-size:1.4rem!important;right:auto;left:-18px;top:auto;bottom:0;color:#2ee6ff!important}
+</style>
 </body>
 </html>
