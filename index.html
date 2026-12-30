@@ -1498,12 +1498,40 @@ var dom=false,t0=Date.now(),re=false;
 document.addEventListener('DOMContentLoaded',function(){dom=true});
 setTimeout(function(){if(!re&&!(window.__getFUser&&window.__getFUser())&&window.__ensureFb){re=true;window.__ensureFb(function(f){if(f&&window.__authBoot)window.__authBoot()})}},8000);
 function shown(id){var e=document.getElementById(id);return !!e&&getComputedStyle(e).display!=='none'}
+/* asli update check: server par nayi index.html ho to loading ke doran hi download karke lagao */
+var upd='check';
+(function(){if(!/^https?:$/.test(location.protocol)||!window.fetch||navigator.onLine===false){upd='none';return}
+var url=location.pathname,timer=setTimeout(function(){upd='none'},6000);
+function none(){clearTimeout(timer);upd='none'}
+fetch(url+'?upd='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+var lm=r.headers.get('last-modified'),tried='';try{tried=sessionStorage.getItem('updTried')||''}catch(e){}
+if(upd!=='check'||!r.ok||!lm||tried===lm||!(Date.parse(lm)>Date.parse(document.lastModified)+2000))return none();
+clearTimeout(timer);upd='ask';
+var n=+r.headers.get('content-length')||0,mb=n?(n/1048576).toFixed(1)+' MB ka ':'';
+var m=document.createElement('div');m.id='updAsk';
+m.style.cssText='position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#000b;padding:20px';
+m.innerHTML='<div style="background:#20264f;border:3px solid #6c7ad6;border-radius:20px;padding:20px;max-width:320px;text-align:center;color:#fff;font:800 17px system-ui,sans-serif"><p style="margin:0 0 16px">'+mb+'naya update aaya hai. Abhi update karein?</p><div style="display:flex;gap:12px"><button id="updNo" style="flex:1;padding:12px;border:0;border-radius:12px;background:#566;color:#fff;font:inherit">Nahi</button><button id="updYes" style="flex:1;padding:12px;border:0;border-radius:12px;background:#ffb81f;color:#4a2b00;font:inherit">Haan</button></div></div>';
+s.appendChild(m);
+m.querySelector('#updNo').onclick=function(){m.remove();upd='none'};
+m.querySelector('#updYes').onclick=function(){m.remove();go()};
+function go(){upd='dl';w.textContent='Update lag raha hai';
+function bar(n){p=n;b.style.width=n+'%';t.textContent=n+'%'}
+function stall(){clearTimeout(timer);timer=setTimeout(none,30000)}
+bar(0);stall();
+fetch(url+location.search,{cache:'reload'}).then(function(res){
+if(!res.ok)throw 0;if(!res.body)return res.text();
+var rd=res.body.getReader(),size=0;
+return rd.read().then(function step(x){if(x.done)return;size+=x.value.length;stall();bar(Math.min(99,Math.floor(size/9900000*100)));return rd.read().then(step)})
+}).then(function(){if(upd!=='dl')return;clearTimeout(timer);bar(100);
+try{sessionStorage.setItem('updTried',lm)}catch(e){}
+return (window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}):Promise.resolve()).then(function(){location.reload()})}).catch(none)}
+}).catch(none)})();
 /* updates check ke doran hi ID load: ID aane tak yahi screen rahe */
 function idOk(){var ms=Date.now()-t0;if(!dom)return ms>60000;if(ms>3000||navigator.onLine===false)return true;
 if(window.__cReady&&window.__cReady())return true;var u=window.__getFUser&&window.__getFUser();
 if(!u&&(shown('lgo')||shown('lgw')))return true;
 return false}
-var iv=setInterval(function(){if(!ok&&idOk())ok=true;if(ok)p=100;else if(p<90)p=Math.min(90,p+6);b.style.width=p+'%';t.textContent=p+'%';if(p===100){w.textContent='Tayyar!';w.nextSibling.style.display='none'}
+var iv=setInterval(function(){if(upd==='dl'||upd==='ask')return;if(!ok&&upd==='none'&&idOk())ok=true;if(ok)p=100;else if(p<90)p=Math.min(90,p+6);b.style.width=p+'%';t.textContent=p+'%';if(p===100){w.textContent='Tayyar!';w.nextSibling.style.display='none'}
 if(p===100){clearInterval(iv);setTimeout(function(){s.style.opacity=0;setTimeout(function(){s.remove()},150)},0)}},30)})();</script>
 
 <style>.ld3{display:flex;gap:10px;justify-content:center;align-items:flex-end;padding:14px 0 6px}.ld3 b{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 -3px 5px #0004,inset 0 2px 2px #fff8,0 5px 8px #0006;animation:ld3 .75s ease-in-out infinite}.ld3 b:nth-child(1){background:radial-gradient(circle at 50% 50%,#fff 4px,#0000 4.6px),linear-gradient(145deg,#ff6b6b,#c71f2e);animation-delay:0.00s}.ld3 b:nth-child(2){background:radial-gradient(circle at 28% 28%,#5a3600 3px,#0000 3.6px),radial-gradient(circle at 72% 72%,#5a3600 3px,#0000 3.6px),linear-gradient(145deg,#ffe25a,#e8a817);animation-delay:0.13s}.ld3 b:nth-child(3){background:radial-gradient(circle at 27% 27%,#fff 2.8px,#0000 3.4px),radial-gradient(circle at 50% 50%,#fff 2.8px,#0000 3.4px),radial-gradient(circle at 73% 73%,#fff 2.8px,#0000 3.4px),linear-gradient(145deg,#5ea2ff,#1c4fb8);animation-delay:0.26s}@keyframes ld3{0%,100%{transform:none}45%{transform:translateY(-14px) rotate(180deg)}70%{transform:rotate(360deg)}}#dlx{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;pointer-events:none}#bootSplash{justify-content:center!important}#bootSplash>:not(.ld3){display:none!important}</style>
@@ -1674,7 +1702,7 @@ html body #bootSplash#bootSplash>.bs-foot #bsUpd{display:block!important}
     function show(p){if(bar)bar.style.width=p+'%';if(up)up.textContent=label+p+'%'}
     /* asli update: server par nayi index.html ho to download karke game dobara kholo */
     (function(){
-      if(!/^https?:$/.test(location.protocol)||!window.fetch){st='none';return}
+      st='none';return; /* update check ab loading screen (nySpJs) mein hota hai */
       var url=location.pathname,give=setTimeout(function(){if(st==='check')st='none'},1500);
       fetch(url+'?upd='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
         clearTimeout(give);
@@ -17914,9 +17942,8 @@ function pick(){var o={};K.forEach(function(k){if(S[k]!==undefined&&S[k]!==null)
 function tick(){try{var u=window.__getFUser&&__getFUser();if(!u||!__cReady()||busy||Date.now()<hold)return;
  var ref=getDb().ref('users/'+u.uid+'/look');
  if(u.uid!==uid){ok=false;busy=true;ref.once('value').then(function(x){busy=false;uid=u.uid;var v=x.val(),before=JSON.stringify(pick());last='';
-   if(v&&v.d&&(S.lookU!==uid||v.at>(S.lookAt||0))){K.forEach(function(k){if(v.d[k]!==undefined)S[k]=v.d[k];else delete S[k]});S.lookAt=v.at;S.lookU=uid;S.lookAnon=!!u.isAnonymous;save();last=JSON.stringify(pick());
-    var g=document.getElementById('game');if(last!==before&&(!g||!g.offsetParent)&&!sessionStorage.getItem('lookRl')){sessionStorage.setItem('lookRl','1');location.reload()}}
-   else if(!(v&&v.d)&&S.lookU&&S.lookU!==uid&&!S.lookAnon){window.__classic();uid=u.uid;hold=0;save();if(before!=='{}'&&!sessionStorage.getItem('lookRl')){sessionStorage.setItem('lookRl','1');location.reload()}}
+   if(v&&v.d&&(S.lookU!==uid||v.at>(S.lookAt||0))){K.forEach(function(k){if(v.d[k]!==undefined)S[k]=v.d[k];else delete S[k]});S.lookAt=v.at;S.lookU=uid;S.lookAnon=!!u.isAnonymous;save();last=JSON.stringify(pick());}
+   else if(!(v&&v.d)&&S.lookU&&S.lookU!==uid&&!S.lookAnon){window.__classic();uid=u.uid;hold=0;save();}
    ok=true}).catch(function(){busy=false});return}
  if(!ok)return;var j=JSON.stringify(pick());if(j===last)return;
  last=j;S.lookAt=Date.now();S.lookU=uid;S.lookAnon=!!u.isAnonymous;save();ref.set({d:JSON.parse(j),at:S.lookAt}).catch(function(){last=''})}catch(e){busy=false}}
