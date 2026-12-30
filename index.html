@@ -4396,7 +4396,7 @@ async function lgRoll0(){try{lgSync();if(!lgOk)return;lgInit();const sid=lgSid()
  if(S.ld===5&&e>0&&r<=40)S.stars=(S.stars||0)+(r===1?4:r===2?3:r===3?2:1);
  msg='🏆 League khatam! Rank '+r+(rw?' • +'+rw+' coins':'')+(nd>S.ld?' • Promote ⬆':nd<S.ld?' • Demote ⬇':'');
  try{getDb().ref('league/d'+S.ld+'/'+u).remove()}catch(_){}
- S.coins=(S.coins||0)+rw;S.ld=nd;S.le=0;S.ls=sid;save();lgPush();homeStats();toast(msg)}catch(e){}}
+ S.coins=(S.coins||0)+rw;S.winC=(S.winC||0)+rw;S.ld=nd;S.le=0;S.ls=sid;save();lgPush();homeStats();toast(msg)}catch(e){}}
 /* ===== CD KEY ===== */
 (function(){const st=document.getElementById('setup');if(!st)return;
 const b=document.createElement('div');b.id='cdk';b.setAttribute('role','button');b.setAttribute('aria-label','CD Key');
@@ -4462,7 +4462,7 @@ async function redeem(){const c=clean($('cdC').value);
  /* yahan tak aaye to code claim ho chuka hai: ek step fail ho to baqi inaam phir bhi milein */
  const safe=f=>{try{return f()}catch(e){console.warn('CD Key inaam:',e&&e.message);return 0}};
  safe(()=>localStorage.setItem('cdUsed',JSON.stringify(used().concat(c))));
- safe(()=>{S.coins=(S.coins||0)+n;save();homeStats()});
+ safe(()=>{S.coins=(S.coins||0)+n;S.winC=(S.winC||0)+n;save();homeStats()});
  w.style.display='none';
  const t=Math.max(0,Math.floor(+k.tea||0)),wf=Math.max(0,Math.floor(+k.wolf||0));
  if(t)safe(()=>window.__bag.add(t));if(wf)safe(()=>window.__wolf.add(wf));
