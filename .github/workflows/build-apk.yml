@@ -141,6 +141,9 @@ jobs:
           }
           JAVA
 
+      - name: Nearby plugin
+        run: bash nearby.sh
+
       - name: Build APK
         run: |
           cd android
