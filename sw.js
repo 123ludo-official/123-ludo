@@ -1,8 +1,10 @@
-/* 123 Ludo: game phone mein save hoti hai, taake slow net par foran khule */
+/* 123 Ludo: game phone mein save hoti hai, taake slow net par foran khule.
+   Nayi version khud nahi lagti: loading screen par user "Haan" dabaye tab index.html use save karta hai. */
 const C='ludo123-v1';
 const CDN=/^(www\.gstatic\.com|fonts\.gstatic\.com|fonts\.googleapis\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(C).then(c=>c.add(new Request('./',{cache:'reload'}))).catch(()=>{}));
+  /* sirf pehli baar save karein, pehle se saved game ko na badlein */
+  e.waitUntil(caches.open(C).then(async c=>{if(!await c.match('./'))await c.add(new Request('./',{cache:'reload'}))}).catch(()=>{}));
   self.skipWaiting();
 });
 self.addEventListener('activate',e=>{
@@ -16,13 +18,9 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
     const c=await caches.open(C),key=page?'./':r;
     const old=await c.match(key);
-    if(old&&!page)return old;
-    /* page: saved copy foran dikhao, nayi copy peeche download karo */
-    const net=fetch(page?new Request(u.href,{cache:'no-cache',credentials:'same-origin'}):r).then(async res=>{
-      if(res.ok||res.type==='opaque')await c.put(key,res.clone()).catch(()=>{});
-      return res;
-    });
-    if(old){e.waitUntil(net.catch(()=>{}));return old}
-    return net;
+    if(old)return old;
+    const res=await fetch(page?new Request(u.href,{cache:'no-cache',credentials:'same-origin'}):r);
+    if(res.ok||res.type==='opaque')await c.put(key,res.clone()).catch(()=>{});
+    return res;
   })());
 });
