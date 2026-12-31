@@ -3,8 +3,9 @@
 const C='ludo123-v1';
 const CDN=/^(www\.gstatic\.com|fonts\.gstatic\.com|fonts\.googleapis\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
 self.addEventListener('install',e=>{
-  /* sirf pehli baar save karein, pehle se saved game ko na badlein */
-  e.waitUntil(caches.open(C).then(async c=>{if(!await c.match('./'))await c.add(new Request('./',{cache:'reload'}))}).catch(()=>{}));
+  /* sirf pehli baar save karein, pehle se saved game ko na badlein.
+     force-cache: page abhi abhi download hua hai, use dobara download na karein */
+  e.waitUntil(caches.open(C).then(async c=>{if(!await c.match('./'))await c.add(new Request('./',{cache:'force-cache'}))}).catch(()=>{}));
   self.skipWaiting();
 });
 self.addEventListener('activate',e=>{
