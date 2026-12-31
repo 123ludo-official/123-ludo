@@ -23,7 +23,7 @@ html.off::after{content:"Internet band hai. Connection check karein.";position:f
 function tick(){var g=document.getElementById('game'),off=navigator.onLine===false;
 if(!off)end=0;else if(!end)end=Date.now()+30000;
 var show=off&&g&&g.style.display==='flex'&&!document.documentElement.classList.contains('locg');
-if(!show){if(box)box.style.display='none';return}
+if(!show||window.__nbOff){if(box)box.style.display='none';return}
 if(!box){box=document.createElement('div');box.id='netBox';box.innerHTML='<div class="ld3"></div><b></b><span></span>';document.body.appendChild(box)}
 box.style.display='flex';var s=Math.max(0,Math.ceil((end-Date.now())/1000));
 box.children[1].textContent=s?s+' sec':'';
@@ -2012,7 +2012,7 @@ const START=[0,13,26,39],SAFE=new Set([0,13,26,39,8,21,34,47]);
 const BASE=[[0,0],[9,0],[9,9],[0,9]],SP=[[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]];
 const $=id=>document.getElementById(id);
 let absent=false,pendHand=false,lastSeen=Date.now(),curRoom='',winSeat=-1,rollingF=false,hbT=null,wdT=null;
-const coinGame=()=>ONL||!!FK; /* sirf online (ya 50 wali matching) game me coins/tasks/level */
+const coinGame=()=>!window.__nbOff&&(ONL||!!FK); /* sirf online (ya 50 wali matching) game me coins/tasks/level */
 const pubName=()=>S.name;
 let FK=null,BOTM=false,ONL=false,mySeat=3,oppName='',sbc=null,ch=null,oq=[],over=false,isHost=false,started=false,pumpT=null;
 /* 1000 -> 1k, 10000 -> 10k, 1000000 -> 1m (round-up nahi hota: 1999 -> 1.9k) */
@@ -2335,8 +2335,8 @@ function layout(){
   const g={},fl=FLIPV(),canPick=phase==='pick'&&human.includes(cur);
   act.forEach(p=>pos[p].forEach((_,i)=>{const c=xy(p,i),k=c[0]+','+c[1];(g[k]=g[k]||[]).push([p,i,c])}));
   Object.values(g).forEach(a=>a.forEach((t,k)=>{
-    const [p,i,c]=t,fin=pos[p][i]===56;let sc=1.2,dx=0,dy=0;
-    if(fin)sc=.5;else if(a.length>1){sc=.78;dx=((k%2)-.5)*.5;dy=(((k>>1)%2)-.5)*.5}
+    const [p,i,c]=t,fin=pos[p][i]===56;let sc=TK(p)?.9:.85,dx=0,dy=0;
+    if(fin)sc=.42;else if(a.length>1){sc=.62;dx=((k%2)-.5)*.5;dy=(((k>>1)%2)-.5)*.5}
     const e=$('t'+p+i);if(e.style.display!=='')e.style.display='';
     const tr=`translate(${c[0]+.5+dx}px,${c[1]+.5+dy}px) ${fl?'rotate(180deg) ':''}scale(${sc})`;
     if(e._tr!==tr){e._tr=tr;e.style.transform=tr}
@@ -2380,7 +2380,7 @@ const say=t=>$('msg').textContent=t;
 let gen=0;const later=(f,ms)=>{const g=gen;return setTimeout(()=>{if(g===gen)f()},ms)};
 function doRoll(fv){
   rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||((magic&&gold[cur])?6:1+(Math.random()*6|0));gold[cur]=0;window.__lastRoll=rv;face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
-  const g0=gen,iv=setInterval(()=>{if(g0!==gen){clearInterval(iv);return}diceTick(n);if(++n>3){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{if(rv===6&&window.__sixFx)window.__sixFx(dd)}catch(e){}try{if(rv===6&&window.__sixBurst)window.__sixBurst(dd)}catch(e){}try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);else if(!fv&&window.__q4drive&&window.__q4drive(cur))send({t:'roll',v:roll});face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;dd.classList.add('had','peek');clearTimeout(dd._pk);dd._pk=setTimeout(()=>dd.classList.remove('peek'),2500);update();const who=cur;later(()=>{if(cur===who&&rollingF)after()},500)}},150);
+  const g0=gen,iv=setInterval(()=>{if(g0!==gen){clearInterval(iv);return}diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{if(rv===6&&window.__sixFx)window.__sixFx(dd)}catch(e){}try{if(rv===6&&window.__sixBurst)window.__sixBurst(dd)}catch(e){}try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);else if(!fv&&window.__q4drive&&window.__q4drive(cur))send({t:'roll',v:roll});face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;dd.classList.add('had','peek');clearTimeout(dd._pk);dd._pk=setTimeout(()=>dd.classList.remove('peek'),2500);update();const who=cur;later(()=>{if(cur===who&&rollingF)after()},220)}},100);
 }
 function after(){
   /* Naya rule: 6 aaye to goti nahi chalti, dobara dice. 3 six lagatar = sab 6 khatam. Warna jama hui chaalen chali jati hain */
@@ -2520,7 +2520,7 @@ function move(i){
   if(ONL&&(human.includes(cur)||(window.__q4drive&&window.__q4drive(cur))))send({t:'move',i,r:roll});
   const p=own(cur),q=pos[p][i],cap=captures(p,i),tgt=q<0?0:advQ(q,roll);let k=q;
   phase='wait';update();
-  const tkEl=$('t'+p+i),HOP_MS=185;footClear(p+'-'+i);
+  const tkEl=$('t'+p+i),HOP_MS=110;footClear(p+'-'+i);
   /* chalti goti sab ke upar */
   if(tkEl){tkEl.parentNode.appendChild(tkEl);void tkEl.getBoundingClientRect();tkEl.classList.add('mv')}
   const g1=gen,step=()=>{
@@ -2548,7 +2548,7 @@ window.__mgOn=()=>!!magic;
 function fin(i,q,cap,p){
   let extra=false;
   if(!cap&&q>=0){const v=pos[p][i];if(v>0&&v<=50&&SAFE.has((START[p]+v)%52))playPro('star')}
-  if(cap){try{window.__boardHitShake&&window.__boardHitShake()}catch(e){}if(coinGame()&&human.includes(p))addXp('kill',cap);if(human.includes(p))try{tkHold('kills',cap)}catch(e){}kills[p]+=cap;const a=(START[p]+pos[p][i])%52;const vic=act.find(o=>o!==p&&pos[o].some(v=>v>=0&&v<=50&&(START[o]+v)%52===a));act.forEach(o=>{if(o!==p)pos[o]=pos[o].map((v,j)=>{if(!(v>=0&&v<=50&&(START[o]+v)%52===a))return v;const el=$('t'+o+j);if(el){el.classList.add('back');setTimeout(()=>el.classList.remove('back'),700)}return -1})});const f=!capd[p];capd[p]=1;extra=true;say(f&&(variant==='quick'||variant==='master')?'Goti kat gayi! Ghar khul gaya 🔓':'Goti kat gayi!');capSfx();setTimeout(()=>playPro('lost'),650);burst(PATH[a]);kill(p,vic);if(f&&(variant==='quick'||variant==='master'))setTimeout(unlock,1300)}
+  if(cap){try{window.__boardHitShake&&window.__boardHitShake()}catch(e){}if(coinGame()&&human.includes(p))addXp('kill',cap);if(human.includes(p)&&!window.__nbOff)try{tkHold('kills',cap)}catch(e){}kills[p]+=cap;const a=(START[p]+pos[p][i])%52;const vic=act.find(o=>o!==p&&pos[o].some(v=>v>=0&&v<=50&&(START[o]+v)%52===a));act.forEach(o=>{if(o!==p)pos[o]=pos[o].map((v,j)=>{if(!(v>=0&&v<=50&&(START[o]+v)%52===a))return v;const el=$('t'+o+j);if(el){el.classList.add('back');setTimeout(()=>el.classList.remove('back'),700)}return -1})});const f=!capd[p];capd[p]=1;extra=true;say(f&&(variant==='quick'||variant==='master')?'Goti kat gayi! Ghar khul gaya 🔓':'Goti kat gayi!');capSfx();setTimeout(()=>playPro('lost'),650);burst(PATH[a]);kill(p,vic);if(f&&(variant==='quick'||variant==='master'))setTimeout(unlock,1300)}
   if(pos[p][i]===56){if(coinGame()&&human.includes(p))addXp('end',1);extra=true;say('Goti ghar pohanchi!');homeSfx();if(human.includes(p))emote('laugh',p);else if(mode===1){const msg='Yay! Home 🎉';bubble(msg,p)}}
   if(variant==='arrow'){const qq=pos[p][i];
     if(qq>=0&&qq<48&&qq%13===4){extra=true;say('➶ Arrow! Goti arrow ke sar par, dobara chaal');
@@ -3190,14 +3190,14 @@ function onMsg(m){
   else if(m.t==='emo'&&started&&EM[m.i]){window.__ob=m.b;react(EM[m.i][0],mySeat===3?1:3);SFX[EM[m.i][2]]()}
 }
 function startOnline(seat,v){
-  ONL=true;S.coins=Math.max(0,S.coins-stake);save();window.__nyMatch&&window.__nyMatch();mySeat=seat;cfg.v=['classic','arrow','quick','master'].includes(v)?v:'classic';
+  ONL=true;S.coins=Math.max(0,S.coins-stake);save();window.__nbOff||window.__nyMatch&&window.__nyMatch();mySeat=seat;cfg.v=['classic','arrow','quick','master'].includes(v)?v:'classic';
   $('onl').style.display='none';begin(2);
   human=[seat];cur=act[0];phase='roll';busy=!human.includes(cur);
   say(busy?'Samne wale ki baari':'Dice phenkein');update();
   try{const o=act.find(x=>x!==seat),a=o!=null&&document.querySelector('#pl'+o+' .av');if(a&&window.__oppA){a.textContent=window.__oppA;a.style.background='#2f9e44'}if(a){delete a.dataset.dpu;window.__pdp(a,window.__oppU)}}catch(e){}
-  clearInterval(pumpT);pumpT=setInterval(pump,50);startKeep();
+  clearInterval(pumpT);pumpT=setInterval(pump,50);startKeep();if(window.__nbOff){S.sess=null;save()}
   try{if(isHost&&curRoom&&getDb()){const lr=getDb().ref('ludo/live/'+curRoom);lr.onDisconnect().remove();lr.set({p1:pubName(),a1:A5[S.av]||'🙂',ph1:(typeof S.photo==='string'&&/^data:image\/jpeg;base64,/.test(S.photo))?S.photo:'',p2:(oppName||'Player').slice(0,14),a2:window.__oppA||'🙂',st:stake||50,v:cfg.v||'classic',ts:firebase.database.ServerValue.TIMESTAMP})}}catch(e){}
-  try{window.__setOppMute&&window.__setOppMute(false);vcAuto();toast('🎙 Mic button dabakar samne wale se baat karein')}catch(e){}
+  try{window.__setOppMute&&window.__setOppMute(false);if(window.__nbOff){vcLinked=false;toast('🎙 Mic button dabakar baat karein');return}vcAuto();toast('🎙 Mic button dabakar samne wale se baat karein')}catch(e){}
 }
 function pump(){
   if(!ONL||over||!oq.length)return;
@@ -5090,7 +5090,7 @@ function ensurePc(){
 async function vcOffer(r){ensurePc();const o=await pc.createOffer(r?{iceRestart:true}:undefined);await pc.setLocalDescription(o);send({t:'vc',k:'sdp',d:vqSdp(pc.localDescription)})}
 async function vcMsg(m){
   try{
-    if(!window.RTCPeerConnection)return;
+    if(!window.RTCPeerConnection||window.__nbOff)return;
     if(m.k==='join'){ensurePc();send({t:'vc',k:'ready'})}
     else if(m.k==='ready'&&isHost){ensurePc();const re=vcOfferSent&&!vcLinked;if(!vcOfferSent||re){vcOfferSent=true;await vcOffer(re)}}
     else if(m.k==='sdp'&&m.d){ensurePc();await pc.setRemoteDescription(m.d);
@@ -5250,7 +5250,7 @@ $('bmic').onclick=async()=>{
   vcStream.getTracks().forEach(t=>t.enabled=true);vcOn=true;micUI();toast('🎙 Mic on');
   if(botV){clearTimeout(fkVT);fkVT=setTimeout(fkVoiceTick,2500+Math.random()*3000);return}
   try{vcRelayStart()}catch(e){}
-  try{if(window.RTCPeerConnection){const first=!pc;ensurePc();const tr=pc.getTransceivers()[0];if(tr&&tr.sender)await tr.sender.replaceTrack(vcStream.getAudioTracks()[0]);if(first||!vcLinked)send({t:'vc',k:isHost?'ready':'join'})}}catch(e){}
+  try{if(window.RTCPeerConnection&&!window.__nbOff){const first=!pc;ensurePc();const tr=pc.getTransceivers()[0];if(tr&&tr.sender)await tr.sender.replaceTrack(vcStream.getAudioTracks()[0]);if(first||!vcLinked)send({t:'vc',k:isHost?'ready':'join'})}}catch(e){}
   try{rAud&&rAud.play().catch(()=>{})}catch(e){}
   clearTimeout(vcW);vcW=setTimeout(()=>{if(vcOn&&!vcLinked)toast('📡 Relay voice chal rahi hai')},5500)};
 /* ---- Relay voice: WebRTC na chale to awaz server ke zariye (16kHz u-law) ---- */
@@ -13063,7 +13063,7 @@ html body .rv .rSa.emoOn.emoOn>.xOv img{border-radius:0!important;clip-path:none
 #evp .evPill .evPlus{width:22px!important;height:22px!important;min-width:22px;padding:0!important;font-size:16px!important}
 /* smooth goti movement */
 #bd .tk.mv{transition:transform .18s cubic-bezier(.35,.15,.65,.85)!important;will-change:transform,translate!important}
-#bd .tk.back{transition:transform .6s cubic-bezier(.45,0,.2,1)!important}
+#bd .tk.back{transition:transform .35s cubic-bezier(.45,0,.2,1)!important}
 @media (prefers-reduced-motion:reduce){#bd .tk.mv,#bd .tk.back{transition:none!important}}
 </style>
 <style id="perfBoost">
@@ -13598,7 +13598,7 @@ setInterval(function(){
 .dh i{width:min(5.6vw,28px);height:min(5.6vw,28px);border-radius:22%;background:linear-gradient(#fff 75%,#dfe1e8);box-shadow:0 2px 0 #9da0ab,0 3px 5px #0007;padding:1px;box-sizing:border-box;animation:dhIn .22s cubic-bezier(.2,1.5,.4,1)}
 @keyframes dhIn{from{transform:scale(.3);opacity:0}}
 /* goti: chalte waqt thori bari, smooth phislan */
-#bd .tk.mv{transition:transform .17s cubic-bezier(.45,.05,.55,.95)!important}
+#bd .tk.mv{transition:transform .1s linear!important}
 #bd .tk.mv>*{transform-box:fill-box;transform-origin:50% 75%;scale:1.3;transition:scale .15s ease-out}
 </style>
 <script id="dhJs">
