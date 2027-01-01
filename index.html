@@ -5363,6 +5363,7 @@ function fmCard(){
     const am='<b class="shAm">'+(tab==='c'?'🪙 ':'💎 ')+n+'</b>',art='<img alt="" src="'+SHART[first]+'">';
     d.innerHTML=(tab==='c'?am+art:art+am)+'<small style="font-weight:800;color:#fff;text-shadow:0 1px 2px #000">Free 1 time / 30 din</small><button style="background:linear-gradient(#ffe04a,#ffb800);color:#6b3a00;box-shadow:0 4px 0 #b88500">Free</button>';
     d.querySelector('button').onclick=()=>fmClaim(uid,key,n,d);
+    const fb=d.querySelector('button');[['background','linear-gradient(#ffe95c,#ffc107)'],['color','#5a2f00'],['border','3px solid #fff3a8'],['box-shadow','0 5px 0 #b88500'],['text-shadow','none']].forEach(p=>fb.style.setProperty(p[0],p[1],'important'));
     gr.insertBefore(d,gr.firstChild)}).catch(()=>{});
 }
 function fmClaim(uid,key,n,card){
@@ -18365,5 +18366,27 @@ Object.defineProperty(window,'__boardHitShake',{configurable:true,get:function()
 try{navigator.vibrate=function(){return false}}catch(e){}
 })();</script>
 <style id="offlineHud">html body #game.lcl#game #specB#specB{display:none!important}</style>
+<style id="redDotCss">i.rdot{position:absolute!important;top:2px!important;right:4px!important;left:auto!important;bottom:auto!important;width:12px!important;height:12px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:block!important;border-radius:50%!important;background:#ff2d2d!important;border:2px solid #fff!important;box-shadow:0 1px 4px #000a!important;transform:none!important;animation:none!important;pointer-events:none;z-index:9}</style>
+<script id="redDotJs">(function(){
+/* Jahan kuch collect karna baqi ho wahan red dot */
+var free={c:false,g:false},at=0,who='';
+function call(f){try{return f()||0}catch(e){return 0}}
+function dot(el,on){if(!el)return;var d=el.querySelector(':scope>i.rdot');
+ if(on&&!d){if(getComputedStyle(el).position==='static')el.style.position='relative';d=document.createElement('i');d.className='rdot';el.appendChild(d)}else if(!on&&d)d.remove()}
+function check(){var u=window.__getFUser&&window.__getFUser();
+ if(!u){free.c=free.g=false;who='';return}
+ if(who===u.uid&&Date.now()-at<60000)return;who=u.uid;at=Date.now();
+ try{var db=getDb();Promise.all([db.ref('users/'+u.uid+'/fmc').once('value'),db.ref('users/'+u.uid+'/fmg').once('value')]).then(function(r){
+  function ok(x){var t=+x.val()||0;return !t||Date.now()-t>=2592000000}free.c=ok(r[0]);free.g=ok(r[1]);paint()}).catch(function(){})}catch(e){}}
+function id(i){return document.getElementById(i)}
+function paint(){
+ dot(id('x123Dr'),call(function(){return window.dailyClaimable()}));
+ dot(id('x123Lk'),call(function(){return window.tasksClaimable()}));
+ dot(id('lv'),call(function(){return window.__lvC()}));
+ dot(id('cart'),free.c||free.g);dot(id('shTc'),free.c);dot(id('shTg'),free.g);
+ document.querySelectorAll('.fmPk,button.canCollect,.dtg.claim').forEach(function(e){dot(e,true)});
+ document.querySelectorAll('button:not(.canCollect):not(.claim)>i.rdot').forEach(function(d){var p=d.parentNode;if(!p.id)d.remove()})}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.fmPk button'))setTimeout(function(){at=0;check()},2500)},true);
+setInterval(function(){if(!document.hidden){check();paint()}},1500)})();</script>
 </body>
 </html>
