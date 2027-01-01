@@ -103,6 +103,40 @@ public class NearbyPlugin extends Plugin {
     call.resolve();
   }
 
+  private boolean locationOn() {
+    android.location.LocationManager l = (android.location.LocationManager) getContext().getSystemService(android.content.Context.LOCATION_SERVICE);
+    return l.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) || l.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER);
+  }
+
+  @PluginMethod public void status(PluginCall call) {
+    android.bluetooth.BluetoothAdapter b = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+    android.net.wifi.WifiManager w = (android.net.wifi.WifiManager) getContext().getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE);
+    JSObject o = new JSObject();
+    o.put("bluetooth", b != null && b.isEnabled());
+    o.put("wifi", w != null && w.isWifiEnabled());
+    o.put("location", locationOn());
+    call.resolve(o);
+  }
+
+  @PluginMethod public void enable(PluginCall call) {
+    String what = call.getString("what", "");
+    String action;
+    if ("bluetooth".equals(what)) {
+      boolean ok = Build.VERSION.SDK_INT < 31 || getContext().checkSelfPermission("android.permission.BLUETOOTH_CONNECT") == 0;
+      action = ok ? android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE : android.provider.Settings.ACTION_BLUETOOTH_SETTINGS;
+    } else if ("wifi".equals(what)) {
+      action = Build.VERSION.SDK_INT >= 29 ? "android.settings.panel.action.WIFI" : android.provider.Settings.ACTION_WIFI_SETTINGS;
+    } else {
+      action = android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS;
+    }
+    try {
+      getActivity().startActivity(new android.content.Intent(action));
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("" + e.getMessage());
+    }
+  }
+
   @PluginMethod public void stop(PluginCall call) { reset(); call.resolve(); }
 }
 JAVA
