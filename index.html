@@ -1542,8 +1542,23 @@ Promise.all([old?{version:'1.14'}:A.getInfo(),fetch('https://api.github.com/repo
  d.style.cssText='position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#000b;font-family:system-ui,sans-serif';
  d.innerHTML='<div style="width:min(82vw,330px);padding:22px 18px;border-radius:20px;background:#232a63;border:2px solid #ffd45a;text-align:center;color:#fff"><b style="font-size:20px;color:#ffd45a">Nayi app update</b><p style="margin:10px 0 16px"></p><button style="width:100%;padding:13px;border:0;border-radius:14px;font:900 17px system-ui;background:#4cc21a;color:#fff">Update now</button><button style="width:100%;padding:11px;margin-top:8px;border:0;background:none;font:700 14px system-ui;color:#c9cdf5">Baad mein</button></div>';
  d.querySelector('p').textContent='Version '+last+' aa gaya hai'+(old?'':' (you have '+mine+')');
- var b=d.querySelectorAll('button');
- b[0].onclick=function(){location.href=f.browser_download_url};
+ var b=d.querySelectorAll('button'),p=d.querySelector('p');
+ /* Yellow button: div hai taake app ka button style is par na lage */
+ var y=document.createElement('div');y.textContent='Update now';
+ y.style.cssText='width:100%;box-sizing:border-box;padding:14px;border-radius:14px;cursor:pointer;font:900 17px system-ui,sans-serif;background:linear-gradient(#ffe259,#ffb300);box-shadow:0 4px 0 #a86f00;color:#3a2600';
+ ['color:#3a2600','text-shadow:none','border:0','outline:0'].forEach(function(r){var k=r.split(':');y.style.setProperty(k[0],k[1],'important')});
+ function bg(v){y.style.setProperty('background',v,'important')}
+ bg('linear-gradient(#ffe259,#ffb300)');y.style.setProperty('box-shadow','0 4px 0 #a86f00','important');
+ b[0].replaceWith(y);var U=C.Plugins&&C.Plugins.Updater,busy=false;
+ if(U&&C.isPluginAvailable&&!C.isPluginAvailable('Updater'))U=null;
+ if(U)U.addListener('progress',function(e){if(busy){y.textContent='Download ho raha hai '+e.percent+'%';bg('linear-gradient(90deg,#ffc400 '+e.percent+'%,#fff0b0 '+e.percent+'%)')}});
+ function rest(t,m){busy=false;y.textContent=t;bg('linear-gradient(#ffe259,#ffb300)');b[1].style.display='';if(m)p.textContent=m}
+ y.onclick=function(){if(!U){location.href=f.browser_download_url;return}
+  if(busy)return;busy=true;b[1].style.display='none';y.textContent='Shuru ho raha hai...';
+  U.install({url:f.browser_download_url}).then(function(r){
+   if(r&&r.needPermission)rest('Update now','"Allow from this source" on karein, phir wapas aa kar button dabayein');
+   else rest('Install karein','Phone ki screen par "Install" dabayein')
+  }).catch(function(e){rest('Dobara koshish karein','Update nahi hua: '+(e&&e.message||'internet check karein'))})};
  b[1].onclick=function(){d.remove();apk='none'};
  s.appendChild(d)}).catch(done)})();
 /* updates check ke doran hi ID load: ID aane tak yahi screen rahe */
