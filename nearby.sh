@@ -3,12 +3,84 @@ set -e
 D=android/app/src/main/java/com/ludo123/app
 M=android/app/src/main/AndroidManifest.xml
 P=""
-for x in BLUETOOTH BLUETOOTH_ADMIN BLUETOOTH_ADVERTISE BLUETOOTH_CONNECT BLUETOOTH_SCAN ACCESS_WIFI_STATE CHANGE_WIFI_STATE ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION NEARBY_WIFI_DEVICES; do
+for x in BLUETOOTH BLUETOOTH_ADMIN BLUETOOTH_ADVERTISE BLUETOOTH_CONNECT BLUETOOTH_SCAN ACCESS_WIFI_STATE CHANGE_WIFI_STATE ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION NEARBY_WIFI_DEVICES REQUEST_INSTALL_PACKAGES; do
   P="$P<uses-permission android:name=\"android.permission.$x\" />"
 done
 sed -i "s#<application#$P<application#" $M
 printf '\ndependencies { implementation "com.google.android.gms:play-services-nearby:19.3.0" }\n' >> android/app/build.gradle
-sed -i 's#super.onCreate(savedInstanceState);#registerPlugin(NearbyPlugin.class);\n    super.onCreate(savedInstanceState);#' $D/MainActivity.java
+sed -i 's#super.onCreate(savedInstanceState);#registerPlugin(NearbyPlugin.class);\n    registerPlugin(UpdaterPlugin.class);\n    super.onCreate(savedInstanceState);#' $D/MainActivity.java
+cat > $D/UpdaterPlugin.java <<'JAVA'
+package com.ludo123.app;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.*;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.*;
+import java.net.*;
+
+@CapacitorPlugin(name = "Updater")
+public class UpdaterPlugin extends Plugin {
+  private static final String FROM = "https://github.com/123ludo-official/123-ludo/releases/download/";
+  private volatile boolean busy = false;
+
+  @PluginMethod public void install(PluginCall call) {
+    String url = call.getString("url", "");
+    if (!url.startsWith(FROM) || url.contains("..")) { call.reject("Ghalat link"); return; }
+    if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+      getActivity().startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+        Uri.parse("package:" + getContext().getPackageName())));
+      JSObject o = new JSObject();
+      o.put("needPermission", true);
+      call.resolve(o);
+      return;
+    }
+    if (busy) { call.reject("Download pehle se chal raha hai"); return; }
+    busy = true;
+    new Thread(() -> {
+      File apk = new File(getContext().getCacheDir(), "update.apk");
+      try {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(20000);
+        h.setReadTimeout(30000);
+        if (h.getResponseCode() != 200) throw new IOException("Server " + h.getResponseCode());
+        long total = h.getContentLength(), done = 0;
+        int last = -1, n;
+        byte[] buf = new byte[65536];
+        try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(apk)) {
+          while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+            done += n;
+            int p = total > 0 ? (int) (done * 100 / total) : 0;
+            if (p != last) {
+              last = p;
+              JSObject o = new JSObject();
+              o.put("percent", p);
+              notifyListeners("progress", o);
+            }
+          }
+        }
+        if (total > 0 && done != total) throw new IOException("Download adhoora");
+        android.content.pm.PackageInfo info = getContext().getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
+        if (info == null || !getContext().getPackageName().equals(info.packageName)) throw new IOException("Kharab APK");
+        Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(u, "application/vnd.android.package-archive");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve(new JSObject());
+      } catch (Exception e) {
+        apk.delete();
+        call.reject("" + e.getMessage());
+      } finally {
+        busy = false;
+      }
+    }).start();
+  }
+}
+JAVA
 cat > $D/NearbyPlugin.java <<'JAVA'
 package com.ludo123.app;
 
