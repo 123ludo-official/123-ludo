@@ -1525,12 +1525,33 @@ return rd.read().then(function step(x){if(x.done)return;size+=x.value.length;sta
 try{sessionStorage.setItem('updTried',lm)}catch(e){}
 return Promise.resolve(save()).then(function(){location.reload()})}).catch(none)}
 }).catch(none)})();
+/* App (APK) version check: GitHub ki latest release se */
+var apk='none';
+(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||navigator.onLine===false)return;
+/* jis APK mein App plugin nahi, woh 1.14 ya us se purani hai */
+var A=C.Plugins&&C.Plugins.App,old=!(A&&A.getInfo&&(!C.isPluginAvailable||C.isPluginAvailable('App')));
+apk='check';var t=setTimeout(done,7000);
+function done(){clearTimeout(t);if(apk==='check')apk='none'}
+function ver(x){var m=String(x||'').match(/\d+(\.\d+)+/);return m?m[0]:''}
+function newer(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d>0}return false}
+Promise.all([old?{version:'1.14'}:A.getInfo(),fetch('https://api.github.com/repos/123ludo-official/123-ludo/releases/latest',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(x){
+ var mine=ver(x[0].version),last=ver(x[1].name)||ver(x[1].tag_name),f=(x[1].assets||[]).filter(function(a){return /\.apk$/i.test(a.name)})[0];
+ if(apk!=='check'||!mine||!last||!f||!newer(last,mine))return done();
+ clearTimeout(t);apk='ask';
+ var d=document.createElement('div');
+ d.style.cssText='position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#000b;font-family:system-ui,sans-serif';
+ d.innerHTML='<div style="width:min(82vw,330px);padding:22px 18px;border-radius:20px;background:#232a63;border:2px solid #ffd45a;text-align:center;color:#fff"><b style="font-size:20px;color:#ffd45a">Nayi app update</b><p style="margin:10px 0 16px"></p><button style="width:100%;padding:13px;border:0;border-radius:14px;font:900 17px system-ui;background:#4cc21a;color:#fff">Update karein</button><button style="width:100%;padding:11px;margin-top:8px;border:0;background:none;font:700 14px system-ui;color:#c9cdf5">Baad mein</button></div>';
+ d.querySelector('p').textContent='Version '+last+' aa gaya hai'+(old?'':' (aap ke paas '+mine+')');
+ var b=d.querySelectorAll('button');
+ b[0].onclick=function(){location.href=f.browser_download_url};
+ b[1].onclick=function(){d.remove();apk='none'};
+ s.appendChild(d)}).catch(done)})();
 /* updates check ke doran hi ID load: ID aane tak yahi screen rahe */
 function idOk(){var ms=Date.now()-t0;if(!dom)return ms>60000;if(ms>3000||navigator.onLine===false)return true;
 if(window.__cReady&&window.__cReady())return true;var u=window.__getFUser&&window.__getFUser();
 if(!u&&(shown('lgo')||shown('lgw')))return true;
 return false}
-var iv=setInterval(function(){if(upd==='dl')return;if(!ok&&upd==='none'&&Date.now()-t0>900&&idOk())ok=true;if(ok)p=100;else if(p<(upd==='check'?40:90))p+=2;b.style.width=p+'%';t.textContent=p+'%';if(upd==='none')w.textContent=msg;if(p===100){w.nextSibling.style.display='none'}
+var iv=setInterval(function(){if(upd==='dl')return;if(!ok&&upd==='none'&&apk==='none'&&Date.now()-t0>900&&idOk())ok=true;if(ok)p=100;else if(p<(upd==='check'?40:90))p+=2;b.style.width=p+'%';t.textContent=p+'%';if(upd==='none')w.textContent=msg;if(p===100){w.nextSibling.style.display='none'}
 if(p===100){clearInterval(iv);setTimeout(function(){s.style.opacity=0;setTimeout(function(){s.remove()},150)},500)}},30)})();</script>
 
 <style>.ld3{display:flex;gap:10px;justify-content:center;align-items:flex-end;padding:14px 0 6px}.ld3 b{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 -3px 5px #0004,inset 0 2px 2px #fff8,0 5px 8px #0006;animation:ld3 .75s ease-in-out infinite}.ld3 b:nth-child(1){background:radial-gradient(circle at 50% 50%,#fff 4px,#0000 4.6px),linear-gradient(145deg,#ff6b6b,#c71f2e);animation-delay:0.00s}.ld3 b:nth-child(2){background:radial-gradient(circle at 28% 28%,#5a3600 3px,#0000 3.6px),radial-gradient(circle at 72% 72%,#5a3600 3px,#0000 3.6px),linear-gradient(145deg,#ffe25a,#e8a817);animation-delay:0.13s}.ld3 b:nth-child(3){background:radial-gradient(circle at 27% 27%,#fff 2.8px,#0000 3.4px),radial-gradient(circle at 50% 50%,#fff 2.8px,#0000 3.4px),radial-gradient(circle at 73% 73%,#fff 2.8px,#0000 3.4px),linear-gradient(145deg,#5ea2ff,#1c4fb8);animation-delay:0.26s}@keyframes ld3{0%,100%{transform:none}45%{transform:translateY(-14px) rotate(180deg)}70%{transform:rotate(360deg)}}#dlx{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;pointer-events:none}#bootSplash{justify-content:center!important}#bootSplash>:not(.ld3){display:none!important}</style>
