@@ -5328,7 +5328,35 @@ function renderShop(){
   l.innerHTML='<button class="shVip"><img alt="" src="'+SHART.vip+'"><span><b>VIP Bonus Pass</b><small>Jaldi aa raha hai</small></span></button>'+
     '<div class="shGr">'+ids.map(card).join('')+'</div><p class="shNote">Easypaisa ya JazzCash se payment karein,<br>order approve hote hi coins/diamonds mil jayenge.</p>';
   l.querySelector('.shVip').onclick=()=>toast('VIP Bonus Pass jaldi aa raha hai');
-  l.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openPay(b.dataset.id))}
+  l.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openPay(b.dataset.id));fmCard()}
+/* Monthly Free pack: har account ko har mahine 1 baar */
+let fmBusy=false,fmOff=0;
+function fmCard(){
+  const tab=shTab;if((tab!=='c'&&tab!=='g')||!fUser)return;
+  const db=getDb(),uid=fUser.uid,key=tab==='c'?'fmc':'fmg',n=tab==='c'?3000:15;
+  Promise.all([db.ref('.info/serverTimeOffset').once('value'),db.ref('users/'+uid+'/'+key).once('value')]).then(r=>{
+    fmOff=+r[0].val()||0;const last=+r[1].val()||0,gr=$('shl').querySelector('.shGr');
+    if(!gr||shTab!==tab||fUser.uid!==uid||gr.querySelector('.fmPk')||(last&&Date.now()+fmOff-last<2592000000))return;
+    const d=document.createElement('div'),first=Object.keys(PACKS).find(i=>PACKS[i].t===tab);
+    d.className='shPk fmPk '+(tab==='c'?'cn':'dm');
+    const am='<b class="shAm">'+(tab==='c'?'🪙 ':'💎 ')+n+'</b>',art='<img alt="" src="'+SHART[first]+'">';
+    d.innerHTML=(tab==='c'?am+art:art+am)+'<small style="font-weight:800;color:#fff;text-shadow:0 1px 2px #000">Free 1 time / 30 din</small><button style="background:linear-gradient(#ffe04a,#ffb800);color:#6b3a00;box-shadow:0 4px 0 #b88500">Free</button>';
+    d.querySelector('button').onclick=()=>fmClaim(uid,key,n,d);
+    gr.insertBefore(d,gr.firstChild)}).catch(()=>{});
+}
+function fmClaim(uid,key,n,card){
+  if(fmBusy||!window.netOk())return;fmBusy=true;
+  const db=getDb(),T=firebase.database.ServerValue;
+  db.ref('users/'+uid+'/'+key).once('value').then(x=>{
+    const last=+x.val()||0;
+    if(last&&Date.now()+fmOff-last<2592000000){card.remove();toast('Free pack 30 din baad dobara milega');return}
+    const u={[key]:T.TIMESTAMP};if(key==='fmg')u.gems=T.increment(n);
+    return db.ref('users/'+uid).update(u).then(()=>{
+      card.remove();
+      if(key==='fmc'){giveCoins(n);save();homeStats();$('shCn').textContent=fmtN(S.coins)}
+      rewardPop([{t:key==='fmc'?'c':'g',n}])})
+  }).catch(()=>toast('Free pack nahi mil saka, dobara try karein')).finally(()=>{fmBusy=false});
+}
 function ordHtml(o,adm){
   const k=PACKS[o.pack]||{},amt=k.t==='c'?fmtN(k.c)+' 🪙':fmtN(k.g)+' 💎';
   const st=o.status==='approved'?'<span class="st ok">✔ Approved</span>':o.status==='rejected'?'<span class="st no">✖ Reject</span>':'<span class="st">⏳ Pending</span>';
@@ -18286,5 +18314,35 @@ html body #bd#bd .tk.tk,html body #bd#bd .tk.tk.hl,html body #bd#bd .tk.tk.mv{an
 html body #bd#bd .tk.tk>*:not(.hr){animation:none!important;translate:none!important;scale:none!important}</style>
 <style id="dtRefSize">html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7){--u:min(.0926vw,.0435dvh,.48px)}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtw{width:calc(var(--u)*1007)!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:calc(var(--u)*16)!important;border-radius:calc(var(--u)*70)!important;transform:translateY(calc(var(--u)*-60))}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dth{margin:calc(var(--u)*8) calc(var(--u)*125) calc(var(--u)*28) calc(var(--u)*30)!important;padding:0 calc(var(--u)*30)!important;height:calc(var(--u)*140)!important;line-height:calc(var(--u)*140)!important;font-size:calc(var(--u)*68)!important;white-space:nowrap}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtq{width:calc(var(--u)*66)!important;height:calc(var(--u)*66)!important;font-size:calc(var(--u)*36)!important;line-height:1!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) #dtx{width:calc(var(--u)*120)!important;height:calc(var(--u)*120)!important;top:calc(var(--u)*12)!important;right:calc(var(--u)*12)!important;font-size:calc(var(--u)*54)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtbk{padding:calc(var(--u)*20)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtr{height:calc(var(--u)*173)!important;box-sizing:border-box!important;margin:0 0 calc(var(--u)*16)!important;padding:0 calc(var(--u)*26)!important;gap:calc(var(--u)*44)!important;border-radius:calc(var(--u)*24)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtr:first-child{height:calc(var(--u)*175)!important;margin-bottom:calc(var(--u)*31)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtch{flex:0 0 calc(var(--u)*145)!important;width:calc(var(--u)*145)!important;height:calc(var(--u)*118)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtt{font:700 calc(var(--u)*38)/1.15 system-ui!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtpb{height:calc(var(--u)*40)!important;margin-top:calc(var(--u)*24)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtpb em{font:700 calc(var(--u)*30)/calc(var(--u)*40) system-ui!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtr>button{flex:0 0 calc(var(--u)*209)!important;width:calc(var(--u)*209)!important;height:calc(var(--u)*96)!important;min-height:0!important;font:900 calc(var(--u)*42) system-ui!important;border-radius:calc(var(--u)*24)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtfoot{gap:calc(var(--u)*67)!important;padding:calc(var(--u)*24) 0 0!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtfoot button{height:calc(var(--u)*135)!important;min-height:0!important;padding:0!important;font:900 calc(var(--u)*40)/1.25 system-ui!important;border-radius:calc(var(--u)*30)!important}html body #dtp#dtp#dtp#dtp#dtp#dtp#dtp#dtp:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7) .dtnote{position:absolute!important;left:0;right:0;top:100%;margin:calc(var(--u)*40) 0 0!important;font:700 calc(var(--u)*36)/1.2 system-ui!important}</style>
 <style id="roomWide">html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9){--u:min(1vw,5.2px);display:grid!important;grid-template-columns:1fr 1fr!important;gap:calc(var(--u)*4)!important;box-sizing:border-box!important;width:calc(var(--u)*89)!important;max-width:none!important;margin:calc(var(--u)*2) 0 calc(var(--u)*4) calc(50% - calc(var(--u)*44.5))!important;padding:0!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brP{width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;padding:calc(var(--u)*0.6)!important;box-sizing:border-box!important;border-radius:calc(var(--u)*2.2)!important;background:#dfe4ff!important;overflow:hidden!important;display:block!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brPo{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:1!important;border-radius:calc(var(--u)*1.6)!important;overflow:hidden!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brPn{display:none!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brI{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brB{display:flex!important;align-items:center!important;gap:calc(var(--u)*1.5)!important;height:calc(var(--u)*11)!important;padding:0 calc(var(--u)*1)!important;background:none!important;text-align:left!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brB>span{font-size:calc(var(--u)*4.5)!important;flex:none}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brB>div{flex:1!important;min-width:0!important}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brB b{display:block;font-size:calc(var(--u)*3.3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms#botRooms:not(#r0):not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9) .brB small{display:block;font-size:calc(var(--u)*2.8)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+<style id="steadyUi">
+html,body{overscroll-behavior:none}
+@keyframes shk{to{}}@keyframes xaShake{to{}}@keyframes xSk{to{}}@keyframes bdHitShake{to{}}
+html body #game#game .pl:not(#_s){transform:none!important;transition:none!important;animation:none!important}
+html body #game#game .frame.frame{animation:none!important;transition:none!important}
+html body [data-d3b]{transform:none!important}
+html body :is(button,[role=button],.b,.gb,.tl,.evc):not(#_a#_b#_c#_d):active{scale:none!important;translate:none!important}
+html body #dlx{display:none!important}
+</style>
+<script id="steadyJs">(function(){
+/* Screen/popup ki entry animations: foran aakhri halat par */
+var ENTRY=/^(ppOv|ppCard|vrPanel|proModalIn|onlPop|msIn|mgIn|mgFade|drPop|twin|cgPop|ipUp|vrUp|vrIn|xsUp|lgFade|lgPop|lgUp|lgLogo|wpop|vfade|vlogo|vfall|vrow|gacIn|uiDlgIn|uiDlgPop|rsIn|qzIn|i4in|i4up|gpop|msUp|dicePassIn|plTurnIn)$/;
+function settle(root){if(!root.getAnimations)return;root.getAnimations({subtree:true}).forEach(function(a){
+ if(!ENTRY.test(a.animationName||'')||a.effect.getComputedTiming().iterations===Infinity)return;try{a.finish()}catch(e){}})}
+function onStart(e){if(ENTRY.test(e.animationName))settle(e.target)}
+document.addEventListener('animationstart',onStart,true);
+/* Click/hover par button ya card hilne wale rules hatao */
+var PRESS=/:active|:hover|\.pr\b|\.onl-press|\.bot-press/;
+function clean(list){for(var i=0;i<list.length;i++){var r=list[i];if(r.selectorText){if(PRESS.test(r.selectorText))['transform','scale','translate'].forEach(function(p){r.style.removeProperty(p)})}if(r.cssRules&&r.cssRules.length)clean(r.cssRules)}}
+function cleanAll(){[].forEach.call(document.styleSheets,function(s){try{clean(s.cssRules)}catch(e){}})}
+var t;new MutationObserver(function(m){if(m.some(function(x){return [].some.call(x.addedNodes,function(n){return n.nodeName==='STYLE'})})){clearTimeout(t);t=setTimeout(cleanAll,50)}}).observe(document.documentElement,{childList:true,subtree:true});
+cleanAll();addEventListener('load',function(){cleanAll();setTimeout(cleanAll,3000)});
+/* Shadow DOM wali screens */
+var at=Element.prototype.attachShadow;Element.prototype.attachShadow=function(o){var r=at.call(this,o);r.addEventListener('animationstart',onStart,true);return r};
+/* Loading overlay, board shake aur vibration band */
+window.dl=function(){};
+Object.defineProperty(window,'__boardHitShake',{configurable:true,get:function(){return function(){}},set:function(){}});
+try{navigator.vibrate=function(){return false}}catch(e){}
+})();</script>
+<style id="offlineHud">html body #game.lcl#game #specB#specB{display:none!important}</style>
 </body>
 </html>
