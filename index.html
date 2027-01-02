@@ -3075,7 +3075,7 @@ function startSearch(keepT){
   myT=Date.now();
   $('onGo').style.display='none';fillMp();mpState(0);
   const lim=searchLim(),rem=Math.max(1,Math.ceil((lim-(Date.now()-lobT))/1000));
-  onSt('🔍 Finding an online player... ('+rem+'s)');
+  onSt('🔍 Finding an online player...');
   const qKey=String(cfg.v+'_'+stake+(cfg.mg?'_mg':'')).replace(/[.#$\[\]\/]/g,'_');
   _mqRef=c.db.ref('ludo/mq/'+qKey);
   _mqEntry=myId+'_'+Math.random().toString(36).slice(2,6);
@@ -3140,9 +3140,9 @@ function lobTick(){
     else{stopSearch();resetUI();onSt('❌ No online player found — try again')}
     return;
   }
-  if(_mqLock||!_mqSnap){onSt('🔍 Finding an online player... ('+rem+'s)');return}
+  if(_mqLock||!_mqSnap){onSt('🔍 Finding an online player...');return}
   const myData=_mqSnap[_mqEntry];
-  if(!myData||myData.st!=='wait'){onSt('🔍 Finding an online player... ('+rem+'s)');return}
+  if(!myData||myData.st!=='wait'){onSt('🔍 Finding an online player...');return}
   const srvNow=_fbOffReady?(now+_fbOff):(myData.hb||myData.ts||now);
   const myUid=(fUser&&fUser.uid)||'';
   const peers=[];
@@ -3160,7 +3160,7 @@ function lobTick(){
     if(lobRej[k]&&now-lobRej[k]<3000)continue;
     peers.push({key:k,id:m.id,n:m.n||'Dost',a:m.a||'👤',ts:m.ts||0});
   }
-  onSt('🔍 Finding an online player... ('+rem+'s'+(peers.length?' • '+peers.length+' queue mein':'')+')');
+  onSt('🔍 Finding an online player...'+(peers.length?' • '+peers.length+' queue mein':''));
   if(!peers.length)return;
   peers.sort((a,b)=>(a.ts-b.ts)||(a.key<b.key?-1:1));
   const myTs=myData.ts||srvNow;
@@ -6676,12 +6676,15 @@ startOnline=function(seat,v){
       .catch(e=>{if(fee){try{localStorage.removeItem('ludoSrvMatch')}catch(x){}paid='';S.coins=Math.max(0,S.coins-fee);save()}fail(e)})}
   return out};
 const _roll=doRoll;
+/* server ka jawab aane tak dice ghoomta rahe, ataka hua na lage */
+const spin=p=>{try{const a=$('d'+p).animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:380,iterations:Infinity});return()=>a.cancel()}catch(e){return()=>{}}};
 doRoll=function(fv){
   if(botOn()&&!fv){
     const me=bot,as=cur,g=gen;if(me.waiting)return;
     me.waiting=true;busy=true;update();
     const op=undoNext&&as===3?'botundo':'botroll';undoNext=false;
-    bcall(me,op,{as}).then(j=>{if(bot!==me||g!==gen)return;me.waiting=false;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;try{_roll()}finally{window.__sv=0}})
+    const stop=spin(as);
+    bcall(me,op,{as}).finally(stop).then(j=>{if(bot!==me||g!==gen)return;me.waiting=false;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;try{_roll()}finally{window.__sv=0}})
       .catch(e=>{if(bot!==me||g!==gen)return;botFail(me)(e)});
     return}
   if(on4()){
@@ -6692,7 +6695,8 @@ doRoll=function(fv){
     if(waiting)return;
     waiting=true;busy=true;update();const g=gen,as=gs(cur);
     const op=undoNext&&cur===3?'undo4':'roll4';undoNext=false;
-    play(op,{as}).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);four.seen[as]++;window.__sv=j.v;_roll()})
+    const stop=spin(cur);
+    play(op,{as}).finally(stop).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);four.seen[as]++;window.__sv=j.v;_roll()})
       .catch(e=>{toast('⚠ Server: '+e.message);if(g===gen){busy=false;update()}})
       .finally(()=>{window.__sv=0;waiting=false});
     return}
@@ -6700,7 +6704,8 @@ doRoll=function(fv){
   if(waiting)return;
   waiting=true;busy=true;update();
   const op=undoNext?'undo':'roll',g=gen;undoNext=false;
-  call(op).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;_roll()})
+  const stop=spin(cur);
+  call(op).finally(stop).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;_roll()})
     .catch(e=>{toast('⚠ Server: '+e.message+' — dobara dice dabayein');if(g===gen){busy=false;update()}})
     .finally(()=>{window.__sv=0;waiting=false})};
 /* Undo ke diamonds server kaatta hai, phone nahi */
@@ -18998,7 +19003,7 @@ window.addEventListener('click',e=>{
   if(!Array.isArray(seen)||!e.target.closest)return;
   const nb=e.target.closest(BQ);if(nb&&Array.isArray(bs)&&!bs.includes(bkey(nb))){bs.push(bkey(nb));bsave();setTimeout(paint,60)}
   const b=e.target.closest('#cst .hit');
-  if(b){const l=fresh.filter(x=>x.t===b.getAttribute('aria-label'));if(l.length){l.forEach(x=>seen.push(x.k));store();setTimeout(()=>card(l),250);setTimeout(paint,60)}}
+  if(b){const l=fresh.filter(x=>x.t===b.getAttribute('aria-label'));if(l.length){l.forEach(x=>seen.push(x.k));store();setTimeout(paint,60)}}
   NEWS.forEach(n=>{if(!seen.includes(n.id)&&e.target.closest(n.sel)){seen.push(n.id);store();setTimeout(paint,60)}});
 },true);
 setInterval(paint,1200);
