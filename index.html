@@ -6556,10 +6556,18 @@ const _spend=spendGems;
 spendGems=function(n){if(undoTap){undoTap=false;undoNext=true;return Promise.resolve(true)}return _spend.apply(this,arguments)};
 const _send=send;
 send=function(m){if(on()&&m.t==='quit'&&!over)call('quit').catch(()=>{});if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
+/* rejoin: server match se dobara juro */
+const _snap=applySnap;
+applySnap=function(){
+  const out=_snap.apply(this,arguments);
+  if(cfg.v==='classic'&&act.length===2&&typeof fUser!=='undefined'&&fUser&&!stopped){
+    live=true;
+    call('sync').then(j=>{seen=j.k;if(j.paid)paid=String(curRoom)}).catch(fail)}
+  return out};
 const _msg=onMsg;
 onMsg=function(m){
   if(on()&&stopped)return;
-  if(on()&&m&&m.t==='roll')call('check',{k:seen++,v:m.v}).then(j=>{if(!j.match)stopMatch()}).catch(fail);
+  if(on()&&m&&m.t==='roll'){const v=m.v;chain=chain.catch(()=>{}).then(()=>post('check',{k:seen++,v})).then(j=>{if(!j.match)stopMatch()}).catch(fail)}
   return _msg.apply(this,arguments)};
 })();
 </script>
