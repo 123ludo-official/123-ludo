@@ -2613,7 +2613,7 @@ function next(extra){
 function begin(m){document.documentElement.classList.toggle('locg',!ONL&&!FK);gen++;footClear();setTimeout(()=>{try{chickPaint()}catch(e){}},0);try{window.__gameFrom=($('onl')&&$('onl').style.display==='flex')||($('msu')&&$('msu').style.display==='flex')?'msu':'setup'}catch(e){window.__gameFrom='setup'}try{setAct(ONL?'Online':(FK?'AI':(m===1?'AI':'Offline')))}catch(e){}
   if(!BOTM)FK=null;BOTM=false;
   if(m===1&&!FK&&typeof FKN!=='undefined'){const bi=Math.random()*FKN.length|0;window.__botPersona={n:FKN[bi],dp:typeof fkDP==='function'?fkDP(bi+(Math.random()*4|0)):''}}else if(FK){window.__botPersona=FK}
-  if(m===1&&FK){if(S.coins<stake){toast('Not enough coins, '+stake+' chahiye');return}S.coins-=stake;save()}
+  if(m===1&&FK){if(S.coins<stake){toast('Not enough coins, '+stake+' chahiye');return}S.coins-=stake;save();window.__srvEntry&&window.__srvEntry(stake)}
   window.__tkOn=!!(ONL||(m===1&&FK));window.__tkP={};
   mode=m;$('game').classList.toggle('f4',m===4);act=m===4?[0,1,2,3]:[3,1];human=m===1?[3]:act.slice();variant=cfg.v;magic=cfg.mg?1:0;gold=[0,0,0,0];NT=4;capd=[0,0,0,0];mg=[1,1,1,1];kills=[0,0,0,0];over=false;winSeat=-1;
   pos=[0,1,2,3].map(()=>Array(NT).fill(-1).map((v,i)=>variant==='quick'&&i===0?0:v));cur=act[0];phase='roll';busy=false;mv=[];
@@ -6549,15 +6549,25 @@ const pend=()=>{try{return JSON.parse(localStorage.getItem('ludoPend'))||[]}catc
 const flush=async()=>{
   if(flushing||typeof fUser==='undefined'||!fUser)return;flushing=true;
   try{for(const it of pend().filter(x=>x.u===fUser.uid)){
-    const j=await post('gift',{k:'local',c:it.c,n:it.id,room:'g'});
+    await chain.catch(()=>{});/* pehle entry server tak pohanche */
+    const j=await post('gift',{k:'local',c:it.c,n:it.id,t:it.t,room:'g'});
     localStorage.setItem('ludoPend',JSON.stringify(pend().filter(x=>x.id!==it.id)));
     if(!j.dup){S.winC=(S.winC||0)+j.c;save();reconCoins();if(j.c<it.c)toast('🪙 Aaj ke inaam ki had poori ho gayi')}
   }}catch(e){}
   flushing=false};
+/* bot match: entry server kaatta hai; jeet isi ticket se milti hai */
+let bet=null;
+window.__srvEntry=fee=>{
+  bet=null;if(typeof fUser==='undefined'||!fUser||!(fee>0))return;
+  const t=Date.now().toString(36)+Math.random().toString(36).slice(2);bet={t,fee};
+  S.coins+=fee;save();
+  call('gift',{k:'entry',c:fee,n:t,room:'g'}).then(()=>reconCoins())
+    .catch(e=>{S.coins=Math.max(0,S.coins-fee);save();homeStats();if(bet&&bet.t===t)bet=null;toast('⚠ Server entry nahi hui: '+e.message)})};
+const useBet=c=>{if(!bet||ONL||!FK||c!==winPrize(bet.fee))return;const t=bet.t;bet=null;return t};
 window.giveCoins=c=>{
   c=Math.floor(+c||0);if(c<=0)return;
   if(typeof fUser==='undefined'||!fUser)return _give(c);
-  try{localStorage.setItem('ludoPend',JSON.stringify(pend().concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2),c,u:fUser.uid})))}catch(e){return _give(c)}
+  try{localStorage.setItem('ludoPend',JSON.stringify(pend().concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2),c,u:fUser.uid,t:useBet(c)})))}catch(e){return _give(c)}
   flush()};
 setInterval(flush,60000);
 /* dobara judne par match khatam mile to inaam server se, phone khud nahi jorta */
