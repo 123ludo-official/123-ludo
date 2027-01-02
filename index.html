@@ -2414,8 +2414,14 @@ function update(){
 const say=t=>$('msg').textContent=t;
 /* naya game / exit par purane game ke timers be-asar */
 let gen=0;const later=(f,ms)=>{const g=gen;return setTimeout(()=>{if(g===gen)f()},ms)};
+/* Quick/Master: kisi ki bhi chaal mumkin na rahe to sab ki home lane khol do (server par bhi yehi qaida) */
+function unstick(){
+  if(variant!=='quick'&&variant!=='master')return;
+  const c=cur,r=roll,any=act.some(p=>{cur=p;return[1,2,3,4,5,6].some(v=>{roll=v;return movable().length>0})});
+  cur=c;roll=r;
+  if(!any){act.forEach(p=>{capd[p]=1});toast('🔓 Sab atak gaye thay, home lane khul gayi')}}
 function doRoll(fv){
-  rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||window.__sv||((magic&&gold[cur])?6:1+(Math.random()*6|0));gold[cur]=0;window.__lastRoll=rv;face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
+  unstick();rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||window.__sv||((magic&&gold[cur])?6:1+(Math.random()*6|0));gold[cur]=0;window.__lastRoll=rv;face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
   const g0=gen,iv=setInterval(()=>{if(g0!==gen){clearInterval(iv);return}diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{if(rv===6&&window.__sixFx)window.__sixFx(dd)}catch(e){}try{if(rv===6&&window.__sixBurst)window.__sixBurst(dd)}catch(e){}try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);else if(!fv&&window.__q4drive&&window.__q4drive(cur))send({t:'roll',v:roll});face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;dd.classList.add('had','peek');clearTimeout(dd._pk);dd._pk=setTimeout(()=>dd.classList.remove('peek'),2500);update();const who=cur;later(()=>{if(cur===who&&rollingF)after()},220)}},100);
 }
 function after(){
@@ -3441,7 +3447,7 @@ function join(room,host,expect){
 }
 function gone(id){
   const q=window.__q4;if(!q||over||!(id in q.ids))return;
-  if(id===q.hostId){over=true;clearInterval(tick);S.coins+=stake;S.sess=null;save();toast('Host left, entry coins refunded');return}
+  if(id===q.hostId){over=true;clearInterval(tick);S.coins+=window.__srvPaid&&window.__srvPaid()?0:stake;S.sess=null;save();toast('Host left, entry coins refunded');return}
   if(q.host&&!q.bot[q.ids[id]]){q.bot[q.ids[id]]=1;toast('A player left, AI will take their turn')}
 }
 function go(g,seats,v,q){
@@ -3460,6 +3466,7 @@ function go(g,seats,v,q){
     if(phase==='roll'){lock=Date.now()+1600;busy=true;doRoll()}
     else if(phase==='rwait'){const b=bestPair();if(b){lock=Date.now()+1600;roll=b.r;mv=[];move(b.i)}}
   },300);
+  window.__srv4&&window.__srv4(g,seats,v,q);
 }
 window.__q4drive=p=>!!(Q()&&window.__q4.host&&window.__q4.bot[p]);
 $('onX').addEventListener('click',()=>{if(!started){clearInterval(jt);stopQ()}});
@@ -3517,7 +3524,7 @@ function evAct(e){if(e.k==='vip'){toast('VIP Subscription coming soon');return}i
   if(e.k==='claim'){const left=(S.frAt||0)+FR_MS-Date.now();
     if(left>0){toast('Agla reward '+fmtT(left)+' later');return}
     if(!netOk())return;
-    watchAd(()=>{if(!netOk())return;giveCoins(FR_COINS);S.frAt=Date.now();save();homeStats();rewardPop([{t:'c',n:FR_COINS}]);renderEvents();updateDot()});return}
+    watchAd(()=>{if(!netOk())return;window.__srvGift?window.__srvGift('free',FR_COINS):giveCoins(FR_COINS);S.frAt=Date.now();save();homeStats();rewardPop([{t:'c',n:FR_COINS}]);renderEvents();updateDot()});return}
   if(e.k==='game'){cfg.v=['classic','arrow','quick','master'].includes(e.v)?e.v:'classic';openSetup(1);return}
   if(e.k==='online'){openSetupOnline();return}
   if(e.k==='link'&&/^https:\/\//.test(e.v||'')){window.open(e.v,'_blank');return}
@@ -3806,7 +3813,7 @@ const PIC=[mk('p1','Open Game Chat',1,100,'chat','room','w'),mk('p2','Online jee
 function syncSet(){const d=dtGet();if(!FIRST)FIRST=TASKS.slice();const s=d.up?SETS[(d.up-1)%SETS.length]:PIC;if(TASKS[0]!==s[0])TASKS.splice(0,TASKS.length,...s);return d}
 function upgradeTasks(){const d=syncSet();
   /* poore ho chuke tasks ka inaam pehle de do, zaya na ho */
-  let won=0;TASKS.forEach(t=>{if(tkDone(t,d)&&!d.cl[t.id]){won+=t.r;d.cl[t.id]=1}});if(won){giveCoins(won);homeStats()}
+  let won=0;const ids=[];TASKS.forEach(t=>{if(tkDone(t,d)&&!d.cl[t.id]){won+=t.r;ids.push(t.id);d.cl[t.id]=1}});if(won){window.__srvGift?window.__srvGift('task',won,{ids}):giveCoins(won);homeStats()}
   d.up=(d.up||0)+1;d.base={};['played','wins','coins','online','kills','undo','share','mic','gifts','gold','chat','rooms'].forEach(k=>d.base[k]=d[k]||0);
   d.cl={};d.all=0;d.x2=0;save();renderTasks();updateDot();toast('🎬 Daily tasks upgrade ho gaye!'+(won?' +'+won+' coins':''))}
 window.dtAdd=(f,n)=>dtAdd(f,n);
@@ -3825,7 +3832,7 @@ function renderTasks(){
     r.querySelector('.dtt span').textContent=t.t;
     r.querySelector('button').onclick=()=>{
       if(done)return;
-      if(can){if(!netOk())return;giveCoins(t.r*mul);d.cl[t.id]=1;save();homeStats();window.taskWin(t.r*mul,1);renderTasks();updateDot();return}
+      if(can){if(!netOk())return;window.__srvGift?window.__srvGift('task',t.r*mul,{ids:[t.id],x2:mul===2}):giveCoins(t.r*mul);d.cl[t.id]=1;save();homeStats();window.taskWin(t.r*mul,1);renderTasks();updateDot();return}
       taskGo(t.go)};
     $('dtl').appendChild(r)});
   const allCl=TASKS.every(t=>d.cl[t.id]);
@@ -3833,7 +3840,7 @@ function renderTasks(){
   $('dtAll').innerHTML='Complete All<br>💎 <b id="dtAllN">'+cost+'</b>';
   $('dtAll').disabled=!left.length;
   let armed=0;$('dtAll').onclick=()=>{if(!left.length||!netOk())return;if(!armed){armed=1;toast('💎 '+cost+' lagenge, dobara dabayein');return}armed=0;$('dtAll').disabled=true;
-    spendGems(cost).then(ok=>{if(!ok){$('dtAll').disabled=false;toast('Not enough Diamonds');return}let c=0;left.forEach(t=>{if(!d.cl[t.id]){c+=t.r*mul;d.cl[t.id]=1}});d.all=1;giveCoins(c);window.taskWin(c,left.length);save();homeStats();renderTasks();updateDot()})};
+    spendGems(cost).then(ok=>{if(!ok){$('dtAll').disabled=false;toast('Not enough Diamonds');return}let c=0;left.forEach(t=>{if(!d.cl[t.id]){c+=t.r*mul;d.cl[t.id]=1}});d.all=1;window.__srvGift?window.__srvGift('task',c,{ids:left.map(t=>t.id),x2:mul===2}):giveCoins(c);window.taskWin(c,left.length);save();homeStats();renderTasks();updateDot()})};
   $('dtUpS').textContent='Ad dekho, naye tasks';
   $('dtUp').disabled=false;
 }
@@ -3890,7 +3897,7 @@ function adCard(){
   const d=dtGet(),left=AD_MAX-(d.ads||0);
   if(left<=0){toast('No more ads today, come back tomorrow');return}
   if(!netOk())return;
-  watchAd(()=>{if(!netOk())return;const d=dtGet();d.ads=(d.ads||0)+1;giveCoins(AD_COINS);save();homeStats();rewardPop([{t:'c',n:AD_COINS}]);renderEvents();if($('dtp').style.display==='flex')renderTasks();updateDot()})}
+  watchAd(()=>{if(!netOk())return;const d=dtGet();d.ads=(d.ads||0)+1;window.__srvGift?window.__srvGift('ad',AD_COINS):giveCoins(AD_COINS);save();homeStats();rewardPop([{t:'c',n:AD_COINS}]);renderEvents();if($('dtp').style.display==='flex')renderTasks();updateDot()})}
 function evBtnLabel(e){
   if(e.k==='dailyrew'&&window.dailyClaimable&&window.dailyClaimable()>0)return 'Sign in';
   if(e.k==='lvrew'&&lvClaimable()>0)return 'Collect';
@@ -4178,7 +4185,7 @@ async function ivMsClaim(m){
   try{
     const r=await getDb().ref('refs/ms/'+fUser.uid+'/m'+m.n).transaction(c=>c?undefined:true);
     if(!r.committed){toast('You already got this reward');return}
-    giveCoins(m.c);save();homeStats();claimGems('ms',{n:m.n});
+    window.__srvGift?window.__srvGift('ms'+m.n,m.c):giveCoins(m.c);save();homeStats();claimGems('ms',{n:m.n});
     rewardPop([{t:'c',n:m.c}])
   }catch(e){toast('Network problem, try again')}}
 function ivText(){return '🎲 123 Ludo khelo aur jeeto! Mera Invite Code: '+(S.uq||S.pid)+' — game mein Invite section mein ye code daalo aur '+fmtK(CLM_C)+' coins + '+CLM_G+' 💎 free pao!'}
@@ -4233,7 +4240,7 @@ async function ivClaim(){
     if(!tr.committed){ivClaimed=tr.snapshot.val()||{pid:raw};ivRender();toast('You have already used a code');return}
     ivClaimed={by:inv,pid:String(raw)};
     try{await db.ref('refs/by/'+inv+'/'+me).set({n:S.name||'Player',p:S.pid||0,paid:false,ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
-    giveCoins(CLM_C);save();homeStats();claimGems('code');
+    window.__srvGift?window.__srvGift('code',CLM_C):giveCoins(CLM_C);save();homeStats();claimGems('code');
     toast('🎉 Code applied!');rewardPop([{t:'c',n:CLM_C}]);ivRender()
   }catch(e){toast('Network problem, try again')}
   finally{ivBusy=false;const b2=$('ivGo');if(b2){b2.disabled=false;b2.style.opacity=''}}}
@@ -5388,6 +5395,7 @@ function fmClaim(uid,key,n,card){
   db.ref('users/'+uid+'/'+key).once('value').then(x=>{
     const last=+x.val()||0;
     if(last&&Date.now()+fmOff-last<2592000000){card.remove();toast('Free pack returns after 30 days');return}
+    if(key==='fmc'&&window.__srvGift)return window.__srvGift('shop',n).then(ok=>{if(ok!==true)return;card.remove();rewardPop([{t:'c',n}])});
     const u={[key]:T.TIMESTAMP};if(key==='fmg')u.gems=T.increment(n);
     return db.ref('users/'+uid).update(u).then(()=>{
       card.remove();
@@ -6359,7 +6367,7 @@ walk(document.body);draw();
 /* room wala script alag hai, is liye ye functions bahar dene zaroori hain */
 window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeStats;window.save=save;
 /* Watch game, Shop aur photo check doosre scripts mein hain */
-[[()=>ONL,v=>{ONL=v},'ONL'],[()=>act,v=>{act=v},'act'],[()=>begin,v=>{begin=v},'begin'],[()=>drawBoard,v=>{drawBoard=v},'drawBoard'],[()=>busy,v=>{busy=v},'busy'],[()=>capd,v=>{capd=v},'capd'],[()=>cfg,v=>{cfg=v},'cfg'],[()=>cur,v=>{cur=v},'cur'],[()=>curRoom,v=>{curRoom=v},'curRoom'],[()=>exitToHome,v=>{exitToHome=v},'exitToHome'],[()=>face,v=>{face=v},'face'],[()=>human,v=>{human=v},'human'],[()=>isHost,v=>{isHost=v},'isHost'],[()=>layout,v=>{layout=v},'layout'],[()=>mg,v=>{mg=v},'mg'],[()=>over,v=>{over=v},'over'],[()=>phase,v=>{phase=v},'phase'],[()=>pos,v=>{pos=v},'pos'],[()=>shown,v=>{shown=v},'shown'],[()=>started,v=>{started=v},'started'],[()=>update,v=>{update=v},'update'],[()=>fUser,v=>{fUser=v},'fUser'],[()=>_fbOff,v=>{_fbOff=v},'_fbOff'],[()=>pubName,v=>{pubName=v},'pubName'],[()=>openShop,v=>{openShop=v},'openShop'],[()=>dpUnsafe,v=>{dpUnsafe=v},'dpUnsafe'],[()=>needLogin,v=>{needLogin=v},'needLogin'],[()=>sbReady,v=>{sbReady=v},'sbReady'],[()=>fmtK,v=>{fmtK=v},'fmtK'],[()=>myId,v=>{myId=v},'myId'],[()=>connect,v=>{connect=v},'connect'],[()=>fillMp,v=>{fillMp=v},'fillMp'],[()=>mpState,v=>{mpState=v},'mpState'],[()=>stake,v=>{stake=v},'stake'],[()=>stopSearch,v=>{stopSearch=v},'stopSearch'],[()=>dropCh,v=>{dropCh=v},'dropCh'],[()=>$,v=>{$=v},'$'],[()=>winPrize,v=>{winPrize=v},'winPrize'],].forEach(([get,set,n])=>{if(!(n in window)||document.getElementById(n)===window[n])Object.defineProperty(window,n,{get,set,configurable:true})});
+[[()=>API,v=>{API=v},'API'],[()=>MODES,v=>{MODES=v},'MODES'],[()=>ONL,v=>{ONL=v},'ONL'],[()=>S,v=>{S=v},'S'],[()=>_msg,v=>{_msg=v},'_msg'],[()=>_roll,v=>{_roll=v},'_roll'],[()=>_send,v=>{_send=v},'_send'],[()=>_snap,v=>{_snap=v},'_snap'],[()=>_spend,v=>{_spend=v},'_spend'],[()=>_start,v=>{_start=v},'_start'],[()=>_win,v=>{_win=v},'_win'],[()=>act,v=>{act=v},'act'],[()=>applySnap,v=>{applySnap=v},'applySnap'],[()=>busy,v=>{busy=v},'busy'],[()=>c,v=>{c=v},'c'],[()=>call,v=>{call=v},'call'],[()=>cfg,v=>{cfg=v},'cfg'],[()=>chain,v=>{chain=v},'chain'],[()=>claim,v=>{claim=v},'claim'],[()=>code,v=>{code=v},'code'],[()=>cur,v=>{cur=v},'cur'],[()=>curRoom,v=>{curRoom=v},'curRoom'],[()=>doRoll,v=>{doRoll=v},'doRoll'],[()=>e,v=>{e=v},'e'],[()=>f,v=>{f=v},'f'],[()=>fUser,v=>{fUser=v},'fUser'],[()=>fail,v=>{fail=v},'fail'],[()=>four,v=>{four=v},'four'],[()=>g,v=>{g=v},'g'],[()=>gen,v=>{gen=v},'gen'],[()=>gs,v=>{gs=v},'gs'],[()=>i,v=>{i=v},'i'],[()=>id,v=>{id=v},'id'],[()=>j,v=>{j=v},'j'],[()=>k,v=>{k=v},'k'],[()=>l,v=>{l=v},'l'],[()=>lgAdd,v=>{lgAdd=v},'lgAdd'],[()=>live,v=>{live=v},'live'],[()=>m,v=>{m=v},'m'],[()=>magic,v=>{magic=v},'magic'],[()=>me,v=>{me=v},'me'],[()=>mine,v=>{mine=v},'mine'],[()=>mySeat,v=>{mySeat=v},'mySeat'],[()=>n,v=>{n=v},'n'],[()=>on,v=>{on=v},'on'],[()=>on4,v=>{on4=v},'on4'],[()=>onMsg,v=>{onMsg=v},'onMsg'],[()=>op,v=>{op=v},'op'],[()=>out,v=>{out=v},'out'],[()=>over,v=>{over=v},'over'],[()=>p,v=>{p=v},'p'],[()=>paid,v=>{paid=v},'paid'],[()=>play,v=>{play=v},'play'],[()=>post,v=>{post=v},'post'],[()=>q,v=>{q=v},'q'],[()=>r,v=>{r=v},'r'],[()=>reconCoins,v=>{reconCoins=v},'reconCoins'],[()=>room,v=>{room=v},'room'],[()=>rrT,v=>{rrT=v},'rrT'],[()=>save,v=>{save=v},'save'],[()=>seats,v=>{seats=v},'seats'],[()=>seen,v=>{seen=v},'seen'],[()=>send,v=>{send=v},'send'],[()=>showWin,v=>{showWin=v},'showWin'],[()=>spendGems,v=>{spendGems=v},'spendGems'],[()=>stake,v=>{stake=v},'stake'],[()=>startOnline,v=>{startOnline=v},'startOnline'],[()=>stopMatch,v=>{stopMatch=v},'stopMatch'],[()=>stopped,v=>{stopped=v},'stopped'],[()=>t,v=>{t=v},'t'],[()=>toast,v=>{toast=v},'toast'],[()=>undoNext,v=>{undoNext=v},'undoNext'],[()=>undoTap,v=>{undoTap=v},'undoTap'],[()=>update,v=>{update=v},'update'],[()=>v,v=>{v=v},'v'],[()=>variant,v=>{variant=v},'variant'],[()=>wait,v=>{wait=v},'wait'],[()=>waiting,v=>{waiting=v},'waiting'],[()=>winPrize,v=>{winPrize=v},'winPrize'],[()=>winSeat,v=>{winSeat=v},'winSeat'],[()=>x,v=>{x=v},'x'],[()=>ONL,v=>{ONL=v},'ONL'],[()=>act,v=>{act=v},'act'],[()=>begin,v=>{begin=v},'begin'],[()=>drawBoard,v=>{drawBoard=v},'drawBoard'],[()=>busy,v=>{busy=v},'busy'],[()=>capd,v=>{capd=v},'capd'],[()=>cfg,v=>{cfg=v},'cfg'],[()=>cur,v=>{cur=v},'cur'],[()=>curRoom,v=>{curRoom=v},'curRoom'],[()=>exitToHome,v=>{exitToHome=v},'exitToHome'],[()=>face,v=>{face=v},'face'],[()=>human,v=>{human=v},'human'],[()=>isHost,v=>{isHost=v},'isHost'],[()=>layout,v=>{layout=v},'layout'],[()=>mg,v=>{mg=v},'mg'],[()=>over,v=>{over=v},'over'],[()=>phase,v=>{phase=v},'phase'],[()=>pos,v=>{pos=v},'pos'],[()=>shown,v=>{shown=v},'shown'],[()=>started,v=>{started=v},'started'],[()=>update,v=>{update=v},'update'],[()=>fUser,v=>{fUser=v},'fUser'],[()=>_fbOff,v=>{_fbOff=v},'_fbOff'],[()=>pubName,v=>{pubName=v},'pubName'],[()=>openShop,v=>{openShop=v},'openShop'],[()=>dpUnsafe,v=>{dpUnsafe=v},'dpUnsafe'],[()=>needLogin,v=>{needLogin=v},'needLogin'],[()=>sbReady,v=>{sbReady=v},'sbReady'],[()=>fmtK,v=>{fmtK=v},'fmtK'],[()=>myId,v=>{myId=v},'myId'],[()=>connect,v=>{connect=v},'connect'],[()=>fillMp,v=>{fillMp=v},'fillMp'],[()=>mpState,v=>{mpState=v},'mpState'],[()=>stake,v=>{stake=v},'stake'],[()=>stopSearch,v=>{stopSearch=v},'stopSearch'],[()=>dropCh,v=>{dropCh=v},'dropCh'],[()=>$,v=>{$=v},'$'],[()=>winPrize,v=>{winPrize=v},'winPrize'],].forEach(([get,set,n])=>{if(!(n in window)||document.getElementById(n)===window[n])Object.defineProperty(window,n,{get,set,configurable:true})});
 })();
 
 /* === FIX: Daily/Level Reward screens ko game ke andar ki cheezein chahiye (IIFE ke bahar nazar nahi aati thin) === */
@@ -6533,12 +6541,37 @@ const stopMatch=()=>{
 /* inaam server deta hai, phone khud nahi jorta */
 window.__srvGrant=id=>post('grant',{id,room:'g'});
 window.__srvCd=(code,dv)=>post('cd',{code,dv,room:'g'});
+window.__srvGift=(k,c,x)=>post('gift',Object.assign({k,room:'g'},x)).then(j=>{S.winC=(S.winC||0)+(j.c===undefined?c:j.c);save();reconCoins();return true}).catch(e=>toast('⚠ Inaam nahi mila: '+e.message));
 window.__srvPaid=()=>!!paid&&paid===String(curRoom);
+/* 4-player: server ki seat = (local + meri seat + 1) % 4 */
+let four=null;
+const on4=()=>live&&ONL&&act.length===4&&four&&four.room===String(curRoom);
+const gs=l=>(l+four.g+1)%4;
+const mine=()=>cur===3||!!(window.__q4drive&&window.__q4drive(cur));
+/* player chala gaya: server 90 sec khamoshi ke baad hi host ko us ki seat deta hai */
+const play=(op,data)=>(chain=chain.catch(()=>{}).then(async()=>{
+  const room=four.room;
+  for(let n=0;;n++){
+    try{return await post(op,Object.assign({room},data))}
+    catch(e){
+      if(e.message!=='ye aap ki seat nahi'||n>12||over)throw e;
+      await new Promise(f=>setTimeout(f,10000));
+      await post('takeover4',{room,as:data.as}).catch(x=>{if(x.message!=='abhi nahi')throw x})}
+  }}));
+window.__srv4=(g,seats,v,q)=>{
+  four=null;live=false;waiting=false;stopped=false;chain=Promise.resolve();
+  if(typeof fUser==='undefined'||!fUser||!MODES.includes(v))return;
+  const fee=stake||0,room=String(curRoom),me=four={g,room,seen:[0,0,0,0]};live=true;
+  if(fee){S.coins+=fee;paid=room;save();try{localStorage.setItem('ludoSrvRoom',room)}catch(e){}}
+  call('join4',{g,fee,magic:cfg.mg?1:0,v,team:q.team,humans:seats.filter(p=>!p.bot).map(p=>p.g)})
+    .then(()=>toast('🛡 Server match ON (4 player)'))
+    .catch(e=>{if(four!==me)return;if(fee){paid='';S.coins=Math.max(0,S.coins-fee);save()}fail(e)})};
 const _win=showWin;
 showWin=function(p){
-  if(paid&&paid===String(curRoom)&&p===mySeat){
+  const f=four&&act.length===4;
+  if(paid&&paid===String(curRoom)&&(f||p===mySeat)){
     const room=paid;let n=0;
-    const claim=()=>post('claim',{room}).then(()=>toast('🏆 Server ne inaam de diya'))
+    const claim=()=>post(f?'claim4':'claim',{room}).then(()=>{if(!f)toast('🏆 Server ne inaam de diya')})
       .catch(e=>{if(++n<10)setTimeout(claim,15000);else toast('⚠ Inaam nahi mila: '+e.message)});
     chain.then(claim,claim)}
   return _win.apply(this,arguments)};
@@ -6555,6 +6588,18 @@ startOnline=function(seat,v){
   return out};
 const _roll=doRoll;
 doRoll=function(fv){
+  if(on4()){
+    if(fv){const as=gs(cur),k=four.seen[as]++,room=four.room;
+      chain=chain.catch(()=>{}).then(()=>post('check4',{room,as,k,v:fv})).then(j=>{if(!j.match&&!over){over=true;stopped=true;toast('⛔ Match band: dice server se match nahi hua')}}).catch(fail);
+      return _roll.apply(this,arguments)}
+    if(!mine())return _roll.apply(this,arguments);
+    if(waiting)return;
+    waiting=true;busy=true;update();const g=gen,as=gs(cur);
+    const op=undoNext&&cur===3?'undo4':'roll4';undoNext=false;
+    play(op,{as}).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);four.seen[as]++;window.__sv=j.v;_roll()})
+      .catch(e=>{toast('⚠ Server: '+e.message);if(g===gen){busy=false;update()}})
+      .finally(()=>{window.__sv=0;waiting=false});
+    return}
   if(!on()||fv||cur!==mySeat)return _roll.apply(this,arguments);
   if(waiting)return;
   waiting=true;busy=true;update();
@@ -6563,17 +6608,17 @@ doRoll=function(fv){
     .catch(e=>{toast('⚠ Server: '+e.message+' — dobara dice dabayein');if(g===gen){busy=false;update()}})
     .finally(()=>{window.__sv=0;waiting=false})};
 /* Undo ke diamonds server kaatta hai, phone nahi */
-$('brr').addEventListener('click',()=>{undoTap=on()&&rrT!==null},true);
+$('brr').addEventListener('click',()=>{undoTap=(on()||on4())&&rrT!==null},true);
 const _spend=spendGems;
 spendGems=function(n){if(undoTap){undoTap=false;undoNext=true;return Promise.resolve(true)}return _spend.apply(this,arguments)};
 const _send=send;
-send=function(m){if(on()&&m.t==='quit'&&!over)call('quit').catch(()=>{});if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
+send=function(m){if(on4()&&!over){if(m.t==='quit')post('quit4',{room:four.room}).catch(()=>{});if(m.t==='move'&&mine())play('move4',{as:gs(cur),i:m.i,r:m.r}).catch(fail)}if(on()&&m.t==='quit'&&!over)call('quit').catch(()=>{});if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
 /* adhoora match: server se fee wapas mangein */
 setInterval(()=>{
   let room=null;try{room=localStorage.getItem('ludoSrvRoom')}catch(e){}
   if(!room||typeof fUser==='undefined'||!fUser||(live&&!over&&room===String(curRoom)))return;
   const clear=()=>{try{if(localStorage.getItem('ludoSrvRoom')===room)localStorage.removeItem('ludoSrvRoom')}catch(e){}};
-  post('refund',{room}).then(j=>{if(j.back)toast('🪙 Adhoore match ki fee wapas mil gayi');if(j.done)clear()})
+  post('refund',{room}).catch(e=>{if(/4-player/.test(e.message))return post('refund4',{room});throw e}).then(j=>{if(j.back)toast('🪙 Adhoore match ki fee wapas mil gayi');if(j.done)clear()})
     .catch(e=>{if(/match nahi mila|aap is match/.test(e.message))clear()})},60000);
 /* samne wala ghayab: server 90 sec khamoshi ke baad hi jeet deta hai */
 setInterval(()=>{
@@ -8715,7 +8760,7 @@ window.addEventListener('click',function(e){
       m.querySelector('.go').onclick=()=>{
         if(done()||!window.netOk())return;
         S.lr=Object.assign({},S.lr||{},{[key()]:1});
-        window.giveCoins(EV_COINS);save();homeStats();paint();m.style.display='none';rewardPop([{t:'c',n:EV_COINS}]);
+        window.__srvGift?window.__srvGift('video',EV_COINS):window.giveCoins(EV_COINS);save();homeStats();paint();m.style.display='none';rewardPop([{t:'c',n:EV_COINS}]);
       };
     }
     m.querySelector('h3').textContent=title;paint();m.style.display='flex';
@@ -9041,7 +9086,7 @@ $('drCollect').onclick=()=>{
   try{if(window.__getFUser&&window.__getFUser()&&window.__cReady&&!window.__cReady()){toast('⏳ Account loading, collect shortly');return}}catch(e){}
   const st=drState();if(!st.can){$('drM').style.display='none';return}if(!window.netOk())return;
   const rw=DR_DAYS[st.curIdx];
-  const got=rw.c*(window.__drX2?2:1);if(got)window.giveCoins(got);window.__drX2=false;$('drM').classList.remove('x2');
+  const got=rw.c*(window.__drX2?2:1);if(window.__srvGift)window.__srvGift('daily',got,{x2:!!window.__drX2});else if(got)window.giveCoins(got);window.__drX2=false;$('drM').classList.remove('x2');
   if(rw.g){const day=rw.d;setTimeout(()=>claimGems('daily',{day:day}),1550)}
   S.dr={day:(st.curIdx+1)%7,last:st.tk,mon:S.dr.mon||''};
   try{localStorage.setItem('drLast',JSON.stringify(S.dr))}catch(e){}
