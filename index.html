@@ -3960,7 +3960,7 @@ function cloudPush(){
   if(!fUser||!cReady)return;clearTimeout(cT);
   cT=setTimeout(()=>{try{const d=cloudData();
     /* Server rule: coins ek write mein max 1.5M badh sakte hain aur do badhotri ke beech 15 sec; baaki agle push mein jata hai */
-    let tgt=Math.max(0,Math.floor(+S.coins||0));/* coins sirf match jeetne (winC) ya owner panel se barhte hain */const ok=Math.min(Math.max(0,tgt-cpC),S.winC||0);if(tgt>cpC+ok){tgt=cpC+ok;S.coins=tgt;save();homeStats()}tgt=Math.min(tgt,cpC+1500000);/* baaqi coins agli baar */const add=Math.max(0,tgt-cpC);if(tgt!==cpC)d.coins=tgt;else delete d.coins;
+    let tgt=Math.max(0,Math.floor(+S.coins||0));/* coins sirf match jeetne (winC) ya owner panel se barhte hain */const ok=Math.min(Math.max(0,tgt-cpC),S.winC||0);if(tgt>cpC+ok){tgt=cpC+ok;S.coins=tgt;save();homeStats()}if(window.__srvOn&&tgt>cpC){tgt=cpC;S.coins=tgt;save();homeStats()}/* coins sirf server barhata hai */tgt=Math.min(tgt,cpC+1500000);/* baaqi coins agli baar */const add=Math.max(0,tgt-cpC);if(tgt!==cpC)d.coins=tgt;else delete d.coins;
     const j=JSON.stringify(d);if(j===cLast&&tgt===cpC)return;cLast=j;d.ts=firebase.database.ServerValue.TIMESTAMP;if(tgt>cpC)d.cTs=firebase.database.ServerValue.TIMESTAMP;const prev=cpC;cpC=tgt;pushing=true;S.winC=Math.max(0,(S.winC||0)-add);save();
     getDb().ref('users/'+fUser.uid).update(d).then(()=>{pushing=false;reconCoins();if(S.coins>cpC)setTimeout(cloudPush,16000)}).catch(()=>{pushing=false;cLast='';cpC=prev;S.winC=(S.winC||0)+add;save();reconCoins();setTimeout(cloudPush,16000)})}catch(e){pushing=false}},1500)}
 function loadCloud(v){
@@ -6503,9 +6503,10 @@ window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeSta
 })();
 </script>
 <script>
-/* Server match (test): sirf link par ?server=1 ho to chalta hai */
+/* Server match: sab ke liye chalu. Jaanch ke liye band karna ho to link par ?server=0 */
 (function(){
-if(!/[?&]server=1(&|$)/.test(location.search))return;
+if(/[?&]server=0(&|$)/.test(location.search))return;
+window.__srvOn=true;
 const API='https://ludo-server.123ludo.workers.dev/api';
 let chain=Promise.resolve(),live=false,waiting=false,undoTap=false,undoNext=false,seen=0;
 const MODES=['classic','quick','master','arrow'];
