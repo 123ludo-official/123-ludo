@@ -2592,7 +2592,7 @@ function fin(i,q,cap,p){
   try{magicFx(p,i)}catch(e){}
   phase='wait';update();
   if(done(p)&&(!t2()||done((p+2)%4))){
-    if(coinGame()){dtGame(p);S.games++;if(human.includes(p)||(t2()&&human.includes((p+2)%4))){S.wins++;S.coins+=winPrize(stake);S.winC=(S.winC||0)+winPrize(stake);try{lgAdd(winPrize(stake))}catch(e){}}else S.losses++;save();update()}
+    if(coinGame()){dtGame(p);S.games++;if(human.includes(p)||(t2()&&human.includes((p+2)%4))){S.wins++;S.coins+=window.__srvPaid&&window.__srvPaid()?0:winPrize(stake);S.winC=(S.winC||0)+winPrize(stake);try{lgAdd(winPrize(stake))}catch(e){}}else S.losses++;save();update()}
     else if(mode===1&&human.includes(p))try{lgAdd(100)}catch(e){}
     over=true;pq=[];bank=[];try{renderRq()}catch(e){}winSeat=p;S.sess=null;save();try{if(ONL&&curRoom&&isHost)getDb().ref('ludo/live/'+curRoom).remove()}catch(e){}showWin(p);$('win').style.display='flex';if(mode!==1||human.includes(p)){confetti();fanfare();emote('laugh',p)}else emote('sad',3);return}
   pendX=pendX||extra;const rollNow=!!cap||pos[p][i]===56;later(()=>{if(rollNow){bank=pq.slice();pq=[];next(true)}else if(pq.length)startQueue(false);else next(pendX)},110);
@@ -3213,7 +3213,7 @@ function onMsg(m){
   if(m.t==='rejoin'){if(over)send({t:'over',w:winSeat});else if(started)reqHand();return}
   if(m.t==='snap'){if(Array.isArray(m.pos)&&m.pos.length===4)applySnap(m);return}
   if(m.t==='over'&&!started){S.games++;if(m.w===mySeat){S.wins++;S.coins+=winPrize(stake);S.winC=(S.winC||0)+winPrize(stake);try{lgAdd(winPrize(stake))}catch(e){}}else S.losses++;S.sess=null;save();dropCh();showRj();toast('The game had already ended — '+(m.w===mySeat?'you won 🎉':'your opponent won'));return}
-  if(m.t==='quit'&&started&&!over){over=true;winSeat=mySeat;clearInterval(hbT);clearInterval(wdT);if(coinGame()){try{dtGame(mySeat)}catch(e){}S.games++;S.wins++;S.coins+=winPrize(stake);S.winC=(S.winC||0)+winPrize(stake);try{lgAdd(winPrize(stake))}catch(e){}}S.sess=null;save();update();showWin(mySeat);$('win').style.display='flex';confetti();fanfare();emote('laugh',mySeat);toast('🏆 Your opponent left — you won!');return}
+  if(m.t==='quit'&&started&&!over){over=true;winSeat=mySeat;clearInterval(hbT);clearInterval(wdT);if(coinGame()){try{dtGame(mySeat)}catch(e){}S.games++;S.wins++;S.coins+=window.__srvPaid&&window.__srvPaid()?0:winPrize(stake);S.winC=(S.winC||0)+winPrize(stake);try{lgAdd(winPrize(stake))}catch(e){}}S.sess=null;save();update();showWin(mySeat);$('win').style.display='flex';confetti();fanfare();emote('laugh',mySeat);toast('🏆 Your opponent left — you won!');return}
   if(m.t==='join'&&isHost&&!started){started=true;oppName=(m.n||'Dost').slice(0,12);window.__oppA=m.a||null;window.__oppU=m.u||null;window.__rec&&window.__rec(m);send({t:'start',mg:cfg.mg,v:cfg.v,n:pubName(),u:(fUser&&fUser.uid)||null,a:A5[S.av]});startOnline(3,cfg.v)}
   else if(m.t==='start'&&!isHost&&!started){started=true;oppName=(m.n||'Dost').slice(0,12);window.__oppA=m.a||null;window.__oppU=m.u||null;window.__rec&&window.__rec(m);cfg.mg=m.mg?1:0;startOnline(1,m.v)}
   else if(m.t==='roll'||m.t==='move'){if(!absent){oq.push(m);pump()}}
@@ -4321,9 +4321,10 @@ function applyGrant(snap){
   const send=gems=>{const u={};u['grants/'+uid+'/'+id]=null;
     if(gems!==null){u['users/'+uid+'/gems']=gems;u['users/'+uid+'/gk']=id}
     return db.ref().update(u)};
-  const job=gm>0?send(firebase.database.ServerValue.increment(gm)):gm<0?db.ref('users/'+uid+'/gems').once('value').then(x=>send(Math.max(0,(+x.val()||0)+gm))):send(null);
+  const sv=window.__srvGrant;
+  const job=sv?sv(id):gm>0?send(firebase.database.ServerValue.increment(gm)):gm<0?db.ref('users/'+uid+'/gems').once('value').then(x=>send(Math.max(0,(+x.val()||0)+gm))):send(null);
   job.then(()=>{
-    S.coins=Math.max(0,(S.coins||0)+c);if(c>0)S.winC=(S.winC||0)+c;save();homeStats();
+    if(!sv){S.coins=Math.max(0,(S.coins||0)+c);if(c>0)S.winC=(S.winC||0)+c;save()}homeStats();
     toast('🎁 '+(c?(c>0?'+':'')+fmtK(c)+' coins ':'')+(gm?(gm>0?'+':'')+fmtK(gm)+' 💎':''))}).catch(()=>{})}
 function authGate(){
   if(authSeen)return;authSeen=true;
@@ -4539,13 +4540,13 @@ async function redeem(){const c=clean($('cdC').value);
   g=+k.gems||0;n=+k.coins||0;const u={};u['cdclaims/'+c+'/'+uid]=dv;u['cdkeys/'+c+'/used']=firebase.database.ServerValue.increment(1);if(g){u['users/'+uid+'/ck']=c;u['users/'+uid+'/gems']=firebase.database.ServerValue.increment(g)}u['cddevices/'+c+'/'+dv]=uid;
   /* likhne ke baad timeout nahi: Firebase net aate hi bhej deta hai, is liye nateeje ka intezar */
   slow=setTimeout(()=>toast('Slow network, do not close the game…'),8000);
-  await db.ref().update(u)}
+  window.__srvCd?await window.__srvCd(c,dv):await db.ref().update(u)}
  catch(e){k=null;const m=String((e&&(e.code||e.message))||'');toast(m==='timeout'?'Slow network, try again':/permission/i.test(m)?'Server denied permission':'Code not redeemed, try again');return}
  finally{clearTimeout(slow);busy=false;dim(false)}
  /* yahan tak aaye to code claim ho chuka hai: ek step fail ho to baqi inaam phir bhi milein */
  const safe=f=>{try{return f()}catch(e){console.warn('CD Key inaam:',e&&e.message);return 0}};
  safe(()=>localStorage.setItem('cdUsed',JSON.stringify(used().concat(c))));
- safe(()=>{S.coins=(S.coins||0)+n;S.winC=(S.winC||0)+n;save();homeStats()});
+ safe(()=>{if(!window.__srvCd){S.coins=(S.coins||0)+n;S.winC=(S.winC||0)+n;save()}homeStats()});
  w.style.display='none';
  const t=Math.max(0,Math.floor(+k.tea||0)),wf=Math.max(0,Math.floor(+k.wolf||0));
  if(t)safe(()=>window.__bag.add(t));if(wf)safe(()=>window.__wolf.add(wf));
@@ -6499,14 +6500,24 @@ window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeSta
 if(!/[?&]server=1(&|$)/.test(location.search))return;
 const API='https://ludo-server.123ludo.workers.dev/api';
 let chain=Promise.resolve(),live=false,waiting=false,undoTap=false,undoNext=false,seen=0;
-const on=()=>live&&ONL&&act.length===2&&variant==='classic';
+const MODES=['classic','quick','master','arrow'];
+const on=()=>live&&ONL&&act.length===2&&MODES.includes(variant);
 const post=async(op,data)=>{
-  for(let n=0;;n++){
-    const token=await fUser.getIdToken();
-    const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({op,token,room:String(curRoom)},data))});
-    const j=await r.json();if(r.ok)return j;
-    if(j.error!=='thora intezar'||n>=12)throw new Error(j.error);
-    await new Promise(f=>setTimeout(f,700));
+  /* n: request ki pehchan, dobara bhejne par server dobara amal nahi karta */
+  const body=Object.assign({op,room:String(curRoom),n:Date.now().toString(36)+Math.random().toString(36).slice(2)},data);
+  for(let wait=0,lost=0;;){
+    let r,j;
+    try{
+      body.token=await fUser.getIdToken();
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+      try{r=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:c.signal});j=await r.json()}
+      finally{clearTimeout(t)}
+    }catch(e){r=null}
+    if(r&&r.ok)return j;
+    if(r&&j.error==='thora intezar'){if(++wait>12)throw new Error(j.error)}
+    else if(r&&!/^database/.test(j.error))throw new Error(j.error);
+    else{if(++lost>60)throw new Error('internet nahi');if(lost===2)toast('📶 Internet ka intezar…')}
+    await new Promise(f=>setTimeout(f,r?700:Math.min(5000,700*lost)));
   }};
 const call=(op,data)=>(chain=chain.catch(()=>{}).then(()=>post(op,data)));
 const fail=e=>{if(live){live=false;toast('⚠ Server band: '+e.message)}};
@@ -6520,8 +6531,9 @@ const stopMatch=()=>{
     .catch(e=>{if(++n<20)setTimeout(claim,15000);else toast('⚠ Faisla nahi hua: '+e.message)});
   setTimeout(claim,15000)};
 /* inaam server deta hai, phone khud nahi jorta */
-const _prize=winPrize;
-winPrize=function(){return paid&&paid===String(curRoom)?0:_prize.apply(this,arguments)};
+window.__srvGrant=id=>post('grant',{id,room:'g'});
+window.__srvCd=(code,dv)=>post('cd',{code,dv,room:'g'});
+window.__srvPaid=()=>!!paid&&paid===String(curRoom);
 const _win=showWin;
 showWin=function(p){
   if(paid&&paid===String(curRoom)&&p===mySeat){
@@ -6534,11 +6546,11 @@ const _start=startOnline;
 startOnline=function(seat,v){
   const out=_start.apply(this,arguments);
   live=false;waiting=false;stopped=false;seen=0;chain=Promise.resolve();
-  if(cfg.v==='classic'&&act.length===2&&typeof fUser!=='undefined'&&fUser){
+  if(MODES.includes(cfg.v)&&act.length===2&&typeof fUser!=='undefined'&&fUser){
     live=true;
     const fee=stake||0,room=String(curRoom);
-    if(fee){S.coins+=fee;paid=room;save()} /* fee ab server kaatta hai */
-    call('join',{seat,fee,magic:cfg.mg?1:0}).then(()=>toast('🛡 Server match ON'))
+    if(fee){S.coins+=fee;paid=room;save();try{localStorage.setItem('ludoSrvRoom',room)}catch(e){}} /* fee ab server kaatta hai */
+    call('join',{seat,fee,magic:cfg.mg?1:0,v:cfg.v}).then(()=>toast('🛡 Server match ON'))
       .catch(e=>{if(fee){paid='';S.coins=Math.max(0,S.coins-fee);save()}fail(e)})}
   return out};
 const _roll=doRoll;
@@ -6547,7 +6559,7 @@ doRoll=function(fv){
   if(waiting)return;
   waiting=true;busy=true;update();
   const op=undoNext?'undo':'roll',g=gen;undoNext=false;
-  call(op).then(j=>{if(g!==gen)return;window.__sv=j.v;_roll()})
+  call(op).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;_roll()})
     .catch(e=>{toast('⚠ Server: '+e.message+' — dobara dice dabayein');if(g===gen){busy=false;update()}})
     .finally(()=>{window.__sv=0;waiting=false})};
 /* Undo ke diamonds server kaatta hai, phone nahi */
@@ -6556,11 +6568,26 @@ const _spend=spendGems;
 spendGems=function(n){if(undoTap){undoTap=false;undoNext=true;return Promise.resolve(true)}return _spend.apply(this,arguments)};
 const _send=send;
 send=function(m){if(on()&&m.t==='quit'&&!over)call('quit').catch(()=>{});if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
+/* adhoora match: server se fee wapas mangein */
+setInterval(()=>{
+  let room=null;try{room=localStorage.getItem('ludoSrvRoom')}catch(e){}
+  if(!room||typeof fUser==='undefined'||!fUser||(live&&!over&&room===String(curRoom)))return;
+  const clear=()=>{try{if(localStorage.getItem('ludoSrvRoom')===room)localStorage.removeItem('ludoSrvRoom')}catch(e){}};
+  post('refund',{room}).then(j=>{if(j.back)toast('🪙 Adhoore match ki fee wapas mil gayi');if(j.done)clear()})
+    .catch(e=>{if(/match nahi mila|aap is match/.test(e.message))clear()})},60000);
+/* samne wala ghayab: server 90 sec khamoshi ke baad hi jeet deta hai */
+setInterval(()=>{
+  if(!on()||stopped||over||cur===mySeat)return;
+  const room=String(curRoom);
+  chain=chain.catch(()=>{}).then(()=>post('claim',{room})).then(()=>{
+    if(!over&&room===String(curRoom)){over=true;winSeat=mySeat;S.games++;S.wins++;S.winC=(S.winC||0)+winPrize(stake);try{lgAdd(winPrize(stake))}catch(e){}S.sess=null;save();
+      toast('🏆 Samne wala wapas nahi aaya, aap jeet gaye');showWin(mySeat);$('win').style.display='flex'}
+  }).catch(()=>{})},30000);
 /* rejoin: server match se dobara juro */
 const _snap=applySnap;
 applySnap=function(){
   const out=_snap.apply(this,arguments);
-  if(cfg.v==='classic'&&act.length===2&&typeof fUser!=='undefined'&&fUser&&!stopped){
+  if(MODES.includes(cfg.v)&&act.length===2&&typeof fUser!=='undefined'&&fUser&&!stopped){
     live=true;
     call('sync').then(j=>{seen=j.k;if(j.paid)paid=String(curRoom)}).catch(fail)}
   return out};
