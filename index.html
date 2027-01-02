@@ -2578,12 +2578,12 @@ function move(i){
   requestAnimationFrame(step);
 }
 function mgSeed(q,i){/* sab phones par same number */
- let h=0;for(const c of String(curRoom)+'|'+q+'|'+i+'|'+roll+'|'+pos.flat().reduce((a,b)=>a+b,0))h=(h*31+c.charCodeAt(0))>>>0;return h}
+ let h=0;for(const c of String(window.__botRoom||curRoom)+'|'+q+'|'+i+'|'+roll+'|'+pos.flat().reduce((a,b)=>a+b,0))h=(h*31+c.charCodeAt(0))>>>0;return h}
 function magicFx(p,i){
  if(!magic)return;const q=pos[p][i];if(q<0||q>50)return;const a=(START[p]+q)%52;
  if(MGR.includes(a)){
   const lim=((variant==='master'||variant==='quick')&&!capd[p])?50:56,mx=Math.min(8,lim-q);
-  if(mx>0){const st=1+(ONL?mgSeed(q,i)%mx:Math.random()*mx|0);pos[p][i]=q+st;layout();say('🚀 Rocket! Goti '+st+' spaces moved');try{burst(PATH[a]);tone(240,.45,'sawtooth',.07,4);noise(.35,.12,900)}catch(e){}}
+  if(mx>0){const st=1+(ONL||window.__botRoom?mgSeed(q,i)%mx:Math.random()*mx|0);pos[p][i]=q+st;layout();say('🚀 Rocket! Goti '+st+' spaces moved');try{burst(PATH[a]);tone(240,.45,'sawtooth',.07,4);noise(.35,.12,900)}catch(e){}}
  }else if(MGG.includes(a)){gold[p]=1;if(human.includes(p))tkHold('gold',1);say('🎲 Golden Dice! Agle round ki pehli roll 6 hogi');try{tone(880,.15,'triangle',.08);tone(1320,.2,'triangle',.07,1,.1)}catch(e){}}
 }
 window.__mgOn=()=>!!magic;
@@ -2735,8 +2735,9 @@ function draw(){
 function go(n){if(n==='Battle'){tab='live';return draw()}
   if(n==='Invite'){const d={title:'Ludo',text:'Play Ludo with me!'};if(navigator.share)navigator.share(d).catch(()=>{});else toast('Sharing is not available on this phone');return}
   box.style.display='none';$({Events:'navEv',AGPS:'navVd',Social:'navSo'}[n]).click()}
+const SC=()=>window.__srvCup&&window.__srvCup.on()?window.__srvCup:null;
 function claim(t){const x=(S.cupLog||[]).find(v=>v.t===t&&v.due);if(!x)return;x.due=false;const c=C[x.c],win=c.s?c.prize:Math.round(c.prize*.95);window.giveCoins(win);save();try{homeStats()}catch(e){}rewardPop([{t:'c',n:win}]);draw()}
-function quit(){const q=S.cup;if(!q||q.playing||!C[q.i].s||!q.r)return;const amt=C[q.i].s[q.r-1];S.cupLog=[{c:q.i,won:true,r:q.r,q:q.r,amt,t:Date.now()}].concat(S.cupLog||[]).slice(0,30);S.cup=null;window.giveCoins(amt);save();try{homeStats()}catch(e){}ask.remove();toast('+'+num(amt)+' coins mil gaye');draw()}
+async function quit(){const q=S.cup;if(!q||q.playing||!C[q.i].s||!q.r||wait)return;if(SC()){wait=true;try{await SC().quit()}catch(e){wait=false;return toast('⚠ '+e.message)}wait=false}const amt=C[q.i].s[q.r-1];S.cupLog=[{c:q.i,won:true,r:q.r,q:q.r,amt,t:Date.now()}].concat(S.cupLog||[]).slice(0,30);S.cup=null;window.giveCoins(amt);save();try{homeStats()}catch(e){}ask.remove();toast('+'+num(amt)+' coins mil gaye');draw()}
 const ask=document.createElement('div');ask.className='crl';
 function choose(){const q=S.cup,c=C[q.i];ask.innerHTML='<div class="crb"><h3>Round '+q.r+' won!</h3><p>If you quit now, <b>'+num(c.s[q.r-1])+'</b> coins. Lose the next round and you get nothing.</p><span class="cbt gr" data-k="q">Quit + '+num(c.s[q.r-1])+'</span><span class="cbt" data-k="n">Next</span></div>';document.body.appendChild(ask)}
 ask.onclick=e=>{const k=e.target.dataset.k;if(k==='q')quit();else if(k==='n'){ask.remove();play()}};
@@ -2745,16 +2746,19 @@ function rules(){const c=C[4],col=['#2e9e3f','#1b9fc4','#2f6fd6','#7a45c9','#d04
   o.className='crl';o.innerHTML='<div class="crb"><h3>Rules<span data-k="x">✕</span></h3><div class="crs"><section><div class="cg">'+t(0)+a('➜',1)+t(1)+a('➜',3)+t(2)+a('',5)+a('',6)+a('',7)+t(4)+a('⬅',9)+t(3)+'</div><div class="cw"><u>WIN</u><i>🏆<small>6</small></i><b>🪙 13,200 + 25% prize pool</b></div><p>Win the final round for a 25% prize pool bonus.<br>Prize pool '+num(c.p*c.fee)+' → bonus '+num(c.p*c.fee/4)+', total <b>'+num(c.prize)+'</b> coins.</p></section><section><p>After winning, play the next round, or take the bonus and quit.</p><p>Haarne ya adhura match chhorne par cup khatam. Entry: '+num(c.fee)+' coins (Champion Cup).</p></section></div></div>';
   o.onclick=e=>{if(e.target===o||e.target.dataset.k==='x')o.remove()};document.body.appendChild(o)}
 const css=document.createElement('style');css.textContent='.crl{position:fixed;inset:0;z-index:2147483000;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}.crb{width:100%;max-width:400px;max-height:88vh;display:flex;flex-direction:column;background:#3fae8f;border-radius:22px;padding:10px;color:#2f5f52;text-align:center}.crb h3{margin:4px 0 10px;color:#fff;font-size:22px;position:relative}.crb h3 span{position:absolute;right:6px;top:0}.crs{overflow:auto;background:#e3fbf4;border-radius:16px;padding:8px}.crs section,.crb>p{background:#d2ede4;border-radius:14px;padding:10px;margin:0 0 8px;font-weight:700}.crb>p{margin:0 0 10px}.cg{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr;gap:8px 2px;align-items:center}.cg em{font-style:normal;color:#14771f;font-size:20px}.ct i{display:block;margin:auto;width:34px;padding:10px 0;font:900 18px sans-serif;color:#fff;border-radius:4px 4px 50% 50%;border-bottom:4px solid #0003}.ct b{font-size:13px}.cw u{display:block;text-decoration:none;color:#e39a00;font:900 28px sans-serif;margin-top:8px}.cw i{display:block;font-style:normal;font-size:64px}.cw small{font-size:22px;color:#b3261e}.cw b{display:block;background:#e4584c;color:#fff;border-radius:8px;padding:8px}.cbt{display:block;margin:6px;padding:13px;border-radius:14px;background:#ffc31f;color:#4a2b00;font-weight:900}.cbt.gr{background:#e3fbf4}';document.head.appendChild(css);
-function open_(){ask.remove();live=-1;if(S.cup&&S.cup.playing){lose();toast('Match adhura chhora tha, cup se bahar')}box.style.display='block';draw()}
-function play(){const q=S.cup;q.playing=true;save();box.style.display='none';ONL=false;FK=null;BOTM=false;cfg.v=C[q.i].v||'classic';cfg.mg=0;begin(1);live=gen;toast(C[q.i].n+': Round '+(q.r+1)+' / '+C[q.i].r)}
+function open_(then){ask.remove();live=-1;if(S.cup&&S.cup.playing){lose();toast('Match adhura chhora tha, cup se bahar')}box.style.display='block';draw();
+  if(SC())SC().state().then(j=>{if(S.cup&&S.cup.playing)return;S.cup=j.cup?{i:j.cup.i,r:j.cup.r}:null;save();draw();if(then===true)then_()}).catch(()=>{});else if(then===true)then_()}
+function then_(){if(S.cup&&C[S.cup.i].s&&S.cup.r&&box.style.display!=='none')choose()}
+function play(){const q=S.cup;q.playing=true;save();box.style.display='none';ONL=false;FK=null;BOTM=false;cfg.v=C[q.i].v||'classic';cfg.mg=0;begin(1);live=gen;if(SC())SC().play();toast(C[q.i].n+': Round '+(q.r+1)+' / '+C[q.i].r)}
 async function join(i){
   const c=C[i],q=S.cup;if(wait)return;
   if(q){if(q.i===i)return play();return toast('Pehle '+C[q.i].n+' complete')}
   if(i===0){if(S.cupDay===today())return toast('Grand Cup is once a day');
     if(!S.cupReg){S.cupReg=slot();save();draw();return toast('Register ho gaye')}
     if(Date.now()<S.cupReg)return toast('The cup has not started yet');S.cupReg=0;S.cupDay=today()}
-  else{if(!confirm(c.n+' join? Entry: '+c.fee+(c.gem?' diamonds':' coins')))return;
-    if(c.gem){wait=true;const ok=await spendGems(c.fee);wait=false;if(!ok)return toast('Not enough Diamonds')}
+  else{if(!confirm(c.n+' join? Entry: '+c.fee+(c.gem?' diamonds':' coins')))return;}
+  if(SC()){wait=true;try{await SC().join(i)}catch(e){wait=false;return toast('⚠ '+e.message)}wait=false;reconCoins()}
+  else if(i){if(c.gem){wait=true;const ok=await spendGems(c.fee);wait=false;if(!ok)return toast('Not enough Diamonds')}
     else{if((S.coins||0)<c.fee)return toast('Not enough coins');S.coins-=c.fee}}
   S.cup={i,r:0};save();try{homeStats()}catch(e){}play()}
 const _sw=showWin;showWin=function(p){_sw.apply(this,arguments);const q=S.cup;if(!q||!q.playing||live!==gen)return;
@@ -2762,7 +2766,7 @@ const _sw=showWin;showWin=function(p){_sw.apply(this,arguments);const q=S.cup;if
   if(human.includes(p)){q.r++;if(q.r>=c.r){log(q.i,true,q.r-1);S.cup=null;S.cupLog[0].due=true;tab='my';toast('🏆 '+c.n+' jeet gaye! Prize Claim karein')}else if(!c.s)toast('Jeet gaye! Agla round '+(q.r+1)+' / '+c.r)}
   else{lose();toast('Haar gaye. Cup se bahar')}
   save();try{homeStats()}catch(e){}
-  setTimeout(()=>{if(live!==gen)return;$('win').style.display='none';exitToHome();open_();if(S.cup&&c.s&&S.cup.r)choose()},3500)};
+  setTimeout(()=>{if(live!==gen)return;$('win').style.display='none';exitToHome();open_(true)},3500)};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#setup [data-soon="Tournament"]');if(!t)return;
   e.stopPropagation();e.preventDefault();open_()},true);
 box.onclick=e=>{const b=e.target.closest('[data-tab],[data-c],[data-a],[data-n],[data-claim]');if(!b)return;const d=b.dataset;
@@ -3975,11 +3979,8 @@ function loadCloud(v){
   if(typeof v.photo==='string'&&(v.photo===''||/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v.photo)))S.photo=v.photo;
   if(v.dt){S.dt=v.dt;if(!S.dt.cl)S.dt.cl={}}}
 async function makePid(db,u){
-  for(let i=0;i<6;i++){
-    const r=await db.ref('meta/nextId').transaction(c=>c==null?100001:c+1);
-    if(!r.committed)continue;const id=r.snapshot.val();
-    try{await db.ref('ids/'+id).set(u.uid);return id}catch(e){}}
-  throw new Error('Could not create ID')}
+  const r=await fetch('https://ludo-server.123ludo.workers.dev/api',{method:'POST',body:JSON.stringify({op:'newpid',room:'g',token:await u.getIdToken()})});
+  const j=await r.json();if(!r.ok||!j.id)throw new Error('Could not create ID');return j.id}
 function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#ffd180';m.textContent=tx||''}const m2=$('lgwMsg');if(m2){m2.style.color=ok?'#fff':'#ffe9a8';m2.textContent=tx||''}}
 /* ===== Robust Login helpers: timeout, busy state, clear error messages ===== */
 function lgBusy(b){window.dl(!!b);['lgIn','lgUp','lgG','lgwG','lgwF'].forEach(i=>{const e=$(i);if(e){e.disabled=!!b;e.style.opacity=b?'.55':'1';e.style.pointerEvents=b?'none':''}})}
@@ -4480,14 +4481,13 @@ window.lgAdd=lgAdd;window.lgUid=lgUid;window.LGD=LGD;
 let lgBusy=null;
 function lgRoll(){return lgBusy||(lgBusy=lgRoll0().finally(()=>{lgBusy=null}))}
 async function lgRoll0(){try{lgSync();if(!lgOk)return;lgInit();const sid=lgSid(),u=lgUid();if(S.ls>sid){S.ls=sid;save()}if(S.ls>=sid)return;
- const x=await lgRead(S.ld),a=Object.keys(x).map(k=>Object.assign({k},x[k])).filter(o=>o.s===S.ls&&o.k!==u).concat(lgBots(S.ls,S.ld,1),[{k:u||'me',e:S.le||0}]).sort((p,q)=>(q.e||0)-(p.e||0));
- const i=a.findIndex(o=>o.k===(u||'me')),n=a.length,r=i<0?n+1:i+1,e=i<0?0:a[i].e||0;let nd=S.ld,msg='';
- const rw=e>0?lgRw(S.ld,r):0;
- if(e>0&&r<=Math.max(1,Math.ceil(n*.2))&&S.ld<5)nd=S.ld+1;else if((e===0||(n>=5&&r>n*.8))&&S.ld>0)nd=S.ld-1;
- if(S.ld===5&&e>0&&r<=40)S.stars=(S.stars||0)+(r===1?4:r===2?3:r===3?2:1);
- msg='🏆 League over! Rank '+r+(rw?' • +'+rw+' coins':'')+(nd>S.ld?' • Promote ⬆':nd<S.ld?' • Demote ⬇':'');
- try{getDb().ref('league/d'+S.ld+'/'+u).remove()}catch(_){}
- window.giveCoins(rw);S.ld=nd;S.le=0;S.ls=sid;save();lgPush();homeStats();toast(msg)}catch(e){}}
+ /* rank aur inaam server nikalta hai */
+ const req=window.__srvLg&&window.__srvLg();if(!req)return;
+ const j=await req,old=S.ld;
+ if(j.d===5&&old===5&&j.r&&j.r<=40)S.stars=(S.stars||0)+(j.r===1?4:j.r===2?3:j.r===3?2:1);
+ try{getDb().ref('league/d'+old+'/'+u).remove()}catch(_){}
+ S.ld=j.d;S.le=0;S.ls=sid;save();lgPush();homeStats();
+ if(j.r){reconCoins();toast('🏆 League over! Rank '+j.r+(j.rw?' • +'+j.rw+' coins':'')+(j.d>old?' • Promote ⬆':j.d<old?' • Demote ⬇':''))}}catch(e){}}
 /* ===== CD KEY ===== */
 (function(){const st=document.getElementById('setup');if(!st)return;
 const b=document.createElement('div');b.id='cdk';b.setAttribute('role','button');b.setAttribute('aria-label','CD Key');
@@ -5929,7 +5929,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   let on=localStorage.getItem('lu_adm')==='1',nx=0,keep=false;
   const _dr=doRoll;
   doRoll=function(fv){
-    if(on&&!ONL&&nx&&human.includes(cur)&&!fv){fv=nx;if(!keep)nx=0;paint()}
+    if(on&&!ONL&&!window.__bot&&nx&&human.includes(cur)&&!fv){fv=nx;if(!keep)nx=0;paint()}
     return _dr.call(this,fv)};
   const pn=document.createElement('div');pn.id='admP';
   pn.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u,4px)*14 + 8px);z-index:8;display:none;gap:6px;align-items:center;background:#000b;border:2px solid #ffe17a;border-radius:16px;padding:6px 8px;font:800 .8rem sans-serif;color:#fff';
@@ -6366,6 +6366,10 @@ $$('navCh').onclick=()=>{window.__wantRooms=1;window.dl(true);
 walk(document.body);draw();
 /* room wala script alag hai, is liye ye functions bahar dene zaroori hain */
 window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeStats;window.save=save;
+/* bot match (server script) */
+[[()=>FK,v=>{FK=v},'FK'],[()=>mode,v=>{mode=v},'mode'],[()=>move,v=>{move=v},'move'],[()=>startQueue,v=>{startQueue=v},'startQueue'],[()=>valsFor,v=>{valsFor=v},'valsFor'],[()=>rsOpen,v=>{rsOpen=v},'rsOpen'],[()=>rsDrop,v=>{rsDrop=v},'rsDrop'],[()=>hidePop,v=>{hidePop=v},'hidePop'],[()=>say,v=>{say=v},'say'],[()=>mv,v=>{mv=v},'mv'],[()=>mvT,v=>{mvT=v},'mvT'],[()=>nxT,v=>{nxT=v},'nxT'],[()=>pendRoll,v=>{pendRoll=v},'pendRoll'],[()=>pendX,v=>{pendX=v},'pendX'],[()=>pickMulti,v=>{pickMulti=v},'pickMulti'],[()=>selV,v=>{selV=v},'selV'],[()=>pq,v=>{pq=v},'pq'],[()=>bank,v=>{bank=v},'bank'],[()=>sc,v=>{sc=v},'sc'],[()=>roll,v=>{roll=v},'roll'],[()=>rollingF,v=>{rollingF=v},'rollingF'],[()=>later,v=>{later=v},'later']].forEach(([get,set,n])=>{if(!(n in window)||document.getElementById(n)===window[n])Object.defineProperty(window,n,{get,set,configurable:true})});
+Object.defineProperty(window,'send',{configurable:true,get:()=>send,set:v=>{send=v}});
+Object.defineProperty(window,'spendGems',{configurable:true,get:()=>spendGems,set:v=>{spendGems=v}});
 /* Watch game, Shop aur photo check doosre scripts mein hain */
 [[()=>API,v=>{API=v},'API'],[()=>MODES,v=>{MODES=v},'MODES'],[()=>ONL,v=>{ONL=v},'ONL'],[()=>S,v=>{S=v},'S'],[()=>_msg,v=>{_msg=v},'_msg'],[()=>_roll,v=>{_roll=v},'_roll'],[()=>_send,v=>{_send=v},'_send'],[()=>_snap,v=>{_snap=v},'_snap'],[()=>_spend,v=>{_spend=v},'_spend'],[()=>_start,v=>{_start=v},'_start'],[()=>_win,v=>{_win=v},'_win'],[()=>act,v=>{act=v},'act'],[()=>applySnap,v=>{applySnap=v},'applySnap'],[()=>busy,v=>{busy=v},'busy'],[()=>c,v=>{c=v},'c'],[()=>call,v=>{call=v},'call'],[()=>cfg,v=>{cfg=v},'cfg'],[()=>chain,v=>{chain=v},'chain'],[()=>claim,v=>{claim=v},'claim'],[()=>code,v=>{code=v},'code'],[()=>cur,v=>{cur=v},'cur'],[()=>curRoom,v=>{curRoom=v},'curRoom'],[()=>doRoll,v=>{doRoll=v},'doRoll'],[()=>e,v=>{e=v},'e'],[()=>f,v=>{f=v},'f'],[()=>fUser,v=>{fUser=v},'fUser'],[()=>fail,v=>{fail=v},'fail'],[()=>four,v=>{four=v},'four'],[()=>g,v=>{g=v},'g'],[()=>gen,v=>{gen=v},'gen'],[()=>gs,v=>{gs=v},'gs'],[()=>i,v=>{i=v},'i'],[()=>id,v=>{id=v},'id'],[()=>j,v=>{j=v},'j'],[()=>k,v=>{k=v},'k'],[()=>l,v=>{l=v},'l'],[()=>lgAdd,v=>{lgAdd=v},'lgAdd'],[()=>live,v=>{live=v},'live'],[()=>m,v=>{m=v},'m'],[()=>magic,v=>{magic=v},'magic'],[()=>me,v=>{me=v},'me'],[()=>mine,v=>{mine=v},'mine'],[()=>mySeat,v=>{mySeat=v},'mySeat'],[()=>n,v=>{n=v},'n'],[()=>on,v=>{on=v},'on'],[()=>on4,v=>{on4=v},'on4'],[()=>onMsg,v=>{onMsg=v},'onMsg'],[()=>op,v=>{op=v},'op'],[()=>out,v=>{out=v},'out'],[()=>over,v=>{over=v},'over'],[()=>p,v=>{p=v},'p'],[()=>paid,v=>{paid=v},'paid'],[()=>play,v=>{play=v},'play'],[()=>post,v=>{post=v},'post'],[()=>q,v=>{q=v},'q'],[()=>r,v=>{r=v},'r'],[()=>reconCoins,v=>{reconCoins=v},'reconCoins'],[()=>room,v=>{room=v},'room'],[()=>rrT,v=>{rrT=v},'rrT'],[()=>save,v=>{save=v},'save'],[()=>seats,v=>{seats=v},'seats'],[()=>seen,v=>{seen=v},'seen'],[()=>send,v=>{send=v},'send'],[()=>showWin,v=>{showWin=v},'showWin'],[()=>spendGems,v=>{spendGems=v},'spendGems'],[()=>stake,v=>{stake=v},'stake'],[()=>startOnline,v=>{startOnline=v},'startOnline'],[()=>stopMatch,v=>{stopMatch=v},'stopMatch'],[()=>stopped,v=>{stopped=v},'stopped'],[()=>t,v=>{t=v},'t'],[()=>toast,v=>{toast=v},'toast'],[()=>undoNext,v=>{undoNext=v},'undoNext'],[()=>undoTap,v=>{undoTap=v},'undoTap'],[()=>update,v=>{update=v},'update'],[()=>v,v=>{v=v},'v'],[()=>variant,v=>{variant=v},'variant'],[()=>wait,v=>{wait=v},'wait'],[()=>waiting,v=>{waiting=v},'waiting'],[()=>winPrize,v=>{winPrize=v},'winPrize'],[()=>winSeat,v=>{winSeat=v},'winSeat'],[()=>x,v=>{x=v},'x'],[()=>ONL,v=>{ONL=v},'ONL'],[()=>act,v=>{act=v},'act'],[()=>begin,v=>{begin=v},'begin'],[()=>drawBoard,v=>{drawBoard=v},'drawBoard'],[()=>busy,v=>{busy=v},'busy'],[()=>capd,v=>{capd=v},'capd'],[()=>cfg,v=>{cfg=v},'cfg'],[()=>cur,v=>{cur=v},'cur'],[()=>curRoom,v=>{curRoom=v},'curRoom'],[()=>exitToHome,v=>{exitToHome=v},'exitToHome'],[()=>face,v=>{face=v},'face'],[()=>human,v=>{human=v},'human'],[()=>isHost,v=>{isHost=v},'isHost'],[()=>layout,v=>{layout=v},'layout'],[()=>mg,v=>{mg=v},'mg'],[()=>over,v=>{over=v},'over'],[()=>phase,v=>{phase=v},'phase'],[()=>pos,v=>{pos=v},'pos'],[()=>shown,v=>{shown=v},'shown'],[()=>started,v=>{started=v},'started'],[()=>update,v=>{update=v},'update'],[()=>fUser,v=>{fUser=v},'fUser'],[()=>_fbOff,v=>{_fbOff=v},'_fbOff'],[()=>pubName,v=>{pubName=v},'pubName'],[()=>openShop,v=>{openShop=v},'openShop'],[()=>dpUnsafe,v=>{dpUnsafe=v},'dpUnsafe'],[()=>needLogin,v=>{needLogin=v},'needLogin'],[()=>sbReady,v=>{sbReady=v},'sbReady'],[()=>fmtK,v=>{fmtK=v},'fmtK'],[()=>myId,v=>{myId=v},'myId'],[()=>connect,v=>{connect=v},'connect'],[()=>fillMp,v=>{fillMp=v},'fillMp'],[()=>mpState,v=>{mpState=v},'mpState'],[()=>stake,v=>{stake=v},'stake'],[()=>stopSearch,v=>{stopSearch=v},'stopSearch'],[()=>dropCh,v=>{dropCh=v},'dropCh'],[()=>$,v=>{$=v},'$'],[()=>winPrize,v=>{winPrize=v},'winPrize'],].forEach(([get,set,n])=>{if(!(n in window)||document.getElementById(n)===window[n])Object.defineProperty(window,n,{get,set,configurable:true})});
 })();
@@ -6543,34 +6547,82 @@ const stopMatch=()=>{
 window.__srvGrant=id=>post('grant',{id,room:'g'});
 window.__srvCd=(code,dv)=>post('cd',{code,dv,room:'g'});
 window.__srvGift=(k,c,x)=>post('gift',Object.assign({k,room:'g'},x)).then(j=>{S.winC=(S.winC||0)+(j.c===undefined?c:j.c);save();reconCoins();return true}).catch(e=>toast('⚠ Inaam nahi mila: '+e.message));
-window.__srvPaid=()=>!!paid&&paid===String(curRoom);
-/* cup, league, offline aur bot ke inaam: server din ki had ke andar deta hai. Internet na ho to list mein rehte hain */
-const _give=window.giveCoins;let flushing=false;
-const pend=()=>{try{return JSON.parse(localStorage.getItem('ludoPend'))||[]}catch(e){return[]}};
-const flush=async()=>{
-  if(flushing||typeof fUser==='undefined'||!fUser)return;flushing=true;
-  try{for(const it of pend().filter(x=>x.u===fUser.uid)){
-    await chain.catch(()=>{});/* pehle entry server tak pohanche */
-    const j=await post('gift',{k:'local',c:it.c,n:it.id,t:it.t,room:'g'});
-    localStorage.setItem('ludoPend',JSON.stringify(pend().filter(x=>x.id!==it.id)));
-    if(!j.dup){S.winC=(S.winC||0)+j.c;save();reconCoins();if(j.c<it.c)toast('🪙 Aaj ke inaam ki had poori ho gayi')}
-  }}catch(e){}
-  flushing=false};
-/* bot match: entry server kaatta hai; jeet isi ticket se milti hai */
-let bet=null;
-window.__srvEntry=fee=>{
-  bet=null;if(typeof fUser==='undefined'||!fUser||!(fee>0))return;
-  const t=Date.now().toString(36)+Math.random().toString(36).slice(2);bet={t,fee};
-  S.coins+=fee;save();
-  call('gift',{k:'entry',c:fee,n:t,room:'g'}).then(()=>reconCoins())
-    .catch(e=>{S.coins=Math.max(0,S.coins-fee);save();homeStats();if(bet&&bet.t===t)bet=null;toast('⚠ Server entry nahi hui: '+e.message)})};
-const useBet=c=>{if(!bet||ONL||!FK||c!==winPrize(bet.fee))return;const t=bet.t;bet=null;return t};
-window.giveCoins=c=>{
-  c=Math.floor(+c||0);if(c<=0)return;
-  if(typeof fUser==='undefined'||!fUser)return _give(c);
-  try{localStorage.setItem('ludoPend',JSON.stringify(pend().concat({id:Date.now().toString(36)+Math.random().toString(36).slice(2),c,u:fUser.uid,t:useBet(c)})))}catch(e){return _give(c)}
-  flush()};
-setInterval(flush,60000);
+/* phone kabhi inaam ki raqam nahi batata: login wale ke coins sirf server barhata hai */
+const _give=window.giveCoins;
+const logged=()=>typeof fUser!=='undefined'&&!!fUser;
+const uniq=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+/* BOT MATCH: dice, bot ki chaal, fee aur inaam server ke paas */
+let bot=null,botFee=0;
+const botOn=()=>!!bot&&!ONL&&mode===1&&(!!FK||!!bot.cup);
+const botDrop=()=>{bot=null;botFee=0;window.__bot=false;window.__botRoom=null};
+const botMark=v=>{try{v?localStorage.setItem('ludoBot',v):localStorage.removeItem('ludoBot')}catch(e){}};
+const bcall=(me,op,data)=>(chain=chain.catch(()=>{}).then(()=>{
+  if(!me.room)throw new Error('match nahi mila');
+  return post(op,Object.assign({room:'g',match:me.room},data))}));
+window.__srvEntry=fee=>{botFee=0;if(typeof fUser==='undefined'||!fUser||!(fee>0))return;botFee=fee;S.coins+=fee;save()};
+const botStart=()=>{
+  const fee=botFee;botFee=0;if(!fee)return;
+  const me=bot={room:'',waiting:false},g=gen;window.__bot=true;botMark('');chain=Promise.resolve();
+  chain=post('botjoin',{fee,magic:cfg.mg?1:0,v:cfg.v,room:'g'}).then(j=>{
+    me.room=j.room;if(bot===me){window.__botRoom=j.room;botMark(j.room);toast('🛡 Server match ON')}reconCoins()})
+    .catch(e=>{S.coins=Math.max(0,S.coins-fee);save();homeStats();if(bot!==me||g!==gen)return;botDrop();rsDrop();toast('⚠ Match shuru nahi hua: '+e.message);exitToHome()})};
+/* phone aur server mein farq ho jaye to server ki board le lo */
+const adopt=s=>{
+  gen++;clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null;pendRoll=null;
+  [3,1].forEach(p=>{pos[p]=s.pos[p].slice();gold[p]=s.gold[p];capd[p]=s.cap[p]});
+  cur=s.turn;sc=[0,0,0,0];sc[cur]=s.sixes;pendX=!!s.bonus;pq=s.phase==='move'?s.dice.slice():[];bank=s.phase==='move'?[]:s.dice.slice();
+  mv=[];shown=0;rollingF=false;pickMulti=false;selV=null;hidePop();busy=false;phase=s.phase==='move'?'wait':'roll';update();
+  if(s.winner!==null){over=true;rsDrop();const me=bot;if(s.winner===3)bcall(me,'botclaim',{}).catch(()=>{});toast(s.winner===3?'🏆 Aap match jeet chuke':'Match khatam, bot jeet gaya');botDrop();botMark('');exitToHome();return}
+  if(s.phase==='move'){startQueue(false);return}
+  busy=cur!==3;say(busy?'AI is playing':'Dice phenkein');update();if(busy)later(doRoll,400)};
+const resync=me=>{
+  me.waiting=true;const g=gen;
+  bcall(me,'botstate',{}).then(j=>{if(bot!==me||g!==gen)return;me.waiting=false;adopt(j.s)})
+    .catch(e=>{if(bot!==me||g!==gen)return;if(/match nahi mila/.test(e.message)){botDrop();botMark('');rsDrop();toast('⚠ Yeh match ab server par nahi');exitToHome()}else setTimeout(()=>{if(bot===me&&g===gen)resync(me)},3000)})};
+const botFail=me=>e=>{if(bot!==me)return;toast('⚠ Server: '+e.message);resync(me)};
+const _bBegin=begin;
+begin=function(){botDrop();const out=_bBegin.apply(this,arguments);if(botFee&&FK&&!ONL)botStart();return out};
+const _bQueue=startQueue;
+startQueue=function(first){
+  if(!botOn()||human.includes(cur)||!valsFor().length)return _bQueue.apply(this,arguments);
+  const me=bot,g=gen;pickMulti=false;selV=null;hidePop();mv=[];busy=true;phase='wait';update();
+  bcall(me,'botmove',{as:1}).then(j=>{if(bot!==me||g!==gen)return;roll=j.r;shown=j.r;mv=[j.i];update();later(()=>move(j.i),Math.min(S.speed||280,220))})
+    .catch(e=>{if(g===gen)botFail(me)(e)})};
+const _bMove=move;
+move=function(i){
+  if(botOn()&&cur===3){const me=bot;bcall(me,'botmove',{as:3,i,r:roll}).catch(botFail(me))}
+  return _bMove.apply(this,arguments)};
+const _bResume=rsOpen;
+rsOpen=function(d){
+  const out=_bResume.apply(this,arguments);
+  let room='';try{room=localStorage.getItem('ludoBot')||''}catch(e){}
+  if(room&&d.fk&&d.mode===1&&d.stake>0&&typeof fUser!=='undefined'&&fUser){bot={room,waiting:true};window.__bot=true;window.__botRoom=room;chain=Promise.resolve();busy=true;phase='wait';update();resync(bot)}
+  return out};
+window.__srvPaid=()=>botOn()||(!!paid&&paid===String(curRoom));
+window.giveCoins=c=>{c=Math.floor(+c||0);if(c<=0)return;if(!logged())return _give(c);reconCoins()};
+/* cup aur league server par */
+const cupCall=(op,data)=>(chain=chain.catch(()=>{}).then(()=>post(op,Object.assign({room:'g'},data))));
+window.__srvCup={
+  on:logged,
+  join:i=>cupCall('cupjoin',{i}),
+  state:()=>cupCall('cupstate',{}),
+  quit:()=>cupCall('cupquit',{}),
+  play:()=>{
+    if(!logged())return;
+    const me=bot={room:'',waiting:false,cup:true},g=gen;window.__bot=true;botMark('');
+    chain=cupCall('botjoin',{cup:1,n:uniq()}).then(j=>{me.room=j.room;if(bot===me){window.__botRoom=j.room;toast('🛡 Server match ON')}})
+      .catch(e=>{if(bot!==me||g!==gen)return;botDrop();rsDrop();if(S.cup)S.cup.playing=false;save();toast('⚠ Match shuru nahi hua: '+e.message);exitToHome()})}};
+window.__srvLg=()=>logged()?post('lgroll',{room:'g'}):null;
+/* cart ki kharidari: qeemat aur diamonds server dekhta hai */
+window.__srvBuy=(k,max)=>post('buy',{k,max,room:'g'}).then(()=>true).catch(e=>{toast('⚠ '+e.message);return false});
+window.__srvId=(id,max)=>post('buyid',{id,max,room:'g'});
+window.__srvRoomGift=d=>post('roomgift',Object.assign(d,{room:'g'}));
+window.__srvClub=(rid,max,n)=>post('clubjoin',{rid,max,n,room:'g'});
+window.__srvPin=d=>post('pin',Object.assign({room:'g'},d));
+/* level aur EXP server ginta hai, phone sirf dikhata hai */
+const xpSync=()=>{if(!logged()||(window.__cReady&&!window.__cReady()))return;
+  post('xp',{room:'g'}).then(j=>{if(S.lv===j.lv&&S.xp===j.xp)return;S.lv=j.lv;S.xp=j.xp;save();try{homeStats()}catch(e){}}).catch(()=>{})};
+setTimeout(xpSync,5000);setInterval(xpSync,30000);
 /* dobara judne par match khatam mile to inaam server se, phone khud nahi jorta */
 window.__srvOver=()=>{
   const room=String(curRoom);let saved=null;try{saved=localStorage.getItem('ludoSrvMatch')}catch(e){}
@@ -6602,12 +6654,15 @@ window.__srv4=(g,seats,v,q)=>{
     .catch(e=>{if(four!==me)return;if(fee){paid='';S.coins=Math.max(0,S.coins-fee);save()}fail(e)})};
 const _win=showWin;
 showWin=function(p){
+  if(botOn()){const me=bot;botMark('');
+    if(p===3){let n=0;const claim=()=>bcall(me,'botclaim',{}).then(()=>{reconCoins();if(!me.cup)toast('🏆 Server ne inaam de diya')}).catch(e=>{if(++n<10)setTimeout(claim,15000);else toast('⚠ Inaam nahi mila: '+e.message)});claim()}}
   const f=four&&act.length===4;
   if(paid&&paid===String(curRoom)&&(f||p===mySeat)){
     const room=paid;let n=0;
     const claim=()=>post(f?'claim4':'claim',{room}).then(()=>{if(!f)toast('🏆 Server ne inaam de diya')})
       .catch(e=>{if(++n<10)setTimeout(claim,15000);else toast('⚠ Inaam nahi mila: '+e.message)});
     chain.then(claim,claim)}
+  setTimeout(xpSync,4000);
   return _win.apply(this,arguments)};
 const _start=startOnline;
 startOnline=function(seat,v){
@@ -6622,6 +6677,13 @@ startOnline=function(seat,v){
   return out};
 const _roll=doRoll;
 doRoll=function(fv){
+  if(botOn()&&!fv){
+    const me=bot,as=cur,g=gen;if(me.waiting)return;
+    me.waiting=true;busy=true;update();
+    const op=undoNext&&as===3?'botundo':'botroll';undoNext=false;
+    bcall(me,op,{as}).then(j=>{if(bot!==me||g!==gen)return;me.waiting=false;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;try{_roll()}finally{window.__sv=0}})
+      .catch(e=>{if(bot!==me||g!==gen)return;botFail(me)(e)});
+    return}
   if(on4()){
     if(fv){const as=gs(cur),k=four.seen[as]++,room=four.room;
       chain=chain.catch(()=>{}).then(()=>post('check4',{room,as,k,v:fv})).then(j=>{if(!j.match&&!over){over=true;stopped=true;toast('⛔ Match band: dice server se match nahi hua')}}).catch(fail);
@@ -6642,7 +6704,7 @@ doRoll=function(fv){
     .catch(e=>{toast('⚠ Server: '+e.message+' — dobara dice dabayein');if(g===gen){busy=false;update()}})
     .finally(()=>{window.__sv=0;waiting=false})};
 /* Undo ke diamonds server kaatta hai, phone nahi */
-$('brr').addEventListener('click',()=>{undoTap=(on()||on4())&&rrT!==null},true);
+$('brr').addEventListener('click',()=>{undoTap=(on()||on4()||botOn())&&rrT!==null},true);
 const _spend=spendGems;
 spendGems=function(n){if(undoTap){undoTap=false;undoNext=true;return Promise.resolve(true)}return _spend.apply(this,arguments)};
 const _send=send;
@@ -10533,7 +10595,8 @@ async function clubJoin(rid){
     const fee=+(await DBr().ref('vr/club/'+rid+'/cfg/fee').once('value')).val()||0;
     if(fee>0&&!(await DBr().ref('vr/club/'+rid+'/mem/'+u).once('value')).exists()){
       if(!await askYes('Join fee '+fee+' 💎. Join?'))throw new Error('cancel');
-      if(!await spendGems(fee)){tst('Not enough Diamonds');throw new Error('gems')}
+      if(!window.__srvClub){tst('Server se connect nahi hua');throw new Error('server')}
+      try{await window.__srvClub(rid,fee,myName())}catch(e){tst('⚠ '+e.message);throw e}
     }
   }
   await DBr().ref('vr/club/'+rid+'/mem/'+u).update({n:myName(),a:m.a||'🙂',p:m.p||'',jt:Date.now()});
@@ -11629,13 +11692,17 @@ function giftPanel(ctx,pre){
     try{
       if(free){BG.add(-need);ok=true;setTimeout(draw,0)}
       else if(viaServer){try{await serverGift({room:RR.id,gift:gf.id,qty,to:recs});ok=true}catch(e){tst(e.message)}}
-      else if(gf.t==='g'){ok=ctx?await spendGems(total):await splitGift(RR.id,recs,total/recs.length);if(!ok)tst('💎 Not enough Diamonds ('+total+' chahiye)')}
+      else if(!ctx){ /* room gift: paise, hisse aur rank server likhta hai */
+        const names={};recs.forEach(u=>{const m=RR.members[u]||{};names[u]={n:m.n||'Player',a:m.a||'🙂'}});
+        if(!window.__srvRoomGift)tst('Server se connect nahi hua');
+        else try{await window.__srvRoomGift({rid:RR.id,gift:gf.id,qty,to:recs,max:total,names,fn:myName(),fa:(RR.members[ME()]||{}).a||'🙂'});ok=true}catch(e){tst('⚠ '+e.message)}}
+      else if(gf.t==='g'){ok=await spendGems(total);if(!ok)tst('💎 Not enough Diamonds ('+total+' chahiye)')}
       else{if((S.coins||0)>=total){S.coins-=total;save();try{homeStats()}catch(e){}ok=true}else tst('🪙 Not enough Coins ('+total+' chahiye)')}
     }catch(e){tst('Gift not sent')}
     if(ok&&RR&&!ctx&&!free)lvAdd(RR.id,gf.t==='g'?'dg':'gc',total);
     if(ok&&RR&&!ctx&&gf.t==='g'){const to={};recs.forEach(u=>{const m=RR.members[u]||{};to[u]={n:m.n||'Player',a:m.a||'🙂'}});
-      try{window.dtAdd('gifts',1)}catch(e){}DBr().ref('vr/gifts/'+RR.id).push({f:ME(),fn:myName(),fa:(RR.members[ME()]||{}).a||'🙂',to,e:total/recs.length,ts:TS()}).catch(()=>tst('Rank save nahi hua (Rules check karein)'))}
-    if(ok&&RR&&!ctx)recs.forEach(u=>DBr().ref('vr/gotGifts/'+u+'/'+gf.id).set(firebase.database.ServerValue.increment(qty)).catch(()=>tst('Gift count save nahi hua (Rules check karein)')));
+      try{window.dtAdd('gifts',1)}catch(e){}}
+    if(ok&&RR&&!ctx&&free)recs.forEach(u=>DBr().ref('vr/gotGifts/'+u+'/'+gf.id).set(firebase.database.ServerValue.increment(qty)).catch(()=>tst('Gift count save nahi hua (Rules check karein)')));
     if(ok&&RR&&!ctx&&!free)clubAdd(RR.id,gf.t==='g'?'dg':'gg',gf.t==='g'?total:qty*recs.length);
     if(ok&&ctx&&NYG[gf.id])nyPlay(document.body,{gi:gf.id,n:myName(),rn:(RR.members[recs[0]]||{}).n,q:qty});
     if(ok&&RR&&ctx){ctx.onSend(gf,qty,recs.map(u=>RR.members[u]));tst('🎁 '+gf.n+' ×'+qty+' bhej diya')}
@@ -15858,6 +15925,7 @@ const CP=window.CP={
  set:has,
  price:(k,def)=>has(k)?Math.max(0,Math.floor(+P[k]||0)):def,
  owned:k=>(S.cartOwn||[]).includes(k),
+ pay:(k,p)=>fbu()&&window.__srvBuy?window.__srvBuy(k,p):window.spendGems(p),
  add(k){if(!CP.owned(k)){S.cartOwn=(S.cartOwn||[]).concat(k);save()}const u=fbu();if(u)try{window.getDb().ref('users/'+u.uid+'/cartOwn/'+k).set(true).catch(()=>{})}catch(e){}},
  /* def: null = locked */
  gate(k,label,def,use){const p=CP.price(k,def);
@@ -15865,7 +15933,7 @@ const CP=window.CP={
   if((S.gems|0)<p)return toast('Not enough Diamonds ('+p+' chahiye)');
   if(arm!==k){arm=k;return toast(p+' diamonds needed, tap again')}
   if(busy)return;busy=true;arm='';
-  spendGems(p).then(ok=>{busy=false;if(!ok)return toast('Purchase failed, check internet');
+  CP.pay(k,p).then(ok=>{busy=false;if(!ok)return toast('Purchase failed, check internet');
    S.hist=[new Date().toLocaleDateString()+': '+label+', '+p+' diamonds'].concat(S.hist||[]).slice(0,20);CP.add(k);try{homeStats()}catch(e){}use()})},
  tag(el,k,def){const p=CP.price(k,def);if(!p||CP.owned(k))return;const t=el.appendChild(document.createElement('span'));t.className='cpTag';t.textContent='💎 '+p},
  /* owner panel: [group, [[key,naam,default]]] */
@@ -16299,7 +16367,7 @@ function pick(k){
  if((S.gems|0)<k[4])return toast('Not enough Diamonds');
  if(arm!==k[0]){arm=k[0];store();return toast(k[4]+' diamonds needed, tap again')}
  if(busy)return;busy=true;arm='';
- spendGems(k[4]).then(ok=>{busy=false;if(!ok)return toast('Purchase failed, check internet');
+ window.CP.pay('dice_'+k[0],k[4]).then(ok=>{busy=false;if(!ok)return toast('Purchase failed, check internet');
   S.own=(S.own||[]).concat(k[0]);CP.add('dice_'+k[0]);S.skin=k[0];S.dsk=0;log(k[1]+' dice, '+k[4]+' diamonds');try{homeStats()}catch(e){}done(k[1]+' dice khareed liya')})}
 let prev='';
 document.head.appendChild(el('style',null,`
