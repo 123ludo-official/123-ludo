@@ -2191,7 +2191,7 @@ function diceThrow(){ /* aapki di hui asli dice awaaz; load na ho to synth wali 
   [0,.022,.05,.068,.095,.112,.14,.163].forEach((d,i)=>_hit(c,t0+d,.22,3200+(i%3)*700,.018));
   [[.21,1,1900,.06],[.31,.7,2500,.05],[.39,.48,2100,.04],[.455,.32,2900,.03],[.505,.2,2600,.03]].forEach(x=>_hit(c,t0+x[0],x[1],x[2]*(.94+Math.random()*.12),x[3]));
 }
-function diceTick(n){ if(n===0)diceThrow() }
+function diceTick(n){ if(n===0){if(window.__thrown)window.__thrown=0;else diceThrow()} }
 function diceLand(){ if(_dUsed)return;
   const c=_ctx();if(!c)return;const t=c.currentTime+.005;
   _hit(c,t,.45,3000,.045);_hit(c,t+.075,.22,3500,.03);
@@ -2422,7 +2422,7 @@ function unstick(){
   if(!any){act.forEach(p=>{capd[p]=1});toast('🔓 Sab atak gaye thay, home lane khul gayi')}}
 function doRoll(fv){
   unstick();rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||window.__sv||((magic&&gold[cur])?6:1+(Math.random()*6|0));gold[cur]=0;window.__lastRoll=rv;face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
-  const g0=gen,iv=setInterval(()=>{if(g0!==gen){clearInterval(iv);return}diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{if(rv===6&&window.__sixFx)window.__sixFx(dd)}catch(e){}try{if(rv===6&&window.__sixBurst)window.__sixBurst(dd)}catch(e){}try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);else if(!fv&&window.__q4drive&&window.__q4drive(cur))send({t:'roll',v:roll});face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;dd.classList.add('had','peek');clearTimeout(dd._pk);dd._pk=setTimeout(()=>dd.classList.remove('peek'),2500);update();const who=cur;later(()=>{if(cur===who&&rollingF)after()},220)}},100);
+  const g0=gen,iv=setInterval(()=>{if(g0!==gen){clearInterval(iv);return}diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{if(rv===6&&window.__sixFx)window.__sixFx(dd)}catch(e){}try{if(rv===6&&window.__sixBurst)window.__sixBurst(dd)}catch(e){}try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);else if(!fv&&window.__q4drive&&window.__q4drive(cur))send({t:'roll',v:roll});face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;dd.classList.add('had','peek');clearTimeout(dd._pk);dd._pk=setTimeout(()=>dd.classList.remove('peek'),2500);update();const who=cur;later(()=>{if(cur===who&&rollingF)after()},220)}},window.__sv?Math.max(20,Math.ceil((300-(window.__spun||0))/3)):100);
 }
 function after(){
   /* Naya rule: 6 aaye to goti nahi chalti, dobara dice. 3 six lagatar = sab 6 khatam. Warna jama hui chaalen chali jati hain */
@@ -6676,8 +6676,11 @@ startOnline=function(seat,v){
       .catch(e=>{if(fee){try{localStorage.removeItem('ludoSrvMatch')}catch(x){}paid='';S.coins=Math.max(0,S.coins-fee);save()}fail(e)})}
   return out};
 const _roll=doRoll;
-/* server ka jawab aane tak dice ghoomta rahe, ataka hua na lage */
-const spin=p=>{try{const a=$('d'+p).animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:380,iterations:Infinity});return()=>a.cancel()}catch(e){return()=>{}}};
+/* click par foran asli dice wala tumble chalta hai, server ka number aate hi wahin utarta hai */
+(function(){const s=document.createElement('style');s.textContent='html body #game .pl .dice.roll.wait .dsp{animation:vtum .45s linear infinite!important}html body #game .pl .dice.roll.wait .dsc{animation:none!important}';document.head.appendChild(s)})();
+const spin=p=>{const d=$('d'+p);if(!d)return()=>{};d.classList.remove('land','peek');d.classList.add('roll','wait');window.__thrown=1;try{diceThrow()}catch(e){}
+  const t0=performance.now();
+  return()=>{window.__spun=performance.now()-t0;d.classList.remove('roll','wait')}};
 doRoll=function(fv){
   if(botOn()&&!fv){
     const me=bot,as=cur,g=gen;if(me.waiting)return;
@@ -6685,7 +6688,7 @@ doRoll=function(fv){
     const op=undoNext&&as===3?'botundo':'botroll';undoNext=false;
     const stop=spin(as);
     bcall(me,op,{as}).finally(stop).then(j=>{if(bot!==me||g!==gen)return;me.waiting=false;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;try{_roll()}finally{window.__sv=0}})
-      .catch(e=>{if(bot!==me||g!==gen)return;botFail(me)(e)});
+      .catch(e=>{if(bot!==me||g!==gen)return;botFail(me)(e);window.__thrown=0});
     return}
   if(on4()){
     if(fv){const as=gs(cur),k=four.seen[as]++,room=four.room;
@@ -6697,7 +6700,7 @@ doRoll=function(fv){
     const op=undoNext&&cur===3?'undo4':'roll4';undoNext=false;
     const stop=spin(cur);
     play(op,{as}).finally(stop).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);four.seen[as]++;window.__sv=j.v;_roll()})
-      .catch(e=>{toast('⚠ Server: '+e.message);if(g===gen){busy=false;update()}})
+      .catch(e=>{window.__thrown=0;toast('⚠ Server: '+e.message);if(g===gen){busy=false;update()}})
       .finally(()=>{window.__sv=0;waiting=false});
     return}
   if(!on()||fv||cur!==mySeat)return _roll.apply(this,arguments);
@@ -6706,7 +6709,7 @@ doRoll=function(fv){
   const op=undoNext?'undo':'roll',g=gen;undoNext=false;
   const stop=spin(cur);
   call(op).finally(stop).then(j=>{if(g!==gen)return;if(j.no)toast('Undo nahi hua: '+j.no);window.__sv=j.v;_roll()})
-    .catch(e=>{toast('⚠ Server: '+e.message+' — dobara dice dabayein');if(g===gen){busy=false;update()}})
+    .catch(e=>{window.__thrown=0;toast('⚠ Server: '+e.message+' — dobara dice dabayein');if(g===gen){busy=false;update()}})
     .finally(()=>{window.__sv=0;waiting=false})};
 /* Undo ke diamonds server kaatta hai, phone nahi */
 $('brr').addEventListener('click',()=>{undoTap=(on()||on4()||botOn())&&rrT!==null},true);
