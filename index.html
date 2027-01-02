@@ -3238,7 +3238,7 @@ function startOnline(seat,v){
   say(busy?'Samne wale ki baari':'Dice phenkein');update();
   try{const o=act.find(x=>x!==seat),a=o!=null&&document.querySelector('#pl'+o+' .av');if(a&&window.__oppA){a.textContent=window.__oppA;a.style.background='#2f9e44'}if(a){delete a.dataset.dpu;window.__pdp(a,window.__oppU)}}catch(e){}
   clearInterval(pumpT);pumpT=setInterval(pump,50);startKeep();if(window.__nbOff){S.sess=null;save()}
-  try{if(isHost&&curRoom&&getDb()){const lr=getDb().ref('ludo/live/'+curRoom);lr.onDisconnect().remove();lr.set({p1:pubName(),a1:A5[S.av]||'🙂',ph1:(typeof S.photo==='string'&&/^data:image\/jpeg;base64,/.test(S.photo))?S.photo:'',p2:(oppName||'Player').slice(0,14),a2:window.__oppA||'🙂',st:stake||50,v:cfg.v||'classic',ts:firebase.database.ServerValue.TIMESTAMP})}}catch(e){}
+  try{if(isHost&&curRoom&&getDb()){const lr=getDb().ref('ludo/live/'+curRoom);lr.onDisconnect().remove();lr.set({u:(fUser&&fUser.uid)||'',p1:pubName(),a1:A5[S.av]||'🙂',ph1:(typeof S.photo==='string'&&/^data:image\/jpeg;base64,/.test(S.photo))?S.photo:'',p2:(oppName||'Player').slice(0,14),a2:window.__oppA||'🙂',st:stake||50,v:cfg.v||'classic',ts:firebase.database.ServerValue.TIMESTAMP})}}catch(e){}
   try{window.__setOppMute&&window.__setOppMute(false);if(window.__nbOff){vcLinked=false;toast('🎙 Press the mic button to talk');return}vcAuto();toast('🎙 Press the mic button to talk to your opponent')}catch(e){}
 }
 function pump(){
