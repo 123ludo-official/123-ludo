@@ -2415,7 +2415,7 @@ const say=t=>$('msg').textContent=t;
 /* naya game / exit par purane game ke timers be-asar */
 let gen=0;const later=(f,ms)=>{const g=gen;return setTimeout(()=>{if(g===gen)f()},ms)};
 function doRoll(fv){
-  rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||((magic&&gold[cur])?6:1+(Math.random()*6|0));gold[cur]=0;window.__lastRoll=rv;face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
+  rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||window.__sv||((magic&&gold[cur])?6:1+(Math.random()*6|0));gold[cur]=0;window.__lastRoll=rv;face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
   const g0=gen,iv=setInterval(()=>{if(g0!==gen){clearInterval(iv);return}diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;try{if(rv===6&&window.__sixFx)window.__sixFx(dd)}catch(e){}try{if(rv===6&&window.__sixBurst)window.__sixBurst(dd)}catch(e){}try{window.__dhAdd(cur,rv)}catch(e){}bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);else if(!fv&&window.__q4drive&&window.__q4drive(cur))send({t:'roll',v:roll});face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}}shown=roll;dd.classList.add('had','peek');clearTimeout(dd._pk);dd._pk=setTimeout(()=>dd.classList.remove('peek'),2500);update();const who=cur;later(()=>{if(cur===who&&rollingF)after()},220)}},100);
 }
 function after(){
@@ -6491,6 +6491,51 @@ window.openSocial=openSocial;window.spendGems=spendGems;window.homeStats=homeSta
     var _mv=move;move=function(){clearTimeout(autoT);autoT=0;autoKey='';return _mv.apply(this,arguments)};
   })();
 
+})();
+</script>
+<script>
+/* Server match (test): sirf link par ?server=1 ho to chalta hai */
+(function(){
+if(!/[?&]server=1(&|$)/.test(location.search))return;
+const API='https://ludo-server.123ludo.workers.dev/api';
+let chain=Promise.resolve(),live=false,waiting=false,undoTap=false,undoNext=false,seen=0;
+const on=()=>live&&ONL&&act.length===2&&variant==='classic';
+const post=async(op,data)=>{
+  for(let n=0;;n++){
+    const token=await fUser.getIdToken();
+    const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({op,token,room:String(curRoom)},data))});
+    const j=await r.json();if(r.ok)return j;
+    if(j.error!=='thora intezar'||n>=12)throw new Error(j.error);
+    await new Promise(f=>setTimeout(f,700));
+  }};
+const call=(op,data)=>(chain=chain.catch(()=>{}).then(()=>post(op,data)));
+const fail=e=>{if(live){live=false;toast('⚠ Server band: '+e.message)}};
+const _start=startOnline;
+startOnline=function(seat,v){
+  const out=_start.apply(this,arguments);
+  live=false;waiting=false;seen=0;chain=Promise.resolve();
+  if(cfg.v==='classic'&&act.length===2&&typeof fUser!=='undefined'&&fUser){
+    live=true;call('join',{seat,magic:cfg.mg?1:0}).then(()=>toast('🛡 Server match ON')).catch(fail)}
+  return out};
+const _roll=doRoll;
+doRoll=function(fv){
+  if(!on()||fv||cur!==mySeat)return _roll.apply(this,arguments);
+  if(waiting)return;
+  waiting=true;busy=true;update();
+  const op=undoNext?'undo':'roll',g=gen;undoNext=false;
+  call(op).then(j=>{if(g!==gen)return;window.__sv=j.v;_roll()})
+    .catch(e=>{fail(e);if(g===gen)_roll()})
+    .finally(()=>{window.__sv=0;waiting=false})};
+/* Undo ke diamonds server kaatta hai, phone nahi */
+$('brr').addEventListener('click',()=>{undoTap=on()&&rrT!==null},true);
+const _spend=spendGems;
+spendGems=function(n){if(undoTap){undoTap=false;undoNext=true;return Promise.resolve(true)}return _spend.apply(this,arguments)};
+const _send=send;
+send=function(m){if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
+const _msg=onMsg;
+onMsg=function(m){
+  if(on()&&m&&m.t==='roll')call('check',{k:seen++,v:m.v}).then(j=>{if(!j.match)toast('⚠ Samne wale ka dice server se match nahi hua')}).catch(fail);
+  return _msg.apply(this,arguments)};
 })();
 </script>
 
