@@ -6510,12 +6510,28 @@ const post=async(op,data)=>{
   }};
 const call=(op,data)=>(chain=chain.catch(()=>{}).then(()=>post(op,data)));
 const fail=e=>{if(live){live=false;toast('⚠ Server band: '+e.message)}};
+let paid='';
+/* inaam server deta hai, phone khud nahi jorta */
+const _prize=winPrize;
+winPrize=function(){return paid&&paid===String(curRoom)?0:_prize.apply(this,arguments)};
+const _win=showWin;
+showWin=function(p){
+  if(paid&&paid===String(curRoom)&&p===mySeat){
+    const room=paid;let n=0;
+    const claim=()=>post('claim',{room}).then(()=>toast('🏆 Server ne inaam de diya'))
+      .catch(e=>{if(++n<10)setTimeout(claim,15000);else toast('⚠ Inaam nahi mila: '+e.message)});
+    chain.then(claim,claim)}
+  return _win.apply(this,arguments)};
 const _start=startOnline;
 startOnline=function(seat,v){
   const out=_start.apply(this,arguments);
   live=false;waiting=false;seen=0;chain=Promise.resolve();
   if(cfg.v==='classic'&&act.length===2&&typeof fUser!=='undefined'&&fUser){
-    live=true;call('join',{seat,magic:cfg.mg?1:0}).then(()=>toast('🛡 Server match ON')).catch(fail)}
+    live=true;
+    const fee=stake||0,room=String(curRoom);
+    if(fee){S.coins+=fee;paid=room;save()} /* fee ab server kaatta hai */
+    call('join',{seat,fee,magic:cfg.mg?1:0}).then(()=>toast('🛡 Server match ON'))
+      .catch(e=>{if(fee){paid='';S.coins=Math.max(0,S.coins-fee);save()}fail(e)})}
   return out};
 const _roll=doRoll;
 doRoll=function(fv){
@@ -6531,7 +6547,7 @@ $('brr').addEventListener('click',()=>{undoTap=on()&&rrT!==null},true);
 const _spend=spendGems;
 spendGems=function(n){if(undoTap){undoTap=false;undoNext=true;return Promise.resolve(true)}return _spend.apply(this,arguments)};
 const _send=send;
-send=function(m){if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
+send=function(m){if(on()&&m.t==='quit'&&!over)call('quit').catch(()=>{});if(on()&&m.t==='move'&&cur===mySeat)call('move',{i:m.i,r:m.r}).catch(fail);return _send.apply(this,arguments)};
 const _msg=onMsg;
 onMsg=function(m){
   if(on()&&m&&m.t==='roll')call('check',{k:seen++,v:m.v}).then(j=>{if(!j.match)toast('⚠ Samne wale ka dice server se match nahi hua')}).catch(fail);
